@@ -1,0 +1,52 @@
+<UserControl x:Class="DualRigControl.Views.LinkBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization"
+             xmlns:v="clr-namespace:DualRigControl.Views">
+    <!-- La barra di collegamento in alto, nello stesso posto e con le stesse parole delle schede radio. -->
+    <Border Style="{StaticResource Card}" Padding="10,6">
+        <StackPanel>
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Height="30">
+                    <Ellipse Width="10" Height="10" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="#55607A"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsConnected}" Value="True"><Setter Property="Fill" Value="{StaticResource OkBrush}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'IN ATTESA'}"><Setter Property="Fill" Value="{StaticResource WarnBrush}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'ASSENTE'}"><Setter Property="Fill" Value="{StaticResource WarnBrush}"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock Text="{l:T 'Porta'}" Style="{StaticResource Caption}" Width="30" Margin="0,0,6,0"/>
+                    <ComboBox Width="190" ItemsSource="{Binding LinkChoices, Mode=OneWay}" SelectedItem="{Binding SelectedLink}" IsEnabled="{Binding IsClosed, Mode=OneWay}"
+                              AutomationProperties.Name="{l:T 'Tipo di collegamento'}"/>
+                    <Button Style="{StaticResource PrimaryButton}" Content="{Binding ConnectText, Mode=OneWay}" Command="{Binding ConnectCommand}" Width="80" Padding="0" Margin="10,0,6,0"/>
+                    <!-- «Auto» nello stesso punto delle schede radio: lo spazio è quello di «Accendi» e «Spegni». -->
+                    <ToggleButton Content="{l:T 'Auto'}" IsChecked="{Binding AutoConnect}" ToolTip="{l:T 'Collega automaticamente all\'avvio'}" Width="48" MinWidth="0" Padding="0" Margin="134,0,0,0"/>
+                    <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsClosed, Mode=OneWay}"
+                                Visibility="{Binding IsComLink, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                        <TextBlock Text="COM" Style="{StaticResource Caption}" Margin="14,0,6,0"/>
+                        <ComboBox Width="130" ItemsSource="{Binding SerialChoices}" SelectedItem="{Binding SelectedCom}" DropDownOpened="PortsOpened" AutomationProperties.Name="{l:T 'Porta COM'}"/>
+                        <TextBlock Text="{l:T 'Baud'}" Style="{StaticResource Caption}" Margin="10,0,6,0"/>
+                        <ComboBox Width="76" ItemsSource="{Binding Bauds, Mode=OneWay}" SelectedItem="{Binding ComBaud}" AutomationProperties.Name="{l:T 'Velocità della porta'}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsClosed, Mode=OneWay}"
+                                Visibility="{Binding IsNetworkLink, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                        <TextBlock Text="IP" Style="{StaticResource Caption}" Margin="10,0,6,0"/>
+                        <TextBox Width="130" Text="{Binding NetHost, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T 'Indirizzo del controller'}"
+                                 ToolTip="{l:T 'Lo stesso indirizzo della pagina web del controller (di solito porta 88). Da fuori casa: prima la VPN'}"/>
+                        <TextBlock Text="{l:T 'Porta web'}" Style="{StaticResource Caption}" Margin="8,0,6,0"/>
+                        <TextBox Width="52" Text="{Binding NetPortText, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T 'Porta web del controller'}"/>
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock Text="{Binding Status, Mode=OneWay}" ToolTip="{Binding Status, Mode=OneWay}" Style="{StaticResource Caption}" Margin="14,0,0,0"
+                           TextTrimming="CharacterEllipsis" HorizontalAlignment="Right"/>
+            </DockPanel>
+            <v:StationPicker DataContext="{Binding Station}" Margin="20,6,0,0"
+                             Visibility="{Binding DataContext.IsStationLink, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"/>
+        </StackPanel>
+    </Border>
+</UserControl>

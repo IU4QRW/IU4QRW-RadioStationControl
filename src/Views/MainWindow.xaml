@@ -1,0 +1,265 @@
+<Window x:Class="DualRigControl.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization"
+        xmlns:c="clr-namespace:DualRigControl.Controls"
+        Title="IU4QRW Radio station Control"
+        Width="1500" Height="940" MinWidth="1180" MinHeight="640"
+        Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="12.5"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.Resources>
+        <!-- Intestazione di una scheda: stato del dispositivo sempre visibile, anche quando se ne guarda un altro. -->
+        <DataTemplate x:Key="AntennaHeader">
+            <StackPanel Width="118" VerticalAlignment="Center">
+                <TextBlock Text="{Binding TabName, Mode=OneWay}" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                <DockPanel Margin="0,2,0,0">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding HeaderText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="15" VerticalAlignment="Center"/>
+                    <Border CornerRadius="3" Padding="5,0,5,1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#2A3344"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'PRONTA'}"><Setter Property="Background" Value="#17603F"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="DEMO"><Setter Property="Background" Value="#4A3A7A"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'IN ATTESA'}"><Setter Property="Background" Value="#6E4B12"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding IsBusy}" Value="True"><Setter Property="Background" Value="{StaticResource DangerBrush}"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding BadgeText, Mode=OneWay}" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                    </Border>
+                </DockPanel>
+                <TextBlock Text="Ultrabeam" Style="{StaticResource Caption}" Margin="0,1,0,0"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="RotorHeader">
+            <StackPanel Width="112" VerticalAlignment="Center">
+                <TextBlock Text="{Binding TabName, Mode=OneWay}" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                <DockPanel Margin="0,2,0,0">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding AzimuthText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="17" VerticalAlignment="Center"/>
+                    <Border CornerRadius="3" Padding="5,0,5,1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#2A3344"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'ONLINE'}"><Setter Property="Background" Value="#17603F"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'IN RETE'}"><Setter Property="Background" Value="#17603F"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="DEMO"><Setter Property="Background" Value="#4A3A7A"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'IN ATTESA'}"><Setter Property="Background" Value="#6E4B12"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'ASSENTE'}"><Setter Property="Background" Value="#6E4B12"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding IsMoving}" Value="True"><Setter Property="Background" Value="{StaticResource DangerBrush}"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding BadgeText, Mode=OneWay}" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                    </Border>
+                </DockPanel>
+                <TextBlock Text="{Binding HeaderText, Mode=OneWay}" Style="{StaticResource Caption}" Margin="0,1,0,0"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="YaesuHeader">
+            <StackPanel Width="162" VerticalAlignment="Center">
+                <DockPanel>
+                    <Border DockPanel.Dock="Right" CornerRadius="3" Padding="5,0,5,1" VerticalAlignment="Center">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#2A3344"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'ONLINE'}"><Setter Property="Background" Value="#17603F"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'IN RETE'}"><Setter Property="Background" Value="#17603F"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="DEMO"><Setter Property="Background" Value="#4A3A7A"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'IN ATTESA'}"><Setter Property="Background" Value="#6E4B12"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'RADIO ASSENTE'}"><Setter Property="Background" Value="#6E4B12"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding IsTransmitting}" Value="True"><Setter Property="Background" Value="{StaticResource DangerBrush}"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock FontSize="8.5" FontWeight="Bold" Foreground="White">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{Binding BadgeText, Mode=OneWay}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsTransmitting}" Value="True"><Setter Property="Text" Value="● TX"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+                    <TextBlock Text="{Binding TabName, Mode=OneWay}" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis" Margin="0,0,4,0"/>
+                </DockPanel>
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding ModeBadge, Mode=OneWay}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
+                    <TextBlock Text="{Binding FrequencyText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="19"/>
+                </DockPanel>
+                <c:MeterBar Height="12" Caption="{Binding MainMeterCaption, Mode=OneWay}" Value="{Binding MainMeterValue, Mode=OneWay}"
+                            ValueText="{Binding MainMeterText, Mode=OneWay}" Accent="{Binding Tag, RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="RadioHeader">
+            <Grid Width="262">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="106"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,6,0">
+                    <TextBlock Text="{Binding TabName, Mode=OneWay}" FontSize="14.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" ToolTip="{Binding TabName, Mode=OneWay}"/>
+                    <Border CornerRadius="3" Padding="5,0,5,1" HorizontalAlignment="Left" Margin="0,2,0,0">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#2A3344"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'ONLINE'}"><Setter Property="Background" Value="#17603F"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'IN RETE'}"><Setter Property="Background" Value="#17603F"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="DEMO"><Setter Property="Background" Value="#4A3A7A"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'IN ATTESA'}"><Setter Property="Background" Value="#6E4B12"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding IsTransmitting}" Value="True"><Setter Property="Background" Value="{StaticResource DangerBrush}"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock FontSize="9.5" FontWeight="Bold" Foreground="White">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{Binding BadgeText, Mode=OneWay}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsTransmitting}" Value="True"><Setter Property="Text" Value="● TX"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding ModeBadge, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
+                        <TextBlock Text="{Binding FrequencyText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="21"/>
+                    </DockPanel>
+                    <c:MeterBar Height="12" Caption="{Binding MainMeterCaption, Mode=OneWay}" Value="{Binding MainMeterValue, Mode=OneWay}"
+                                ValueText="{Binding MainMeterText, Mode=OneWay}" RedFrom="0.5" Accent="{Binding Tag, RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <Style x:Key="RadioTabItem" TargetType="TabItem">
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Chrome" Background="{StaticResource BarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                CornerRadius="8" Padding="0" Margin="0,0,8,0">
+                            <DockPanel>
+                                <Border x:Name="Stripe" DockPanel.Dock="Top" Height="3" Background="Transparent" CornerRadius="7,7,0,0"/>
+                                <ContentPresenter ContentSource="Header" Margin="12,3,12,6"/>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource ControlBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource TextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource HoverBrush}"/>
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                <Setter TargetName="Stripe" Property="Background" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="Root" Background="{StaticResource WindowBrush}">
+        <TabControl x:Name="RadioTabs" ItemContainerStyle="{StaticResource RadioTabItem}" Foreground="{StaticResource TextBrush}"
+                    SelectionChanged="TabChanged">
+            <TabControl.Template>
+                <ControlTemplate TargetType="TabControl">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="10,8,10,0" LastChildFill="True" MinHeight="70">
+                            <Button DockPanel.Dock="Right" Command="{Binding StopAllCommand}" MinWidth="118" Height="70" VerticalAlignment="Top" FontWeight="Bold" FontSize="13" Margin="4,0,0,0"
+                                    ToolTip="{l:T 'Riporta subito tutte le radio in ricezione e ferma i rotori (tasto Esc)'}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                        <Setter Property="Content" Value="{l:T 'STOP TX  (Esc)'}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AnyTransmitting}" Value="True">
+                                                <Setter Property="Background" Value="{StaticResource DangerBrush}"/>
+                                                <Setter Property="BorderBrush" Value="#FFB0B3"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button x:Name="ManualButton" DockPanel.Dock="Right" Margin="4,0,0,0" MinWidth="68" Height="70" VerticalAlignment="Top"
+                                    AutomationProperties.Name="{l:T 'Manuale utente'}" ToolTip="{l:T 'Manuale utente e note di rilascio (tasto F1)'}">
+                                <StackPanel>
+                                    <TextBlock Text="?" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{l:T 'Manuale'}" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="ProgramButton" DockPanel.Dock="Right" Margin="4,0,0,0" MinWidth="76" Height="70" VerticalAlignment="Top"
+                                    AutomationProperties.Name="{l:T 'Programma: lingua, aggiornamenti e licenza'}" ToolTip="{l:T 'Lingua, aggiornamenti e licenza'}">
+                                <StackPanel>
+                                    <TextBlock Text="ⓘ" FontSize="15" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{l:T 'Programma'}" HorizontalAlignment="Center"/>
+                                    <!-- Compare quando su GitHub c'è una versione nuova. -->
+                                    <Border Background="{StaticResource WarnBrush}" CornerRadius="3" Padding="5,0,5,1" HorizontalAlignment="Center" Margin="0,2,0,0"
+                                            Visibility="{Binding Program.HasUpdate, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                                        <TextBlock Text="{l:T 'NUOVA VERSIONE'}" FontSize="8.5" FontWeight="Bold" Foreground="{StaticResource OnAccentBrush}"/>
+                                    </Border>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="DevicesButton" DockPanel.Dock="Right" Content="{l:T '⚙ Dispositivi'}" Margin="4,0,0,0" MinWidth="96" Height="70" VerticalAlignment="Top"
+                                    ToolTip="{l:T 'Aggiungi, togli, rinomina o riordina i dispositivi della stazione'}"/>
+                            <Button x:Name="KnobButton" DockPanel.Dock="Right" Margin="4,0,0,0" MinWidth="82" Height="70" VerticalAlignment="Top"
+                                    AutomationProperties.Name="{l:T 'Manopola CrowPanel'}" ToolTip="{Binding Knob.Status}">
+                                <StackPanel>
+                                    <Ellipse Width="10" Height="10" HorizontalAlignment="Center" Margin="0,0,0,5">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="#4A5468"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Knob.Indicator}" Value="wait"><Setter Property="Fill" Value="#E0A030"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding Knob.Indicator}" Value="on"><Setter Property="Fill" Value="#3DDC84"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                    <TextBlock Text="{l:T 'Manopola'}"/>
+                                </StackPanel>
+                            </Button>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,4,0"
+                                        Background="Transparent" ToolTip="{l:T 'IU4QRW Radio station Control — Ctrl+1…9 cambia scheda'}">
+                                <Image Source="/src/Assets/icon.png" Width="38" Height="38" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <StackPanel x:Name="TitleText" VerticalAlignment="Center" Margin="9,0,0,0">
+                                    <TextBlock Text="IU4QRW" FontSize="17" FontWeight="Bold"/>
+                                    <TextBlock Text="Radio station Control" Style="{StaticResource Caption}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <!-- Con tante schede la striscia scorre (anche con la rotella). -->
+                            <ScrollViewer x:Name="HeaderScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                                <StackPanel IsItemsHost="True" Orientation="Horizontal" HorizontalAlignment="Left" KeyboardNavigation.TabIndex="1"/>
+                            </ScrollViewer>
+                        </DockPanel>
+                        <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
+                    </DockPanel>
+                </ControlTemplate>
+            </TabControl.Template>
+        </TabControl>
+
+        <Border x:Name="Empty" Style="{StaticResource Card}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28"
+                Visibility="{Binding HasNoDevices, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel MaxWidth="460">
+                <TextBlock Text="{l:T 'Nessun dispositivo configurato'}" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center"/>
+                <TextBlock Text="{l:T 'Aggiungi le radio, l\'antenna e il rotore della tua stazione: ognuno avrà la sua scheda.'}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,10,0,16"/>
+                <Button x:Name="EmptyAddButton" Style="{StaticResource PrimaryButton}" Content="{l:T 'Configura i dispositivi'}" HorizontalAlignment="Center" MinHeight="36" FontSize="14"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

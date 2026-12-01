@@ -1,0 +1,128 @@
+<UserControl x:Class="DualRigControl.Views.MemoryPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization"
+             xmlns:v="clr-namespace:DualRigControl.Views">
+    <TabControl x:Name="Tabs" Style="{StaticResource SubTabs}">
+        <TabItem Header="{l:T 'Memorie sul PC'}">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,2">
+                    <Button Style="{StaticResource PrimaryButton}" Content="{l:T '＋ Salva sintonia'}" Command="{Binding AddMemoryCommand}" Margin="0,0,5,4"/>
+                    <Button Content="{l:T 'Aggiorna'}" Command="{Binding UpdateMemoryCommand}" Margin="0,0,5,4" ToolTip="{l:T 'Sostituisce la memoria selezionata con la sintonia attuale'}"/>
+                    <Button Content="{l:T 'Elimina'}" Command="{Binding DeleteMemoryCommand}" Margin="0,0,12,4"/>
+                    <Button Content="⇈" Tag="Top" Click="MoveClicked" MinWidth="30" Padding="6,3" Margin="0,0,3,4"
+                            AutomationProperties.Name="{l:T 'Sposta in cima'}" ToolTip="{l:T 'Sposta la memoria in cima (Alt+Home)'}"/>
+                    <Button Content="▲" Tag="Up" Click="MoveClicked" MinWidth="30" Padding="6,3" Margin="0,0,3,4"
+                            AutomationProperties.Name="{l:T 'Sposta su'}" ToolTip="{l:T 'Sposta su di un posto (Alt+Freccia su)'}"/>
+                    <Button Content="▼" Tag="Down" Click="MoveClicked" MinWidth="30" Padding="6,3" Margin="0,0,3,4"
+                            AutomationProperties.Name="{l:T 'Sposta giù'}" ToolTip="{l:T 'Sposta giù di un posto (Alt+Freccia giù)'}"/>
+                    <Button Content="⇊" Tag="Bottom" Click="MoveClicked" MinWidth="30" Padding="6,3" Margin="0,0,12,4"
+                            AutomationProperties.Name="{l:T 'Sposta in fondo'}" ToolTip="{l:T 'Sposta la memoria in fondo (Alt+Fine)'}"/>
+                    <TextBlock Text="{l:T 'Cerca'}" Style="{StaticResource Caption}" Margin="0,0,5,4"/>
+                    <TextBox Width="96" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:T 'Cerca memoria'}" Margin="0,0,12,4"/>
+                    <Button Content="{l:T 'Importa CSV'}" Command="{Binding ImportCommand}" Margin="0,0,5,4"/>
+                    <Button Content="{l:T 'Esporta CSV'}" Command="{Binding ExportCommand}" Margin="0,0,0,4"/>
+                </WrapPanel>
+                <Border DockPanel.Dock="Top" Background="#2A3344" CornerRadius="5" Padding="8,2" Margin="0,0,0,4"
+                        Visibility="{Binding IsPcSorted, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                    <WrapPanel>
+                        <TextBlock Text="{l:T 'Elenco ordinato per colonna: il tuo ordine non è cambiato.'}" VerticalAlignment="Center"
+                                   Foreground="{StaticResource TextBrush}" Margin="0,0,10,0"/>
+                        <Button Content="{l:T 'Torna al mio ordine'}" Click="RestoreOrderClicked" Margin="0,0,5,0"/>
+                        <Button Content="{l:T 'Tieni quest\'ordine'}" Click="KeepOrderClicked"/>
+                    </WrapPanel>
+                </Border>
+                <!-- La riga colorata indica dove finirà la memoria che si sta trascinando. -->
+                <Grid x:Name="PcHost">
+                <DataGrid x:Name="PcGrid" ItemsSource="{Binding PcMemoryView}" SelectedItem="{Binding SelectedPcMemory}" MouseDoubleClick="PcMemoryDoubleClick"
+                          SelectionMode="Single" AllowDrop="True" DragOver="MemoryDragOver" DragLeave="MemoryDragLeave" Drop="MemoryDropped"
+                          PreviewMouseMove="GripMoved" PreviewMouseLeftButtonUp="GripReleased" PreviewKeyDown="MemoryKeyPressed">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="24" CanUserSort="False" CanUserResize="False" CanUserReorder="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="Transparent" Cursor="SizeNS" PreviewMouseLeftButtonDown="GripPressed"
+                                            ToolTip="{l:T 'Trascina per spostare la memoria'}">
+                                        <TextBlock Text="≡" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="34" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="▶" MinHeight="20" Padding="0" Width="24" FontSize="10" ToolTip="{l:T 'Richiama'}" Click="RecallPcClicked"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{l:T 'NOME'}" Binding="{Binding Name, UpdateSourceTrigger=LostFocus}" Width="1.6*" MinWidth="130"/>
+                        <DataGridTextColumn Header="{l:T 'FREQUENZA'}" Binding="{Binding FrequencyText, Mode=OneWay}" IsReadOnly="True" SortMemberPath="FrequencyHz" Width="Auto" MinWidth="96"/>
+                        <DataGridTextColumn Header="{l:T 'MODO'}" Binding="{Binding ModeText, Mode=OneWay}" IsReadOnly="True" Width="Auto" MinWidth="78"/>
+                        <DataGridTextColumn Header="{l:T 'TONO / DUPLEX'}" Binding="{Binding Extra, Mode=OneWay}" IsReadOnly="True" Width="Auto" MinWidth="98"/>
+                        <DataGridTextColumn Header="{l:T 'GRUPPO'}" Binding="{Binding Group, UpdateSourceTrigger=LostFocus}" Width="*" MinWidth="72"/>
+                        <DataGridTextColumn Header="{l:T 'NOTE'}" Binding="{Binding Notes, UpdateSourceTrigger=LostFocus}" Width="*" MinWidth="56"/>
+                    </DataGrid.Columns>
+                    <DataGrid.CellStyle>
+                        <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"/>
+                    </DataGrid.CellStyle>
+                </DataGrid>
+                    <Border x:Name="DropLine" Height="2" Background="{DynamicResource AccentBrush}" VerticalAlignment="Top"
+                            Visibility="Collapsed" IsHitTestVisible="False"/>
+                </Grid>
+            </DockPanel>
+        </TabItem>
+
+        <TabItem Header="{l:T 'Canali della radio'}">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,2">
+                    <ComboBox Width="94" ItemsSource="{Binding MemoryGroups, Mode=OneWay}" SelectedItem="{Binding SelectedMemoryGroup}" DisplayMemberPath="Name" IsEnabled="{Binding MemoryIdle}"
+                              Visibility="{Binding HasMemoryGroups, Converter={StaticResource BoolToVisibility}, Mode=OneWay}" Margin="0,0,5,4" AutomationProperties.Name="{l:T 'Gruppo memorie'}"/>
+                    <Button Style="{StaticResource PrimaryButton}" Content="{l:T 'Leggi dalla radio'}" Command="{Binding ReadMemoriesCommand}" Margin="0,0,5,4"/>
+                    <Button Content="{l:T 'Annulla'}" Command="{Binding CancelMemoriesCommand}" Margin="0,0,5,4" Visibility="{Binding MemoryBusy, Converter={StaticResource BoolToVisibility}}"/>
+                    <Button Content="{l:T 'Richiama'}" Command="{Binding RecallRadioMemoryCommand}" Margin="0,0,12,4"/>
+                    <TextBlock Text="{l:T 'Nome'}" Style="{StaticResource Caption}" Margin="0,0,5,4"/>
+                    <TextBox Width="136" Text="{Binding ChannelName, UpdateSourceTrigger=PropertyChanged}" MaxLength="{Binding ChannelNameLength, Mode=OneWay}"
+                             AutomationProperties.Name="{l:T 'Nome del canale'}" ToolTip="{l:T 'Nome da scrivere nel canale della radio'}" Margin="0,0,5,4"/>
+                    <Button Content="{l:T 'Scrivi sintonia qui'}" Command="{Binding WriteRadioMemoryCommand}" Margin="0,0,5,4"/>
+                    <Button Content="{l:T 'Cancella canale'}" Command="{Binding ClearRadioMemoryCommand}" Margin="0,0,12,4"/>
+                    <Button Content="{l:T 'Torna a VFO'}" Command="{Binding BackToVfoCommand}" Margin="0,0,5,4"/>
+                    <Button Content="M → VFO" Command="{Binding MemoryToVfoCommand}" Margin="0,0,5,4"/>
+                    <Button Content="{l:T 'Copia sul PC'}" Command="{Binding CopyRadioToPcCommand}" Margin="0,0,0,4"/>
+                </WrapPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding MemoryStatus, Mode=OneWay}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                <ProgressBar DockPanel.Dock="Top" Height="3" Value="{Binding MemoryProgress, Mode=OneWay}" Maximum="100" BorderThickness="0" Background="Transparent"
+                             Foreground="{DynamicResource AccentBrush}" Visibility="{Binding MemoryBusy, Converter={StaticResource BoolToVisibility}}"/>
+                <DataGrid ItemsSource="{Binding RadioMemories}" SelectedItem="{Binding SelectedRadioMemory}" IsReadOnly="True" MouseDoubleClick="RadioMemoryDoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="CH" Binding="{Binding Label, Mode=OneWay}" Width="46"/>
+                        <DataGridTextColumn Header="{l:T 'FREQUENZA'}" Binding="{Binding FrequencyText, Mode=OneWay}" Width="104"/>
+                        <DataGridTextColumn Header="{l:T 'MODO'}" Binding="{Binding ModeText, Mode=OneWay}" Width="68"/>
+                        <DataGridTextColumn Header="{l:T 'FILTRO'}" Binding="{Binding FilterText, Mode=OneWay}" Width="56"/>
+                        <DataGridTextColumn Header="{l:T 'NOME'}" Binding="{Binding Name, Mode=OneWay}" Width="*" MinWidth="110"/>
+                        <DataGridTextColumn Header="{l:T 'TONO / DUPLEX'}" Binding="{Binding Extra, Mode=OneWay}" Width="*" MinWidth="100"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </TabItem>
+
+        <TabItem Header="{l:T 'Console CI-V'}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                    <ToggleButton DockPanel.Dock="Right" Content="{l:T 'Mostra tutto il traffico'}" IsChecked="{Binding LogAllTraffic}" Margin="6,0,0,0"/>
+                    <Button DockPanel.Dock="Right" Content="{l:T 'Pulisci'}" Command="{Binding ClearConsoleCommand}" Margin="6,0,0,0"/>
+                    <Button DockPanel.Dock="Right" Content="{l:T 'Invia'}" Style="{StaticResource PrimaryButton}" Command="{Binding SendConsoleCommand}" Margin="6,0,0,0"/>
+                    <TextBox Text="{Binding ConsoleInput, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" ToolTip="{l:T 'Comando e sotto-comando in esadecimale, senza FE FE, indirizzi e FD. Esempio: 14 01'}" AutomationProperties.Name="{l:T 'Comando CI-V'}">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Return" Command="{Binding SendConsoleCommand}"/>
+                        </TextBox.InputBindings>
+                    </TextBox>
+                </DockPanel>
+                <ListBox ItemsSource="{Binding ConsoleLog}" Background="#0A0F16" Foreground="{StaticResource TextBrush}" BorderThickness="0" FontFamily="Consolas" FontSize="12"/>
+            </DockPanel>
+        </TabItem>
+
+        <TabItem Header="{l:T 'Porte CAT ausiliarie'}">
+            <v:CatPanel DataContext="{Binding Cat}"/>
+        </TabItem>
+    </TabControl>
+</UserControl>

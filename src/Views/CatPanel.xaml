@@ -1,0 +1,100 @@
+<UserControl x:Class="DualRigControl.Views.CatPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization">
+    <!-- Porte CAT ausiliarie: ogni riga è una COM su cui un altro programma comanda questa radio. -->
+    <DockPanel Grid.IsSharedSizeScope="True">
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,2">
+            <Button Style="{StaticResource PrimaryButton}" Content="{l:T 'Crea e attiva tutte'}" Command="{Binding ActivateAllCatCommand}" Margin="0,0,5,4"
+                    ToolTip="{l:T 'Attiva tutte le righe con una porta scelta, creando quelle che mancano (una sola autorizzazione di Windows)'}"/>
+            <Button Content="{l:T 'Aggiorna'}" Command="{Binding RefreshCatCommand}" Margin="0,0,5,4" ToolTip="{l:T 'Rilegge l\'elenco delle porte del PC'}"/>
+            <Button Content="＋" MinWidth="30" Command="{Binding AddCatPortCommand}" Margin="0,0,3,4" ToolTip="{l:T 'Aggiunge una riga (fino a 12)'}"/>
+            <Button Content="－" MinWidth="30" Command="{Binding RemoveCatRowCommand}" Margin="0,0,12,4" ToolTip="{l:T 'Toglie l\'ultima riga aggiunta (le prime 6 restano)'}"/>
+            <ToggleButton Content="{l:T 'PTT dai programmi'}" IsChecked="{Binding CatAllowPtt}" Margin="0,0,5,4"
+                          ToolTip="{l:T 'Acceso: i programmi collegati possono mandare la radio in trasmissione (necessario per i modi digitali)'}"/>
+            <ToggleButton x:Name="CatHelp" Content="?" MinWidth="28" Padding="6,4" Margin="0,0,5,4" ToolTip="{l:T 'Come si usano le porte CAT'}"/>
+            <Popup PlacementTarget="{Binding ElementName=CatHelp}" Placement="Top" StaysOpen="False" AllowsTransparency="True"
+                   IsOpen="{Binding IsChecked, ElementName=CatHelp}">
+                <Border Style="{StaticResource Card}" Width="640" Margin="0,0,0,6">
+                    <TextBlock Text="{Binding CatHelpText, Mode=OneWay}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" FontSize="12" LineHeight="18"/>
+                </Border>
+            </Popup>
+        </WrapPanel>
+
+        <Border DockPanel.Dock="Top" Background="#4A2A12" CornerRadius="5" Padding="8,3" Margin="0,0,0,4"
+                Visibility="{Binding IsCatPttSuspended, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{l:T 'Riattiva PTT'}" Command="{Binding ResumeCatPttCommand}"/>
+                <TextBlock Text="{l:T 'STOP TX ha sospeso il PTT dei programmi esterni.'}" VerticalAlignment="Center" Foreground="{StaticResource TextBrush}"/>
+            </DockPanel>
+        </Border>
+
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding CatMessage, Mode=OneWay}" ToolTip="{Binding CatMessage}" Style="{StaticResource Caption}"
+                   TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
+            <ItemsControl ItemsSource="{Binding CatPorts}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+                            <Grid Height="24">
+                                <Grid.Resources>
+                                    <!-- Righe basse: così le sei porte stanno quasi tutte in vista. -->
+                                    <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                        <Setter Property="MinHeight" Value="22"/>
+                                        <Setter Property="Padding" Value="6,1"/>
+                                    </Style>
+                                    <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                                        <Setter Property="MinHeight" Value="22"/>
+                                        <Setter Property="Padding" Value="6,1"/>
+                                    </Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                        <Setter Property="MinHeight" Value="22"/>
+                                    </Style>
+                                </Grid.Resources>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="18"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="CatOn"/>
+                                    <ColumnDefinition Width="160"/>
+                                    <ColumnDefinition Width="158"/>
+                                    <ColumnDefinition Width="82"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="CatEcho"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="CatDelete"/>
+                                    <ColumnDefinition Width="*" MinWidth="170"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Number, Mode=OneWay}" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                                <ToggleButton Grid.Column="1" IsChecked="{Binding IsEnabled}" MinWidth="66" MinHeight="22" Padding="6,1" Margin="0,0,5,0">
+                                    <ToggleButton.Style>
+                                        <Style TargetType="ToggleButton" BasedOn="{StaticResource Chip}">
+                                            <Setter Property="Content" Value="{l:T 'Attiva'}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                    <Setter Property="Content" Value="{l:T 'Attiva ✓'}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ToggleButton.Style>
+                                </ToggleButton>
+                                <TextBox Grid.Column="2" MaxLength="30" Text="{Binding Description, UpdateSourceTrigger=LostFocus}" Margin="0,0,5,0"
+                                         AutomationProperties.Name="{l:T 'Descrizione della porta'}" ToolTip="{l:T 'Descrizione: scrivi il nome che vuoi (programma, uso…)'}"/>
+                                <ComboBox Grid.Column="3" Margin="0,0,5,0" AutomationProperties.Name="{l:T 'Porta COM per il programma'}"
+                                          ItemsSource="{Binding DataContext.CatChoices, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          DisplayMemberPath="Label" SelectedValuePath="Key" SelectedValue="{Binding ChoiceKey}"
+                                          ToolTip="{l:T 'La porta COM da scegliere nel programma esterno'}"/>
+                                <ComboBox Grid.Column="4" Margin="0,0,5,0" ItemsSource="{Binding BaudRates, Mode=OneWay}" SelectedItem="{Binding BaudRate}"
+                                          AutomationProperties.Name="{l:T 'Velocità della porta'}" ToolTip="{l:T 'Velocità di questa porta: ogni riga può averne una diversa'}"/>
+                                <ToggleButton Grid.Column="5" Content="{l:T 'Eco'}" IsChecked="{Binding Echo}" Margin="0,0,5,0" MinWidth="0" MinHeight="22" Padding="7,1"
+                                              Visibility="{Binding DataContext.ShowEcho, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
+                                              ToolTip="{l:T 'Rimanda al programma i suoi comandi, come il bus CI-V (di norma acceso)'}"/>
+                                <Button Grid.Column="6" Content="🗑" Command="{Binding DeletePortCommand}" MinWidth="0" Padding="7,0" Margin="0,0,8,0"
+                                        AutomationProperties.Name="{l:T 'Elimina la porta virtuale'}" ToolTip="{l:T 'Elimina da Windows la porta virtuale di questa riga'}"/>
+                                <TextBlock Grid.Column="7" Text="{Binding Status, Mode=OneWay}" ToolTip="{Binding Status}" Style="{StaticResource Caption}"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

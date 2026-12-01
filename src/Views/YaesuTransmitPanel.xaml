@@ -1,0 +1,162 @@
+<UserControl x:Class="DualRigControl.Views.YaesuTransmitPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization">
+    <UserControl.Resources>
+        <ResourceDictionary Source="YaesuTemplates.xaml"/>
+    </UserControl.Resources>
+
+    <!-- Le stesse schede TX / CW / FM / RIT+ delle Icom, nello stesso posto. -->
+    <TabControl x:Name="Tabs" Style="{StaticResource SubTabs}">
+        <TabItem Header="TX">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel Margin="0,0,4,0">
+                    <!-- Stesso ordine delle Icom: microfono, COMP/Monitor/VOX, livelli, messaggi vocali, sicurezza. -->
+                    <StackPanel IsEnabled="{Binding IsConnected, Mode=OneWay}">
+                        <ContentControl Content="{Binding Controls.MicGain}" Style="{StaticResource Control}"/>
+                        <UniformGrid Columns="3" Margin="0,0,0,2">
+                            <ContentControl Content="{Binding Controls.Processor}" Style="{StaticResource Cell}" Margin="0,0,3,6"/>
+                            <ContentControl Content="{Binding Controls.Monitor}" Style="{StaticResource Cell}" Margin="3,0,3,6"/>
+                            <ContentControl Content="{Binding Controls.Vox}" Style="{StaticResource Cell}" Margin="3,0,0,6"
+                                            Visibility="{Binding VoxAvailable, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"/>
+                        </UniformGrid>
+                        <ContentControl Content="{Binding Controls.ProcessorLevel}" Style="{StaticResource Control}"/>
+                        <ContentControl Content="{Binding Controls.MonitorLevel}" Style="{StaticResource Control}"/>
+                        <StackPanel Visibility="{Binding VoxAvailable, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                            <ContentControl Content="{Binding Controls.VoxGain}" Style="{StaticResource Control}"/>
+                            <ContentControl Content="{Binding Controls.VoxDelay}" Style="{StaticResource Control}"/>
+                            <TextBlock Text="{l:T 'Con il VOX la radio trasmette da sola: STOP TX lo spegne.'}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                        </StackPanel>
+                        <TextBlock Text="{l:T 'Da una stazione remota il VOX non si può accendere.'}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                   Visibility="{Binding IsStationLink, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"/>
+                        <TextBlock Text="{l:T 'MESSAGGI VOCALI DELLA RADIO'}" Style="{StaticResource SectionTitle}" Margin="0,6,0,6"/>
+                        <UniformGrid Columns="4">
+                            <Button Content="T1" Command="{Binding PlayVoiceCommand}" CommandParameter="1" Style="{StaticResource Small}"/>
+                            <Button Content="T2" Command="{Binding PlayVoiceCommand}" CommandParameter="2" Style="{StaticResource Small}"/>
+                            <Button Content="T3" Command="{Binding PlayVoiceCommand}" CommandParameter="3" Style="{StaticResource Small}"/>
+                            <Button Content="T4" Command="{Binding PlayVoiceCommand}" CommandParameter="4" Style="{StaticResource Small}"/>
+                            <Button Content="T5" Command="{Binding PlayVoiceCommand}" CommandParameter="5" Style="{StaticResource Small}"/>
+                        </UniformGrid>
+                        <Button Content="{l:T '■ Ferma messaggio'}" Command="{Binding StopKeyerCommand}" Margin="0,0,0,5"/>
+                        <TextBlock Text="{Binding KeyerHint, Mode=OneWay}" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <TextBlock Text="{l:T 'SICUREZZA TRASMISSIONE'}" Style="{StaticResource SectionTitle}" Margin="0,14,0,6"/>
+                    <TextBlock Text="{l:T 'Con la stazione remota vale anche il tempo massimo impostato nella stazione.'}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,4"
+                               Visibility="{Binding IsStationLink, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"/>
+                    <TextBlock Text="{l:T 'Torna in ricezione dopo (vale per tutte le radio; per la FT-991A dal prossimo «Collega»):'}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="TimeoutBox" Width="120" HorizontalAlignment="Left" SelectionChanged="TimeoutSelected" AutomationProperties.Name="{l:T 'Limite trasmissione'}"/>
+                    <!-- Solo la FT-991A: sta in fondo, sotto tutto ciò che le Icom hanno nello stesso posto. -->
+                    <StackPanel IsEnabled="{Binding IsConnected, Mode=OneWay}">
+                        <TextBlock Text="{l:T 'AUDIO DAL PC'}" Style="{StaticResource SectionTitle}" Margin="0,14,0,6"/>
+                        <TextBlock Text="{Binding TxPathText, Mode=OneWay}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                        <Button Content="{Binding ToneTestText, Mode=OneWay}" Command="{Binding ToneTestCommand}" Margin="0,0,0,6"
+                                ToolTip="{l:T 'La radio trasmette senza il microfono (chiede conferma): prima silenzio, poi un tono. Ascolta con un\'altra radio: un rumore già nel silenzio nasce nella radio o nel suo PC; se poi il tono si sente pulito, controlla il microfono'}"/>
+                        <Button Content="{l:T 'Usa l\'audio USB nella radio…'}" Command="{Binding UseUsbAudioCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,0,6"
+                                Visibility="{Binding CanUseUsbAudio, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
+                                ToolTip="{l:T 'Cambia nel menu della radio solo l\'ingresso audio del modo in uso (chiede conferma)'}"/>
+                        <Button Content="{l:T 'Torna al microfono della radio…'}" Command="{Binding UseRadioMicCommand}" Margin="0,0,0,6"
+                                Visibility="{Binding CanUseRadioMic, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
+                                ToolTip="{l:T 'Rimette l\'ingresso del microfono davanti alla radio per il modo in uso (chiede conferma)'}"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+        <TabItem Header="CW">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel IsEnabled="{Binding IsConnected, Mode=OneWay}" Margin="0,0,4,0">
+                    <ContentControl Content="{Binding Controls.KeyerSpeed}" Style="{StaticResource Control}"/>
+                    <ContentControl Content="{Binding Controls.KeyerPitch}" Style="{StaticResource Control}"/>
+                    <WrapPanel>
+                        <ContentControl Content="{Binding Controls.BreakIn}" Style="{StaticResource Toggle}"/>
+                        <ContentControl Content="{Binding Controls.Keyer}" Style="{StaticResource Toggle}"/>
+                        <ContentControl Content="{Binding Controls.Spot}" Style="{StaticResource Toggle}"/>
+                        <Button Content="Zero-in" Command="{Binding QuickCommand}" CommandParameter="ZI;" Style="{StaticResource Small}"/>
+                    </WrapPanel>
+                    <ContentControl Content="{Binding Controls.BreakInDelay}" Style="{StaticResource Control}"/>
+                    <TextBlock Text="{l:T 'MEMORIE DEL MANIPOLATORE'}" Style="{StaticResource SectionTitle}" Margin="0,6,0,6"/>
+                    <WrapPanel>
+                        <Button Content="{l:T 'Leggi dalla radio'}" Command="{Binding ReadKeyerCommand}" Style="{StaticResource Small}"/>
+                        <Button Content="{l:T '■ Stop'}" Command="{Binding StopKeyerCommand}" Style="{StaticResource Small}"/>
+                    </WrapPanel>
+                    <ItemsControl ItemsSource="{Binding KeyerMemories}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,6">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Label, Mode=OneWay}" Width="24" VerticalAlignment="Center"/>
+                                        <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" MaxLength="50" CharacterCasing="Upper"
+                                                 AutomationProperties.Name="{l:T 'Testo della memoria CW'}"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="24,4,0,0">
+                                        <Button DockPanel.Dock="Left" Content="{l:T 'Invia'}" Margin="0,0,5,0" Padding="8,2" MinHeight="24"
+                                                Command="{Binding DataContext.PlayCwCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                ToolTip="{l:T 'Trasmette la memoria com\'è salvata nella radio'}"/>
+                                        <Button DockPanel.Dock="Left" Content="{l:T 'Salva'}" Margin="0,0,6,0" Padding="8,2" MinHeight="24"
+                                                Command="{Binding DataContext.WriteKeyerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                ToolTip="{l:T 'Scrive questo testo nella memoria della radio'}"/>
+                                        <TextBlock Text="{Binding State, Mode=OneWay}" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding KeyerHint, Mode=OneWay}" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{l:T '«Invia» trasmette ciò che è salvato nella radio, solo con il Break-in acceso. «Stop» spegne anche il Break-in.'}"
+                               Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+        <TabItem Header="FM">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel IsEnabled="{Binding IsConnected, Mode=OneWay}" Margin="0,0,4,0">
+                    <ContentControl Content="{Binding Controls.ToneMode}" Style="{StaticResource Control}"/>
+                    <ContentControl Content="{Binding Controls.CtcssTone}" Style="{StaticResource Control}"/>
+                    <ContentControl Content="{Binding Controls.DcsCode}" Style="{StaticResource Control}"/>
+                    <ContentControl Content="{Binding Controls.RepeaterShift}" Style="{StaticResource Control}"/>
+                    <TextBlock Text="{l:T 'Lo scostamento del ripetitore (per esempio 600 kHz) si imposta nel menu della radio.'}" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+        <TabItem Header="RIT+">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel IsEnabled="{Binding IsConnected, Mode=OneWay}" Margin="0,0,4,0">
+                    <TextBlock Text="RIT" Style="{StaticResource SectionTitle}"/>
+                    <WrapPanel>
+                        <ContentControl Content="{Binding Controls.Rit}" Style="{StaticResource Toggle}"/>
+                        <ContentControl Content="{Binding Controls.Xit}" Style="{StaticResource Toggle}"/>
+                        <Button Content="{l:T 'Azzera'}" Command="{Binding QuickCommand}" CommandParameter="RC;" Style="{StaticResource Small}"/>
+                    </WrapPanel>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding ClarifierText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="18"/>
+                        <TextBlock Text="{l:T 'Spostamento'}" Style="{StaticResource Caption}"/>
+                    </DockPanel>
+                    <UniformGrid Columns="3">
+                        <Button Content="−10" Command="{Binding ClarifierStepCommand}" CommandParameter="-10" Style="{StaticResource Small}"/>
+                        <Button Content="−100" Command="{Binding ClarifierStepCommand}" CommandParameter="-100" Style="{StaticResource Small}"/>
+                        <Button Content="−1000" Command="{Binding ClarifierStepCommand}" CommandParameter="-1000" Style="{StaticResource Small}"/>
+                        <Button Content="+10" Command="{Binding ClarifierStepCommand}" CommandParameter="10" Style="{StaticResource Small}"/>
+                        <Button Content="+100" Command="{Binding ClarifierStepCommand}" CommandParameter="100" Style="{StaticResource Small}"/>
+                        <Button Content="+1000" Command="{Binding ClarifierStepCommand}" CommandParameter="1000" Style="{StaticResource Small}"/>
+                    </UniformGrid>
+                    <TextBlock Text="{l:T 'SCANSIONE'}" Style="{StaticResource SectionTitle}" Margin="0,12,0,6"/>
+                    <WrapPanel>
+                        <Button Content="{l:T 'Scan ▲'}" Command="{Binding QuickCommand}" CommandParameter="SC1;" Style="{StaticResource Small}"
+                                ToolTip="{l:T 'Scansione in su. Prima regola lo squelch: si ferma sui segnali che lo aprono'}"/>
+                        <Button Content="{l:T 'Scan ▼'}" Command="{Binding QuickCommand}" CommandParameter="SC2;" Style="{StaticResource Small}"
+                                ToolTip="{l:T 'Scansione in giù. Prima regola lo squelch: si ferma sui segnali che lo aprono'}"/>
+                        <Button Content="{l:T '■ Stop'}" Command="{Binding QuickCommand}" CommandParameter="SC0;" Style="{StaticResource Small}"/>
+                    </WrapPanel>
+                    <TextBlock Text="{l:T 'MEMORIE DELLA RADIO'}" Style="{StaticResource SectionTitle}" Margin="0,10,0,6"/>
+                    <WrapPanel>
+                        <Button Content="{l:T 'Canale ▼'}" Command="{Binding QuickCommand}" CommandParameter="CH1;" Style="{StaticResource Small}"
+                                IsEnabled="{Binding InMemoryMode, Mode=OneWay}" ToolTip="{l:T 'Canale precedente (in memoria)'}"/>
+                        <Button Content="{l:T 'Canale ▲'}" Command="{Binding QuickCommand}" CommandParameter="CH0;" Style="{StaticResource Small}"
+                                IsEnabled="{Binding InMemoryMode, Mode=OneWay}" ToolTip="{l:T 'Canale successivo (in memoria)'}"/>
+                        <Button Content="{l:T 'QMB salva'}" Command="{Binding QuickCommand}" CommandParameter="QI;" Style="{StaticResource Small}" ToolTip="{l:T 'Memoria rapida: salva'}"/>
+                        <Button Content="{l:T 'QMB richiama'}" Command="{Binding QuickCommand}" CommandParameter="QR;" Style="{StaticResource Small}" ToolTip="{l:T 'Memoria rapida: richiama'}"/>
+                    </WrapPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+    </TabControl>
+</UserControl>

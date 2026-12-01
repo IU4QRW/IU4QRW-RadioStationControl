@@ -1,0 +1,20 @@
+<UserControl x:Class="DualRigControl.Views.AudioBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization">
+    <!-- L'audio del PC, uguale in tutte le schede radio: stesso posto, stesse misure, stesso ordine.
+         Le misure sono fisse apposta: non cambiarle per una sola radio. -->
+    <StackPanel Orientation="Horizontal" Height="30">
+        <ToggleButton Content="{l:T 'Muto'}" IsChecked="{Binding RxMuted}" Width="52" MinWidth="0" Padding="0" Margin="0,0,6,0" ToolTip="{l:T 'Silenzia l\'audio ricevuto'}"/>
+        <ComboBox Width="180" ItemsSource="{Binding AudioOutputs, Mode=OneWay}" SelectedItem="{Binding SelectedAudioOutput}" DropDownOpened="AudioOpened"
+                  AutomationProperties.Name="{l:T 'Altoparlante'}" ToolTip="{l:T 'Altoparlante o cuffie per l\'ascolto'}"/>
+        <Slider Width="80" Minimum="0" Maximum="100" Value="{Binding RxVolume}" Margin="6,0,12,0" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Volume di ascolto'}" ToolTip="{l:T 'Volume di ascolto sul PC'}"/>
+        <TextBlock Text="{l:T 'Mic'}" Style="{StaticResource Caption}" Width="22" VerticalAlignment="Center" Margin="0,0,5,0"/>
+        <ComboBox Width="180" ItemsSource="{Binding AudioInputs, Mode=OneWay}" SelectedItem="{Binding SelectedAudioInput}" DropDownOpened="AudioOpened"
+                  AutomationProperties.Name="{l:T 'Microfono'}" ToolTip="{l:T 'Microfono del PC: va in aria solo trasmettendo da qui (o con il VOX)'}"/>
+        <Slider Width="80" Minimum="0" Maximum="200" Value="{Binding MicrophoneBoost}" Margin="6,0,6,0" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Guadagno microfono del PC'}" ToolTip="{l:T 'Guadagno del microfono del PC (100 = invariato)'}"/>
+        <ProgressBar Width="52" Height="8" Maximum="1" Value="{Binding MicrophoneLevel, Mode=OneWay}" Background="{StaticResource ControlBrush}" BorderThickness="0"
+                     Foreground="{StaticResource OkBrush}" VerticalAlignment="Center" ToolTip="{l:T 'Livello del microfono'}"/>
+        <ToggleButton Content="{l:T 'Prova'}" IsChecked="{Binding MicrophoneTest}" Width="52" MinWidth="0" Padding="0" Margin="6,0,0,0" ToolTip="{l:T 'Mostra il livello del microfono senza trasmettere'}"/>
+    </StackPanel>
+</UserControl>

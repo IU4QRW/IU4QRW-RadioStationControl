@@ -1,0 +1,4 @@
+• Several users on the remote station (up to 5 at once), with full or receive-only access.
+• Users and levels are set up in the remote station; the base station asks for user and password.
+• Each device has one controller at a time; any full-access user can press STOP.
+Update all PCs together: 1.14 does not talk to earlier versions.

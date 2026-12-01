@@ -1,0 +1,84 @@
+<UserControl x:Class="DualRigControl.Views.ScopePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization"
+             xmlns:c="clr-namespace:DualRigControl.Controls">
+    <UserControl.Resources>
+        <!-- Le tavolozze si salvano con il nome italiano: si traducono solo nell'elenco. -->
+        <l:TranslateConverter x:Key="Translate"/>
+    </UserControl.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="8,6,0,0" CornerRadius="8,8,0,0">
+            <WrapPanel>
+                <StackPanel Style="{StaticResource ToolbarGroup}">
+                    <ToggleButton Content="SCOPE" IsChecked="{Binding ScopeEnabled}" ToolTip="{l:T 'Dati dello scope dalla radio (via USB servono 115200 baud)'}"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource ToolbarGroup}">
+                    <ListBox Style="{StaticResource Segmented}" ItemsSource="{Binding Scope.Mode.Options}" SelectedItem="{Binding Scope.Mode.Selected}" AutomationProperties.Name="{l:T 'Modo scope'}">
+                        <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel" BasedOn="{StaticResource ToolbarGroup}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Scope.Mode.Selected.Label}" Value="{l:T 'FISSO'}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Scope.Mode.Selected.Label}" Value="SCROLL-F"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Text="{l:T 'Span'}" Style="{StaticResource Caption}" Margin="0,0,5,0"/>
+                    <ComboBox Width="82" ItemsSource="{Binding Scope.Span.Options}" SelectedItem="{Binding Scope.Span.Selected}" DisplayMemberPath="Label" AutomationProperties.Name="{l:T 'Span'}"/>
+                </StackPanel>
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel" BasedOn="{StaticResource ToolbarGroup}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Scope.Mode.Selected.Label}" Value="{l:T 'CENTRO'}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Scope.Mode.Selected.Label}" Value="SCROLL-C"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Text="{l:T 'Bordi'}" Style="{StaticResource Caption}" Margin="0,0,5,0"/>
+                    <ListBox Style="{StaticResource Segmented}" ItemsSource="{Binding Scope.Edge.Options}" SelectedItem="{Binding Scope.Edge.Selected}">
+                        <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+                <StackPanel Style="{StaticResource ToolbarGroup}">
+                    <TextBlock Text="{l:T 'Ref'}" Style="{StaticResource Caption}" Margin="0,0,5,0"/>
+                    <Button Content="−" Command="{Binding ReferenceCommand}" CommandParameter="-0.5" Width="26" Padding="0"/>
+                    <TextBlock Text="{Binding Scope.Reference.Display}" Width="52" TextAlignment="Center" VerticalAlignment="Center" FontSize="11.5"/>
+                    <Button Content="+" Command="{Binding ReferenceCommand}" CommandParameter="0.5" Width="26" Padding="0"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource ToolbarGroup}">
+                    <ListBox Style="{StaticResource Segmented}" ItemsSource="{Binding Scope.Speed.Options}" SelectedItem="{Binding Scope.Speed.Selected}" AutomationProperties.Name="{l:T 'Velocità scope'}">
+                        <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+                <StackPanel Style="{StaticResource ToolbarGroup}">
+                    <ToggleButton Content="HOLD" IsChecked="{Binding Scope.Hold.IsOn}" Margin="0,0,4,0"/>
+                    <ToggleButton x:Name="PeakButton" Content="{l:T 'Picchi'}" Click="OptionClicked" Margin="0,0,4,0" ToolTip="{l:T 'Mantiene visibili i picchi'}"/>
+                    <ToggleButton x:Name="SingleClickButton" Content="{l:T '1 clic'}" Click="OptionClicked" ToolTip="{l:T 'Se attivo basta un clic sullo spettro per sintonizzare; altrimenti doppio clic'}"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource ToolbarGroup}">
+                    <TextBlock Text="{l:T 'Media'}" Style="{StaticResource Caption}" Margin="0,0,5,0"/>
+                    <ComboBox x:Name="AveragingBox" Width="50" SelectionChanged="OptionSelected" AutomationProperties.Name="{l:T 'Media'}"/>
+                    <ComboBox x:Name="PaletteBox" Width="88" Margin="6,0,0,0" SelectionChanged="OptionSelected" AutomationProperties.Name="{l:T 'Colori waterfall'}">
+                        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource Translate}}"/></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+            </WrapPanel>
+        </Border>
+
+        <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="1,0,1,1" Background="#080C12">
+            <Grid>
+                <c:SpectrumDisplay x:Name="Spectrum" Focusable="True" Frequency="{Binding Frequency, Mode=OneWay}"
+                                   PassbandLow="{Binding PassbandLow, Mode=OneWay}" PassbandHigh="{Binding PassbandHigh, Mode=OneWay}"
+                                   Accent="{DynamicResource AccentBrush}"/>
+                <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6" Background="#B0101722" CornerRadius="4" Padding="6,1" IsHitTestVisible="False">
+                    <TextBlock Text="{Binding ScopeInfo, Mode=OneWay}" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                </Border>
+            </Grid>
+        </Border>
+    </DockPanel>
+</UserControl>

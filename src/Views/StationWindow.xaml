@@ -1,0 +1,250 @@
+<Window x:Class="DualRigControl.Views.StationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization"
+        Title="{l:T 'IU4QRW — Stazione remota'}"
+        Width="1120" Height="800" MinWidth="980" MinHeight="580"
+        Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="12.5"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <!-- La finestra del PC remoto: apparati condivisi, impostazioni di quello scelto, stato della stazione. -->
+    <Border Background="{StaticResource WindowBrush}" Padding="10">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="330"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource Card}" Padding="10">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="{l:T 'APPARATI CONDIVISI'}" FontWeight="Bold" Margin="0,0,0,8"/>
+                <StackPanel DockPanel.Dock="Bottom" IsEnabled="{Binding IsStopped, Mode=OneWay}">
+                    <ComboBox ItemsSource="{Binding Kinds, Mode=OneWay}" SelectedItem="{Binding KindToAdd}" DisplayMemberPath="Title" Margin="0,8,0,0"
+                              AutomationProperties.Name="{l:T 'Tipo di apparato da aggiungere'}"/>
+                    <UniformGrid Columns="2" Margin="0,6,0,0">
+                        <Button Content="{l:T 'Aggiungi'}" Command="{Binding AddCommand}" Margin="0,0,3,0"/>
+                        <Button Content="{l:T 'Togli'}" Command="{Binding RemoveCommand}" Margin="3,0,0,0"/>
+                    </UniformGrid>
+                </StackPanel>
+                <Grid>
+                    <ListBox ItemsSource="{Binding Devices}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0"
+                             Foreground="{StaticResource TextBrush}" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             AutomationProperties.Name="{l:T 'Apparati condivisi'}">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Chrome" Background="{StaticResource BarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                                    CornerRadius="6" Padding="8,5" Margin="0,0,0,6">
+                                                <ContentPresenter/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                    <Setter TargetName="Chrome" Property="Background" Value="{StaticResource HoverBrush}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Ellipse DockPanel.Dock="Right" Width="10" Height="10" ToolTip="{l:T 'Verde: qualcuno è collegato'}">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="#55607A"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding InUse}" Value="True"><Setter Property="Fill" Value="{StaticResource OkBrush}"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsTransmitting}" Value="True"><Setter Property="Fill" Value="{StaticResource DangerBrush}"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding Name, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource TextBrush}"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Title, Mode=OneWay}" Style="{StaticResource Caption}"/>
+                                    <TextBlock Text="{Binding StateText, Mode=OneWay}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" FontSize="12"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Text="{l:T 'Nessun apparato: scegli il tipo qui sotto e premi «Aggiungi».'}" TextWrapping="Wrap" Style="{StaticResource Caption}"
+                               VerticalAlignment="Top" Visibility="{Binding HasNoDevices, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"/>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer x:Name="SettingsScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="8,0,8,0">
+            <StackPanel>
+                <Border Style="{StaticResource Card}" Padding="12" Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                    <StackPanel DataContext="{Binding Selected}">
+                        <TextBlock Text="{Binding Title, Mode=OneWay}" FontWeight="Bold" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                        <StackPanel IsEnabled="{Binding DataContext.IsStopped, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}">
+                            <TextBlock Text="{l:T 'Nome (lo vedi nella stazione base)'}" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
+                            <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}" MaxLength="24" AutomationProperties.Name="{l:T 'Nome dell\'apparato'}"/>
+                            <TextBlock Text="{l:T 'Porta e velocità'}" Style="{StaticResource Caption}" Margin="0,8,0,3"/>
+                            <DockPanel>
+                                <ComboBox DockPanel.Dock="Right" Width="92" Margin="6,0,0,0" ItemsSource="{Binding Bauds, Mode=OneWay}" SelectedItem="{Binding Baud}" AutomationProperties.Name="{l:T 'Velocità'}"/>
+                                <ComboBox ItemsSource="{Binding Ports}" SelectedItem="{Binding SelectedPort}" DropDownOpened="PortsOpened" AutomationProperties.Name="{l:T 'Porta COM'}"/>
+                            </DockPanel>
+                            <TextBlock Text="{Binding PortHint, Mode=OneWay}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            <DockPanel Margin="0,8,0,0" Visibility="{Binding IsIcom, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                                <TextBox DockPanel.Dock="Right" Width="52" Text="{Binding CivAddressText, UpdateSourceTrigger=LostFocus}" MaxLength="3" AutomationProperties.Name="{l:T 'Indirizzo CI-V'}"/>
+                                <TextBlock Text="{l:T 'Indirizzo CI-V della radio (esadecimale)'}" Style="{StaticResource Caption}"/>
+                            </DockPanel>
+                            <ToggleButton Content="{l:T 'Tieni alto RTS (solo se la radio lo richiede)'}" IsChecked="{Binding Settings.Rts}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                          Visibility="{Binding IsYaesu, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
+                                          ToolTip="{l:T 'Sulla porta sbagliata RTS può mandare la radio in trasmissione'}"/>
+                            <StackPanel Visibility="{Binding IsYaesu, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                                <CheckBox Content="{l:T 'Audio del PC automatico'}" IsChecked="{Binding Settings.AutoUsbAudio}" Foreground="{StaticResource TextBrush}" Margin="0,10,0,0"/>
+                                <TextBlock Text="{l:T 'Mentre la base è collegata, la stazione imposta nel menu della radio l\'ingresso audio dalla USB per il modo in uso (SSB, AM, FM, DATA); quando la base si scollega, spegni la radio o fermi la stazione lo rimette com\'era.'}"
+                                           Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock Text="{l:T 'Porta «Standard» per il PTT'}" Style="{StaticResource Caption}" Margin="0,8,0,3"/>
+                                <ComboBox ItemsSource="{Binding PttPorts}" SelectedItem="{Binding SelectedPttPort}" DropDownOpened="PortsOpened" AutomationProperties.Name="{l:T 'Porta per il PTT'}"/>
+                                <TextBlock Text="{l:T 'Si usa solo se nel menu della radio il PTT del modo è RTS o DTR (con l\'audio dalla USB); altrimenti basta il comando CAT.'}"
+                                           Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding IsRadio, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                                <TextBlock Text="{l:T 'Audio USB: ingresso che arriva dalla radio'}" Style="{StaticResource Caption}" Margin="0,10,0,3"/>
+                                <ComboBox ItemsSource="{Binding AudioInputs}" SelectedItem="{Binding AudioInput}" DropDownOpened="AudioOpened" AutomationProperties.Name="{l:T 'Audio dalla radio'}"/>
+                                <TextBlock Text="{l:T 'Audio USB: uscita che va verso la radio'}" Style="{StaticResource Caption}" Margin="0,8,0,3"/>
+                                <ComboBox ItemsSource="{Binding AudioOutputs}" SelectedItem="{Binding AudioOutput}" DropDownOpened="AudioOpened" AutomationProperties.Name="{l:T 'Audio verso la radio'}"/>
+                                <ToggleButton Content="{l:T 'Consenti di trasmettere'}" IsChecked="{Binding Settings.AllowTransmit}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Visibility="{Binding IsRadio, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                            <TextBlock Text="{l:T 'Livello dalla radio'}" Style="{StaticResource Caption}" Margin="0,8,0,0"/>
+                            <Slider Maximum="200" Value="{Binding FromRadioLevel}" AutomationProperties.Name="{l:T 'Livello dalla radio'}"/>
+                            <TextBlock Text="{l:T 'Livello verso la radio'}" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                            <Slider Maximum="100" Value="{Binding ToRadioLevel}" AutomationProperties.Name="{l:T 'Livello verso la radio'}"/>
+                            <TextBlock Text="{l:T 'Le schede audio delle radio non devono essere quella predefinita di Windows, altrimenti i suoni del PC andrebbero in aria.'}"
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Padding="12" Margin="0,8,0,0">
+                    <StackPanel IsEnabled="{Binding IsStopped, Mode=OneWay}">
+                        <TextBlock Text="{l:T 'ACCESSO E PROTEZIONI'}" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <TextBlock Text="{l:T 'Utenti che possono collegarsi (fino a 5 insieme)'}" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
+                        <ListBox ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}" MaxHeight="96"
+                                 Foreground="{StaticResource TextBrush}" AutomationProperties.Name="{l:T 'Utenti della stazione'}">
+                            <!-- Anche con la stazione attiva (elenco spento) resta scuro come il resto. -->
+                            <ListBox.Template>
+                                <ControlTemplate TargetType="ListBox">
+                                    <Border Background="{StaticResource BarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="5" Padding="2">
+                                        <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                            <ItemsPresenter/>
+                                        </ScrollViewer>
+                                    </Border>
+                                </ControlTemplate>
+                            </ListBox.Template>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="Row" Background="Transparent" CornerRadius="4" Padding="6,3">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="Row" Property="Background" Value="{StaticResource HoverBrush}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Summary}" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <UniformGrid Columns="2" Margin="0,6,0,0">
+                            <Button Content="{l:T 'Nuovo utente'}" Command="{Binding AddUserCommand}" Margin="0,0,3,0"/>
+                            <Button Content="{l:T 'Togli utente'}" Command="{Binding RemoveUserCommand}" Margin="3,0,0,0"/>
+                        </UniformGrid>
+                        <StackPanel Visibility="{Binding HasUserSelection, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                            <TextBlock Text="{l:T 'Nome utente'}" Style="{StaticResource Caption}" Margin="0,8,0,3"/>
+                            <TextBox Text="{Binding SelectedUser.Name, UpdateSourceTrigger=LostFocus}" MaxLength="24" AutomationProperties.Name="{l:T 'Nome utente'}"/>
+                            <TextBlock Text="{l:T 'Password dell\'utente (almeno 8 caratteri)'}" Style="{StaticResource Caption}" Margin="0,8,0,3"/>
+                            <PasswordBox x:Name="Password" PasswordChanged="PasswordEdited" MinHeight="28" Padding="6,4" Background="{StaticResource ControlBrush}"
+                                         Foreground="{StaticResource TextBrush}" BorderBrush="{StaticResource LineBrush}" CaretBrush="{StaticResource TextBrush}"
+                                         AutomationProperties.Name="{l:T 'Password dell\'utente'}"/>
+                            <CheckBox IsChecked="{Binding SelectedUser.FullAccess}" Foreground="{StaticResource TextBrush}" Margin="0,8,0,0">
+                                <TextBlock Text="{l:T 'Accesso completo: può trasmettere e muovere rotore e antenna'}" TextWrapping="Wrap" MaxWidth="270"/>
+                            </CheckBox>
+                            <TextBlock Text="{l:T 'Senza spunta è in sola ricezione: ascolta e, se nessun operatore usa la radio, sintonizza.'}"
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="22,2,0,0"/>
+                            <CheckBox Content="{l:T 'Utente attivo'}" IsChecked="{Binding SelectedUser.Enabled}" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="{l:T 'Le Icom e il rotore collegati direttamente in rete non passano dalla stazione: questi livelli non li riguardano.'}"
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{StaticResource WarnBrush}"/>
+                        <DockPanel Margin="0,8,0,0">
+                            <TextBox DockPanel.Dock="Right" Width="96" Text="{Binding TcpPortText, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T 'Porta TCP'}"/>
+                            <TextBlock Text="{l:T 'Porta di rete (TCP)'}" Style="{StaticResource Caption}"/>
+                        </DockPanel>
+                        <DockPanel Margin="0,8,0,0">
+                            <ComboBox DockPanel.Dock="Right" Width="96" ItemsSource="{Binding TimeoutChoices, Mode=OneWay}" SelectedItem="{Binding Settings.TxTimeoutSeconds}"
+                                      AutomationProperties.Name="{l:T 'Tempo massimo di trasmissione'}"/>
+                            <TextBlock Text="{l:T 'Trasmissione al massimo (secondi)'}" Style="{StaticResource Caption}"/>
+                        </DockPanel>
+                        <ToggleButton Content="{l:T 'Avvia da sola all\'apertura'}" IsChecked="{Binding Settings.AutoStart}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                        <TextBlock Text="{l:T 'Il collegamento non è cifrato: usalo solo attraverso la VPN. Sono accettati solo indirizzi di reti private e VPN.'}"
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <DockPanel Grid.Column="2">
+            <Button DockPanel.Dock="Top" Style="{StaticResource PrimaryButton}" Content="{Binding StartStopText, Mode=OneWay}" Command="{Binding StartStopCommand}" MinHeight="40" FontSize="14"/>
+            <Button DockPanel.Dock="Top" Content="{l:T 'STOP: radio in ricezione e rotori fermi  (Esc)'}" Command="{Binding EmergencyCommand}" MinHeight="40" FontSize="13" FontWeight="Bold"
+                    Margin="0,8,0,0" Background="#4A1F24" BorderBrush="{StaticResource DangerBrush}"/>
+            <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="12" Margin="0,8,0,0">
+                <StackPanel>
+                    <TextBlock Text="{Binding ClientText, Mode=OneWay}" FontWeight="Bold" FontSize="14" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Message, Mode=OneWay}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{StaticResource WarnBrush}"/>
+                    <TextBlock Text="{l:T 'Indirizzi di questo PC (nella stazione base va scritto quello raggiungibile con la VPN):'}" Style="{StaticResource Caption}" Margin="0,8,0,2" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Addresses, Mode=OneWay}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+            <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <Button x:Name="SwitchButton" Content="{l:T 'Usa questo PC come stazione base…'}" Click="SwitchClicked" Margin="0,0,6,0"
+                        IsEnabled="{Binding IsStopped, Mode=OneWay}" ToolTip="{l:T 'Ferma la stazione prima di cambiare'}"
+                        ToolTipService.ShowOnDisabled="True"/>
+                <Button Content="{l:T 'ⓘ Programma: lingua, aggiornamenti, licenza'}" Click="ProgramClicked" ToolTip="{l:T 'Lingua, aggiornamenti e licenza'}"/>
+                <Button Content="{l:T '? Manuale'}" Click="ManualClicked" ToolTip="{l:T 'Manuale utente e note di rilascio (tasto F1)'}" Margin="6,0,0,0"/>
+                <Border Background="{StaticResource WarnBrush}" CornerRadius="3" Padding="6,2" VerticalAlignment="Center" Margin="6,0,0,0"
+                        Visibility="{Binding Program.HasUpdate, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                    <TextBlock Text="{l:T 'NUOVA VERSIONE'}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource OnAccentBrush}"/>
+                </Border>
+            </WrapPanel>
+            <TextBlock DockPanel.Dock="Bottom" Text="{l:T 'Chiudendo questa finestra la stazione resta attiva, vicino all\'orologio. Per chiuderla davvero: tasto destro sull\'icona → Chiudi.'}"
+                       Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+            <Border Style="{StaticResource Card}" Padding="10" Margin="0,8,0,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{l:T 'REGISTRO'}" FontWeight="Bold" Margin="0,0,0,6"/>
+                    <ListBox ItemsSource="{Binding Events}" Background="#0A0F16" Foreground="{StaticResource TextBrush}" BorderThickness="0" FontSize="11.5"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </DockPanel>
+    </Grid>
+    </Border>
+</Window>

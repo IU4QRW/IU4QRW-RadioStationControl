@@ -1,0 +1,4 @@
+• Più utenti sulla stazione remota (fino a 5 insieme), con accesso completo o in sola ricezione.
+• Utenti e livelli si configurano nella stazione remota; la base chiede utente e password.
+• Ogni apparato ha un solo comando alla volta; STOP vale per ogni accesso completo.
+Aggiorna insieme tutti i PC: la 1.14 non parla con le versioni precedenti.

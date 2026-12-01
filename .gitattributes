@@ -1,0 +1,12 @@
+* text=auto
+# I file .cmd devono avere le righe in formato Windows.
+*.cmd text eol=crlf
+*.ico binary
+*.png binary
+*.rtf binary
+# L'installer in "download" va archiviato byte per byte.
+*.exe binary
+# Il firmware compilato della manopola va archiviato byte per byte (le sue impronte sono controllate).
+*.bin binary
+# La descrizione del pacchetto del firmware resta com'è stata scritta.
+firmware/pacchetto/descrizione.json binary

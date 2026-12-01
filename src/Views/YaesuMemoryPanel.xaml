@@ -1,0 +1,102 @@
+<UserControl x:Class="DualRigControl.Views.YaesuMemoryPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization"
+             xmlns:v="clr-namespace:DualRigControl.Views">
+    <!-- Le stesse schede, gli stessi pulsanti e nello stesso ordine delle memorie Icom. -->
+    <TabControl x:Name="Tabs" Style="{StaticResource SubTabs}">
+        <TabItem Header="{l:T 'Memorie sul PC'}">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,2">
+                    <Button Style="{StaticResource PrimaryButton}" Content="{l:T '＋ Salva sintonia'}" Command="{Binding AddMemoryCommand}" Margin="0,0,5,4"/>
+                    <Button Content="{l:T 'Aggiorna'}" Command="{Binding UpdateMemoryCommand}" Margin="0,0,5,4" ToolTip="{l:T 'Sostituisce la memoria selezionata con la sintonia attuale'}"/>
+                    <Button Content="{l:T 'Elimina'}" Command="{Binding DeleteMemoryCommand}" Margin="0,0,12,4"/>
+                    <Button Content="⇈" Tag="Top" Click="MoveClicked" MinWidth="30" Padding="6,3" Margin="0,0,3,4"
+                            AutomationProperties.Name="{l:T 'Sposta in cima'}" ToolTip="{l:T 'Sposta la memoria in cima (Alt+Home)'}"/>
+                    <Button Content="▲" Tag="Up" Click="MoveClicked" MinWidth="30" Padding="6,3" Margin="0,0,3,4"
+                            AutomationProperties.Name="{l:T 'Sposta su'}" ToolTip="{l:T 'Sposta su di un posto (Alt+Freccia su)'}"/>
+                    <Button Content="▼" Tag="Down" Click="MoveClicked" MinWidth="30" Padding="6,3" Margin="0,0,3,4"
+                            AutomationProperties.Name="{l:T 'Sposta giù'}" ToolTip="{l:T 'Sposta giù di un posto (Alt+Freccia giù)'}"/>
+                    <Button Content="⇊" Tag="Bottom" Click="MoveClicked" MinWidth="30" Padding="6,3" Margin="0,0,12,4"
+                            AutomationProperties.Name="{l:T 'Sposta in fondo'}" ToolTip="{l:T 'Sposta la memoria in fondo (Alt+Fine)'}"/>
+                    <TextBlock Text="{l:T 'Cerca'}" Style="{StaticResource Caption}" Margin="0,0,5,4"/>
+                    <TextBox Width="96" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:T 'Cerca memoria'}" Margin="0,0,12,4"/>
+                    <Button Content="{l:T 'Importa CSV'}" Click="ImportClicked" Margin="0,0,5,4"/>
+                    <Button Content="{l:T 'Esporta CSV'}" Click="ExportClicked" Margin="0,0,0,4"/>
+                </WrapPanel>
+                <!-- La riga colorata indica dove finirà la memoria che si sta trascinando. -->
+                <Grid x:Name="PcHost">
+                    <DataGrid x:Name="PcGrid" ItemsSource="{Binding PcMemoryView}" SelectedItem="{Binding SelectedMemory}" MouseDoubleClick="PcMemoryDoubleClick"
+                              SelectionMode="Single" CanUserSortColumns="False" AllowDrop="True" DragOver="MemoryDragOver" DragLeave="MemoryDragLeave" Drop="MemoryDropped"
+                              PreviewMouseMove="GripMoved" PreviewMouseLeftButtonUp="GripReleased" PreviewKeyDown="MemoryKeyPressed">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="24" CanUserResize="False" CanUserReorder="False">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Background="Transparent" Cursor="SizeNS" PreviewMouseLeftButtonDown="GripPressed"
+                                                ToolTip="{l:T 'Trascina per spostare la memoria'}">
+                                            <TextBlock Text="≡" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="34">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="▶" MinHeight="20" Padding="0" Width="24" FontSize="10" ToolTip="{l:T 'Richiama'}" Click="RecallPcClicked"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{l:T 'NOME'}" Binding="{Binding Name, UpdateSourceTrigger=LostFocus}" Width="1.6*" MinWidth="130"/>
+                            <DataGridTextColumn Header="{l:T 'FREQUENZA'}" Binding="{Binding FrequencyText, Mode=OneWay}" IsReadOnly="True" Width="Auto" MinWidth="96"/>
+                            <DataGridTextColumn Header="{l:T 'MODO'}" Binding="{Binding ModeText, Mode=OneWay}" IsReadOnly="True" Width="Auto" MinWidth="78"/>
+                            <DataGridTextColumn Header="{l:T 'GRUPPO'}" Binding="{Binding Group, UpdateSourceTrigger=LostFocus}" Width="*" MinWidth="72"/>
+                            <DataGridTextColumn Header="{l:T 'NOTE'}" Binding="{Binding Notes, UpdateSourceTrigger=LostFocus}" Width="*" MinWidth="56"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Border x:Name="DropLine" Height="2" Background="{DynamicResource AccentBrush}" VerticalAlignment="Top"
+                            Visibility="Collapsed" IsHitTestVisible="False"/>
+                </Grid>
+            </DockPanel>
+        </TabItem>
+
+        <TabItem Header="{l:T 'Canali della radio'}">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,2">
+                    <Button Style="{StaticResource PrimaryButton}" Content="{l:T 'Leggi dalla radio'}" Command="{Binding ReadRadioMemoriesCommand}" Margin="0,0,5,4"/>
+                    <Button Content="{l:T 'Annulla'}" Command="{Binding CancelMemoryReadCommand}" Margin="0,0,5,4"
+                            Visibility="{Binding IsReadingMemories, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"/>
+                    <Button Content="{l:T 'Richiama'}" Command="{Binding RecallChannelCommand}" Margin="0,0,12,4" ToolTip="{l:T 'La radio passa in memoria su questo canale'}"/>
+                    <TextBlock Text="{l:T 'Nome'}" Style="{StaticResource Caption}" Margin="0,0,5,4"/>
+                    <TextBox Width="136" MaxLength="12" Text="{Binding RadioMemoryName, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="{l:T 'Nome del canale'}" ToolTip="{l:T 'Nome da scrivere nel canale della radio'}" Margin="0,0,5,4"/>
+                    <Button Content="{l:T 'Scrivi sintonia qui'}" Command="{Binding WriteChannelCommand}" Margin="0,0,12,4"
+                            ToolTip="{l:T 'Salva nel canale scelto ciò che la radio sta ricevendo (chiede conferma)'}"/>
+                    <Button Content="{l:T 'Torna a VFO'}" Command="{Binding BackToVfoCommand}" Margin="0,0,5,4"/>
+                    <Button Content="M → VFO" Command="{Binding CopyChannelCommand}" Margin="0,0,5,4"
+                            ToolTip="{l:T 'Mette frequenza, modo e toni del canale scelto nel VFO'}"/>
+                    <Button Content="{l:T 'Copia sul PC'}" Command="{Binding CopyRadioToPcCommand}" Margin="0,0,12,4"
+                            ToolTip="{l:T 'Aggiunge i canali letti alle memorie sul PC'}"/>
+                    <ToggleButton Content="{l:T 'Mostra i vuoti'}" IsChecked="{Binding ShowEmptyMemories}" Margin="0,0,5,4" Padding="8,3"
+                                  ToolTip="{l:T 'Per salvare in un canale libero'}"/>
+                    <Button Content="{l:T 'Esporta CSV'}" Click="ExportRadioClicked" Margin="0,0,0,4"/>
+                </WrapPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding MemoryProgress, Mode=OneWay}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                <DataGrid x:Name="RadioMemoryGrid" ItemsSource="{Binding RadioMemoryView}" SelectedItem="{Binding SelectedRadioMemory}" IsReadOnly="True"
+                          CanUserSortColumns="False" MouseDoubleClick="RadioMemoryDoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="CH" Binding="{Binding Label, Mode=OneWay}" Width="46"/>
+                        <DataGridTextColumn Header="{l:T 'FREQUENZA'}" Binding="{Binding FrequencyText, Mode=OneWay}" Width="104"/>
+                        <DataGridTextColumn Header="{l:T 'MODO'}" Binding="{Binding ModeText, Mode=OneWay}" Width="68"/>
+                        <DataGridTextColumn Header="{l:T 'NOME'}" Binding="{Binding Tag, Mode=OneWay}" Width="*" MinWidth="110"/>
+                        <DataGridTextColumn Header="{l:T 'TONO / DUPLEX'}" Binding="{Binding Extra, Mode=OneWay}" Width="*" MinWidth="100"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </TabItem>
+
+        <TabItem Header="{l:T 'Porte CAT ausiliarie'}">
+            <v:CatPanel DataContext="{Binding Cat}"/>
+        </TabItem>
+    </TabControl>
+</UserControl>

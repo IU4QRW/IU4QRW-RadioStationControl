@@ -1,0 +1,61 @@
+# Nell'archivio entrano SOLO i file del progetto elencati qui sotto.
+# Tutto il resto della cartella (registri e conversazioni dello strumento di sviluppo, materiale di
+# studio, immagini di prova, note private, file temporanei) resta fuori, anche se aggiunto in futuro.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/README.en.md
+!/LICENSE
+!/LICENZA.md
+!/THIRD-PARTY-NOTICES.md
+!/licenze/
+!/manuale/
+!/strumenti/
+!/IU4QRW-RadioStationControl.csproj
+!/IU4QRW-RadioStationControl.slnx
+!/src/
+!/installer/
+!/firmware/
+
+# --- Esclusioni anche dentro le cartelle ammesse qui sopra ---
+
+# Generati: si ricreano con la compilazione o con "Crea installer.cmd".
+# L'installer si pubblica nelle «Releases» di GitHub, non nell'archivio.
+bin/
+obj/
+/installer/publish/
+/installer/output/
+*.exe
+*.dll
+*.pdb
+*.msi
+*.zip
+
+# Visual Studio e altri editor: preferenze personali e cache.
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+# File temporanei, registri e copie di scorta.
+*.tmp
+*.log
+*.bak
+*.orig
+*.swp
+*~
+*wpftmp*
+
+# Dati personali: impostazioni, memorie e registri del programma stanno in %AppData% e non vanno archiviati.
+impostazioni.json
+memorie-*.json
+rete-*.log
+
+# Windows e Dropbox.
+Thumbs.db
+desktop.ini
+*conflicted copy*
+*copia in conflitto*

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IU4QRW Radio station Control — Manuale utente</title>
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<main>
+<h1>IU4QRW Radio station Control</h1>
+<p>Manuale utente — versione 1.14.0 beta · <a href="manual-en.html">English</a></p>
+
+<nav>
+<strong>Indice</strong>
+<ol>
+<li><a href="#sicurezza">Prima di tutto: sicurezza</a></li>
+<li><a href="#installazione">Installazione e primo avvio</a></li>
+<li><a href="#finestra">La finestra principale</a></li>
+<li><a href="#dispositivi">Dispositivi</a></li>
+<li><a href="#icom">Radio Icom</a></li>
+<li><a href="#ft991a">Yaesu FT-991A</a></li>
+<li><a href="#memorie">Memorie</a></li>
+<li><a href="#cat">Porte CAT per altri programmi</a></li>
+<li><a href="#stazione">Stazione remota</a></li>
+<li><a href="#rotore">Rotore</a></li>
+<li><a href="#antenna">Antenna Ultrabeam</a></li>
+<li><a href="#manopola">Manopola CrowPanel</a></li>
+<li><a href="#programma">Lingua, aggiornamenti, licenza</a></li>
+<li><a href="#problemi">Problemi frequenti</a></li>
+<li><a href="#note">Note di rilascio</a></li>
+</ol>
+</nav>
+
+<h2 id="sicurezza">1. Prima di tutto: sicurezza</h2>
+<div class="attenzione">
+<p>Il programma può mandare una radio in <strong>trasmissione</strong> e <strong>muovere antenne</strong>. Molte funzioni sono state provate solo con apparati <strong>simulati</strong>.</p>
+<ul>
+<li>La prima volta ascolta soltanto; poi prova la trasmissione a potenza minima su <strong>carico fittizio</strong>, guardando la radio.</li>
+<li>Attiva sulla radio il <strong>tempo massimo di trasmissione</strong> (TOT / Timer TX).</li>
+<li>Muovi rotore e antenna solo dopo averli controllati con gli occhi, e prova subito <strong>STOP</strong>.</li>
+<li>Prima di scrivere canali nella radio, salva le sue memorie (scheda SD o file CSV).</li>
+</ul>
+</div>
+<p><kbd>Esc</kbd> o <strong>STOP TX</strong> riportano le radio in ricezione e fermano i rotori. Un PTT premuto sulla radio stessa o il suo VOX non si possono sempre fermare dal programma.</p>
+
+<h2 id="installazione">2. Installazione e primo avvio</h2>
+<ol>
+<li>Scarica <code>IU4QRW-RadioStationControl-…-Setup.exe</code> dalla pagina <strong>Releases</strong> del progetto su GitHub.</li>
+<li>Aprilo, scegli la lingua della procedura e segui le istruzioni. Serve l'autorizzazione di amministratore. L'installer non è firmato: Windows può mostrare l'avviso di SmartScreen («autore sconosciuto»).</li>
+<li>.NET è già incluso. Per l'USB delle radio Icom serve il driver USB di Icom; per le porte CAT virtuali il driver gratuito <strong>com0com</strong>.</li>
+</ol>
+<p>Al primo avvio il programma chiede come usare il PC:</p>
+<ul>
+<li><strong>Stazione base</strong>: da qui operi, con le schede dei tuoi apparati.</li>
+<li><strong>Stazione remota</strong>: il PC a cui sono collegati gli apparati, che li condivide con la base attraverso la VPN.</li>
+</ul>
+<p>Si può cambiare dopo: nella base da <strong>⚙ Dispositivi → Usa questo PC come stazione remota…</strong>; nella stazione, da ferma, con <strong>Usa questo PC come stazione base…</strong>. Base e stazioni remote devono avere <strong>la stessa versione</strong> (scritta nella barra del titolo).</p>
+
+<h2 id="finestra">3. La finestra principale</h2>
+<img src="img/it/principale.png" alt="Finestra principale con la scheda IC-9700 in modalità demo">
+<p>In alto c'è una scheda per ogni dispositivo, con frequenza, modo e S-meter. A destra:</p>
+<table>
+<tr><th>Pulsante</th><th>A che cosa serve</th></tr>
+<tr><td><strong>Manopola</strong></td><td>La manopola VFO CrowPanel (facoltativa)</td></tr>
+<tr><td><strong>⚙ Dispositivi</strong></td><td>Aggiungere, togliere, rinominare e riordinare gli apparati</td></tr>
+<tr><td><strong>ⓘ Programma</strong></td><td>Lingua, aggiornamenti, licenza</td></tr>
+<tr><td><strong>? Manuale</strong> (<kbd>F1</kbd>)</td><td>Questo manuale</td></tr>
+<tr><td><strong>STOP TX</strong> (<kbd>Esc</kbd>)</td><td>Tutto in ricezione, rotori fermi</td></tr>
+</table>
+<h3>Comandi rapidi</h3>
+<table>
+<tr><th>Azione</th><th>Come</th></tr>
+<tr><td>Cambiare scheda</td><td><kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>9</kbd>; con molte schede la striscia in alto scorre con la rotella</td></tr>
+<tr><td>Sintonizzare</td><td>rotella su una cifra o sullo spettro, frecce, <kbd>PagSu</kbd>/<kbd>PagGiù</kbd> (passo «Auto»: 100 Hz in fonia, 10 Hz negli altri modi)</td></tr>
+<tr><td>Andare a una frequenza</td><td>doppio clic sullo spettro, oppure «Vai MHz»</td></tr>
+<tr><td>Trasmettere</td><td><kbd>F9</kbd> o il pulsante TRASMETTI</td></tr>
+<tr><td>Fermare tutto</td><td><kbd>Esc</kbd> o STOP TX</td></tr>
+</table>
+<p>I comandi con la stessa funzione sono nello stesso punto in tutte le radio: <strong>Porta</strong>, <strong>Collega</strong>, <strong>Accendi</strong>, <strong>Spegni</strong>, <strong>Auto</strong> nella prima riga; l'<strong>audio del PC</strong> (Muto, altoparlante, volume, Mic, Prova) nella seconda.</p>
+
+<h2 id="dispositivi">4. Dispositivi</h2>
+<img class="piccola" src="img/it/dispositivi.png" alt="Finestra Dispositivi">
+<table>
+<tr><th>Dispositivo</th><th>Collegamento</th></tr>
+<tr><td>IC-9700, IC-7300MK2</td><td>porta COM (USB), rete (cavo LAN), stazione remota, simulatore</td></tr>
+<tr><td>IC-7300</td><td>porta COM (USB), stazione remota, simulatore</td></tr>
+<tr><td>FT-991A</td><td>porta COM di questo PC, stazione remota, simulata</td></tr>
+<tr><td>Antenna Ultrabeam</td><td>porta COM, stazione remota, simulata</td></tr>
+<tr><td>Rotore</td><td>porta COM (GS-232), rete (controller RemoteQTH), stazione remota, simulato</td></tr>
+</table>
+<p>Puoi avere più apparati dello stesso tipo, con nomi diversi. Ognuno ha impostazioni, memorie e porte CAT proprie. Togliendo un dispositivo le sue memorie restano sul PC. Una porta COM appartiene a un solo dispositivo. L'IC-7300 non è stato provato su una radio vera.</p>
+
+<h2 id="icom">5. Radio Icom</h2>
+<h3>Con il cavo USB</h3>
+<p>Sulla radio: <em>CI-V USB Port</em> = <em>Unlink from [REMOTE]</em>, <em>CI-V USB Baud Rate</em> = 115200, <em>CI-V Transceive</em> = ON, <em>USB SEND/Keying</em> = OFF. Nel programma premi <strong>Rileva</strong>, oppure scegli la porta COM e premi <strong>Collega</strong>. Il tasto <strong>?</strong> ricorda le impostazioni.</p>
+<h3>In rete (cavo LAN)</h3>
+<ol>
+<li>Radio, MENU → SET → Network: indirizzo IP fisso, <em>Network Control</em> ON, crea <em>Network User1</em> con nome e password. Annota le tre porte (di solito 50001, 50002, 50003).</li>
+<li>MENU → SET → Connectors → MOD Input: <em>DATA OFF MOD</em> = LAN (per i digitali anche <em>DATA MOD</em> = LAN).</li>
+<li>Chiudi gli altri programmi collegati alla radio.</li>
+<li>Nel programma: Porta = <strong>Rete (cavo LAN)</strong>, scrivi indirizzo, porte, utente e password, scegli altoparlante e microfono, premi <strong>Collega</strong>.</li>
+</ol>
+<p>Se non si collega, <strong>Registro</strong> mostra a quale passaggio si ferma (senza utente e password). Da fuori casa usa una VPN: non aprire le porte della radio sul router, i dati non sono cifrati. Il collegamento di rete è stato provato solo con una radio simulata (su una IC-9700 vera è verificato soltanto il saluto iniziale).</p>
+
+<h2 id="ft991a">6. Yaesu FT-991A</h2>
+<img src="img/it/ft991.png" alt="Scheda FT-991A in modalità demo">
+<p>Porta: <strong>Porta COM di questo PC</strong> (porta «Enhanced», 38400, schede audio <em>USB Audio CODEC</em>), <strong>Stazione remota (VPN)</strong> oppure <strong>Simulato</strong>. Sulla radio: <em>CAT RATE</em> = 38400, <em>CAT RTS</em> = DISABLE.</p>
+<ul>
+<li><strong>Accendi / Spegni</strong>: la radio deve essere alimentata. Spegni chiede conferma e prima torna in ricezione.</li>
+<li><strong>Audio automatico</strong> (stazione remota, casella «Audio del PC automatico»): mentre la base è collegata, la stazione imposta nel menu della radio l'ingresso audio USB per il modo in uso, e quando ti scolleghi lo rimette com'era. Se il PC della stazione si spegne all'improvviso il menu può restare sull'USB: usa «Torna al microfono della radio».</li>
+<li>Con la radio sul tuo PC: scheda <strong>TX</strong>, sezione <strong>AUDIO DAL PC</strong>, pulsanti «Usa l'audio USB nella radio» e «Torna al microfono della radio».</li>
+<li><strong>PTT</strong>: se il menu della radio dice RTS o DTR, il programma usa la porta «Standard»; altrimenti il comando CAT.</li>
+<li><strong>Prova modulazione</strong>: 4 s di silenzio e 4 s di tono; ascolta con un'altra radio. Ronzio nel silenzio: nasce nella radio o nel PC. Tono pulito: controlla il microfono. Nessun tono: la radio non sta usando l'audio USB.</li>
+<li><strong>Waterfall</strong>: via USB la FT-991A non manda lo spettro della banda; si vede l'audio ricevuto (0–4 kHz).</li>
+<li>Gli strumenti sono percentuali della scala della radio, non tarate.</li>
+</ul>
+
+<h2 id="memorie">7. Memorie</h2>
+<p><strong>Memorie sul PC</strong>: <strong>＋ Salva sintonia</strong>, ▶ per richiamare, riordino con la maniglia ≡ o con i pulsanti ⇈ ▲ ▼ ⇊ (<kbd>Alt</kbd>+frecce, <kbd>Alt</kbd>+<kbd>Home</kbd>/<kbd>Fine</kbd>), ricerca, gruppo e note, importazione ed esportazione CSV. Il file CSV è lo stesso per tutte le radio.</p>
+<p><strong>Canali della radio</strong>: lettura, richiamo, scrittura della sintonia in un canale (con conferma e rilettura), copia sul PC. Sulla FT-991A non c'è la cancellazione e il valore del tono non viaggia con la memoria: dopo il primo salvataggio controlla il canale sulla radio. Se la radio sembra bloccata dopo un richiamo, premi di nuovo <strong>V/M</strong>.</p>
+
+<h2 id="cat">8. Porte CAT per altri programmi</h2>
+<img src="img/it/porte-cat.png" alt="Porte CAT ausiliarie">
+<p>In ogni radio, in basso: <strong>Porte CAT ausiliarie</strong> (6, fino a 12). Servono a Log4OM, WSJT-X e simili, anche con la radio in rete o remota (i programmi girano sulla base).</p>
+<ol>
+<li>Installa una sola volta il driver <strong>com0com</strong>.</li>
+<li>Scrivi la descrizione, scegli numero COM e velocità e premi <strong>Attiva</strong>: la porta viene creata (Windows chiede l'autorizzazione).</li>
+<li>Nel programma esterno scegli quella COM: per le Icom radio IC-9700 o IC-7300; per la FT-991A «Yaesu FT-991»; PTT tramite CAT.</li>
+</ol>
+<p>Per i modi digitali con radio in rete o remota servono due cavi audio virtuali: scegline uno come altoparlante e uno come microfono della scheda, e gli stessi (invertiti) nel programma digitale. <strong>PTT dai programmi</strong> permette o vieta la trasmissione comandata dall'esterno. Non sono ancora state provate porte virtuali vere né programmi veri.</p>
+
+<h2 id="stazione">9. Stazione remota</h2>
+<img src="img/it/stazione.png" alt="Finestra della stazione remota in modalità demo">
+<h3>Sul PC remoto</h3>
+<ol>
+<li>Installa i driver USB degli apparati e il programma; scegli <strong>Stazione remota</strong>.</li>
+<li><strong>Aggiungi</strong> ogni apparato: nome, porta COM, velocità, e per le radio le schede audio <em>USB Audio CODEC</em> (diverse da quella predefinita di Windows).</li>
+<li><strong>Consenti di trasmettere</strong> spento = solo ascolto per quella radio.</li>
+<li>In <strong>Accesso e protezioni</strong> crea gli utenti (vedi sotto) e premi <strong>Avvia la stazione</strong>. Nel firewall consenti solo le reti private.</li>
+</ol>
+<p>Chiudendo la finestra la stazione resta attiva vicino all'orologio. <strong>Avvia da sola all'apertura</strong> la fa partire senza clic.</p>
+<h3>Utenti e livelli di accesso</h3>
+<img src="img/it/utenti.png" alt="Accesso e protezioni con gli utenti della stazione">
+<p>Si configurano <strong>solo sul PC remoto</strong>, con la stazione ferma. Il primo utente è <strong>operatore</strong> (chi aggiorna da una versione precedente ritrova qui la password di prima). <strong>Nuovo utente</strong> crea un utente in <strong>sola ricezione</strong>: dagli un nome e una password di almeno 8 caratteri e, se deve poter trasmettere, spunta <strong>Accesso completo</strong>. Un utente si può disattivare senza toglierlo.</p>
+<table>
+<tr><th></th><th>Accesso completo</th><th>Sola ricezione</th></tr>
+<tr><td>Ascolto, strumenti, waterfall</td><td>sì</td><td>sì</td></tr>
+<tr><td>Frequenza, modo, filtri, volume</td><td>se ha il comando</td><td>solo se nessun operatore usa quella radio</td></tr>
+<tr><td>Trasmettere (PTT, accordatore, CW, voce, VOX), potenza, memorie, menu, accensione</td><td>se ha il comando</td><td>no</td></tr>
+<tr><td>Muovere rotore e antenna</td><td>se ha il comando</td><td>no (solo si vede lo stato)</td></tr>
+<tr><td>STOP</td><td>sempre</td><td>no</td></tr>
+</table>
+<ul>
+<li>Fino a <strong>5 stazioni base</strong> collegate insieme; tutti ascoltano.</li>
+<li>Ogni apparato ha <strong>un solo comando alla volta</strong>: il primo utente con accesso completo lo tiene finché non si scollega; poi passa al successivo. Il programma avvisa quando lo ricevi o quando sei in solo ascolto.</li>
+<li>In sola ascolto i pulsanti restano visibili, ma la stazione rifiuta i comandi non permessi e lo dice.</li>
+<li>I permessi li fa rispettare la stazione, non il programma di chi si collega.</li>
+<li>Se lasci trasmettere altre persone dalla tua stazione, rispetta le regole sull'uso del nominativo e delle stazioni radioamatoriali.</li>
+</ul>
+<h3>Sulla base</h3>
+<p>Attiva la VPN. In <strong>⚙ Dispositivi → Apparati di una stazione remota</strong> scrivi indirizzo, porta (7388), <strong>utente</strong> e password e premi <strong>Leggi apparati</strong>. Nella scheda di un apparato i campi <strong>Utente</strong> e <strong>Password</strong> sono nella riga della stazione.</p>
+<p>Le <strong>Icom collegate in rete</strong> e il <strong>rotore di rete</strong> non passano dalla stazione: la base li raggiunge direttamente attraverso la VPN.</p>
+<h3>Protezioni</h3>
+<ul>
+<li>Ritorno in ricezione se dalla base non arriva nulla per 1,5 s, se cade il collegamento, oltre il tempo massimo, con STOP e chiudendo la stazione.</li>
+<li>Da remoto il VOX non si accende.</li>
+<li>Il collegamento <strong>non è cifrato</strong>: usalo solo attraverso la VPN e non aprire la porta sul router.</li>
+<li>Se il PC remoto si blocca mentre trasmette, resta solo il tempo massimo della radio: attivalo.</li>
+</ul>
+
+<h2 id="rotore">10. Rotore</h2>
+<img src="img/it/rotore.png" alt="Rotore con la mappa azimutale">
+<p><strong>Vai</strong> a una direzione (clic sulla mappa per sceglierla, doppio clic per andarci), <strong>Antiorario / Orario</strong> girano solo finché tieni premuto (non in rete), <strong>STOP ROTORE</strong>, direzioni preferite modificabili. <strong>Parcheggia</strong> va alla posizione salvata solo quando lo premi. Fine corsa e zone vietate vanno configurati nel controller.</p>
+<p><strong>Mappa</strong>: scrivi la posizione dell'antenna (locator, per esempio <code>JN61fv</code>, oppure latitudine e longitudine) e premi Invio. <strong>Mondo</strong>, <strong>Nazione</strong>, zoom con i pulsanti o la rotella. I confini (Natural Earth) servono a orientare l'antenna, non sono una carta ufficiale.</p>
+<p><strong>In rete</strong> (controller RemoteQTH, porta 88): il controller non chiede password, quindi chiunque nella stessa rete o VPN può muovere l'antenna; se la rete cade, lo STOP parte quando torna. Il movimento in rete e via USB non è stato ancora provato su un controller vero (solo la lettura in rete).</p>
+
+<h2 id="antenna">11. Antenna Ultrabeam (RCU-06)</h2>
+<img src="img/it/antenna.png" alt="Scheda Antenna in modalità demo">
+<ol>
+<li>Chiudi gli altri programmi che usano la porta della centralina.</li>
+<li>Scegli la porta (19200 baud) e premi <strong>Collega</strong>: devono comparire versione e frequenza.</li>
+<li>Scegli la radio collegata all'antenna. <strong>Segui la radio</strong> regola l'antenna quando la frequenza cambia oltre la soglia.</li>
+<li>A mano: bande, ±25 kHz, Vai alla radio, direzione Normale / 180° / Bidirezionale, Ritira elementi.</li>
+</ol>
+<p>L'antenna non si muove mentre la radio trasmette né fuori dal campo impostato. <strong>Non è ancora stata provata con la centralina vera</strong>: la prima volta sta' davanti all'antenna, con «Segui» spento.</p>
+
+<h2 id="manopola">12. Manopola CrowPanel (facoltativa)</h2>
+<img class="piccola" src="img/it/manopola.png" alt="Finestra della manopola">
+<p>Il CrowPanel 1.28" di Elecrow diventa manopola VFO e pulsante PTT. Premi <strong>Manopola</strong>, attivala e premi <strong>Installa il firmware</strong> (la prima volta salva una copia del firmware di fabbrica). Girando si sintonizza; premendo si trasmette e si torna in ricezione; tenendo il dito sullo schermo circa un secondo e alzandolo quando compare «ALZA IL DITO» cambi il passo (sinistra più fine, destra più grande). Lo schermo della manopola è in italiano. Rotazione, tocco e PTT con una radio vera sono ancora da provare.</p>
+
+<h2 id="programma">13. Lingua, aggiornamenti, licenza</h2>
+<img class="piccola" src="img/it/programma.png" alt="Finestra Programma">
+<h3>Lingua</h3>
+<p>Italiano (di base) o inglese; si applica riaprendo il programma. I nomi scritti da te non vengono tradotti.</p>
+<h3>Aggiornamenti: versioni beta e stabili</h3>
+<ul>
+<li>Una versione <strong>beta</strong> è nuova e non ancora verificata (su GitHub è una «pre-release»). Quando viene verificata diventa <strong>stabile</strong>, con lo stesso file.</li>
+<li>Di base ricevi <strong>solo le versioni stabili</strong>. Per ricevere le beta attiva <strong>Anche le versioni beta</strong>.</li>
+<li>Quando c'è una versione nuova puoi scegliere: <strong>Avvisami soltanto</strong> (di base), <strong>Scaricala e chiedimi se installarla</strong>, <strong>Scaricala e installala automaticamente</strong>.</li>
+<li>L'installazione parte solo quando nessuna radio trasmette (nella stazione remota: quando nessuno è collegato). Con l'installazione automatica, sulla base solo nei primi 10 minuti dall'avvio.</li>
+<li><strong>Windows chiede comunque il consenso</strong>: per una stazione remota senza nessuno davanti serve il desktop remoto.</li>
+<li>Il programma controlla dimensione e impronta (SHA-256) del file scaricato. L'installer non è firmato.</li>
+</ul>
+<h3>Licenza</h3>
+<p>IU4QRW Radio station Control © 2026 IU4QRW. Software libero con licenza <strong>GNU GPL 3.0</strong>, senza garanzie. Il sorgente di ogni versione è su GitHub. I componenti di terzi hanno le loro licenze (pulsante «Componenti di terzi»). Icom, Yaesu, Ultrabeam e gli altri nomi sono marchi dei rispettivi proprietari; il progetto non è affiliato a loro.</p>
+
+<h2 id="problemi">14. Problemi frequenti</h2>
+<table>
+<tr><th>Problema</th><th>Che cosa controllare</th></tr>
+<tr><td>La porta COM è occupata</td><td>Chiudi gli altri programmi che la usano.</td></tr>
+<tr><td>Il waterfall Icom via USB non si vede</td><td>115200 baud e «Unlink from [REMOTE]» sulla radio.</td></tr>
+<tr><td>La FT-991A va in trasmissione ma non si sente la voce</td><td>Menu audio USB (sezione 6), «Prova modulazione», microfono scelto e Windows → Privacy → Microfono.</td></tr>
+<tr><td>Non si collega alla stazione remota</td><td>VPN attiva, stazione avviata, stessa versione sui due PC, utente e password, utente attivo, non più di 5 collegati, firewall (reti private).</td></tr>
+<tr><td>«Comando rifiutato dalla stazione»</td><td>Sei in sola ricezione, oppure il comando ce l'ha un altro utente.</td></tr>
+<tr><td>Nessun aggiornamento trovato</td><td>Se esistono solo versioni beta, attiva «Anche le versioni beta».</td></tr>
+</table>
+<p>Le impostazioni e le memorie stanno in <code>%AppData%\DualRigControl</code> e restano anche dopo la disinstallazione.</p>
+
+<h2 id="note">15. Note di rilascio</h2>
+<p>Tutte le versioni sono <strong>beta</strong> finché non vengono dichiarate stabili.</p>
+<h3>1.14.0 beta</h3>
+<ul>
+<li>Più utenti sulla stazione remota (fino a 5 insieme), con <strong>accesso completo</strong> o in <strong>sola ricezione</strong>, configurati nella stazione.</li>
+<li>Un solo comando alla volta per ogni apparato; STOP per ogni accesso completo.</li>
+<li>La base chiede utente e password. La 1.14 non parla con le versioni precedenti: aggiorna tutti i PC insieme.</li>
+</ul>
+<h3>1.13.0 beta</h3>
+<ul>
+<li>Licenza <strong>GPL 3.0</strong>.</li>
+<li>Versioni <strong>beta</strong> e <strong>stabili</strong> dalle «Releases» di GitHub; di base solo le stabili.</li>
+<li>Tre scelte per gli aggiornamenti: solo avviso, scarica e chiedi, scarica e installa.</li>
+<li>Manuale utente con note di rilascio, apribile con il pulsante <strong>Manuale</strong> o con <kbd>F1</kbd>.</li>
+</ul>
+<h3>1.12.0</h3>
+<ul><li>Programma in italiano e in inglese.</li><li>Controllo degli aggiornamenti da GitHub.</li><li>Nomi degli stati sulla mappa nelle due lingue.</li></ul>
+<h3>1.11.1</h3>
+<ul><li>Muto e comandi audio nella stessa posizione in tutte le radio.</li></ul>
+<h3>1.11.0</h3>
+<ul><li>Versione nella barra del titolo.</li><li>Comandi della FT-991A disposti come sulle Icom.</li><li>Audio USB della FT-991A impostato automaticamente in remoto.</li><li>Mappa azimutale del rotore.</li></ul>
+<h3>1.10.0</h3>
+<ul><li>Dalla base si può impostare il menu audio USB della FT-991A (con conferma) e tornare al microfono.</li></ul>
+<h3>1.9.0</h3>
+<ul><li>PTT della FT-991A secondo i suoi menu (porta «Standard» con RTS o DTR).</li></ul>
+<h3>1.8.1</h3>
+<ul><li>«Prova modulazione» con fase muta e tono.</li></ul>
+<h3>1.8.0</h3>
+<ul><li>Nuovo pannello della FT-991A, controllo della modulazione, miglioramenti alla manopola.</li></ul>
+<h3>1.7.0</h3>
+<ul><li>Accensione e spegnimento della FT-991A.</li></ul>
+<h3>1.6.2</h3>
+<ul><li>Manopola: il passo cambia solo con un tocco prolungato.</li></ul>
+<h3>1.6.1</h3>
+<ul><li>Manopola CrowPanel (VFO e PTT), con installazione del firmware dal programma.</li></ul>
+<h3>1.5.0</h3>
+<ul><li>Rotore via rete (controller RemoteQTH).</li></ul>
+<h3>1.4.1 e 1.4.0</h3>
+<ul><li>Pannello completo della FT-991A: filtri, disturbi, CW, messaggi vocali, memorie della radio.</li></ul>
+<h3>1.3.0</h3>
+<ul><li>Stazione base o stazione remota; la stazione condivide qualsiasi numero di apparati.</li><li>Porte CAT ausiliarie anche per la FT-991A.</li></ul>
+<h3>1.2.0</h3>
+<ul><li>Una scheda per ogni dispositivo configurato; IC-7300, FT-991A su porta COM, scheda rotore.</li></ul>
+<h3>1.1.0</h3>
+<ul><li>FT-991A e rotore in una stazione remota.</li></ul>
+<h3>1.0.0</h3>
+<ul><li>Prima versione: IC-9700 e IC-7300MK2, memorie, porte CAT, antenna Ultrabeam, installer.</li></ul>
+</main>
+</body>
+</html>

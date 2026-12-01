@@ -1,0 +1,82 @@
+<Window x:Class="DualRigControl.Views.KnobWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization"
+        Title="{l:T 'Manopola CrowPanel (accessorio)'}" Width="620" Height="700" MinWidth="540" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="12.5" UseLayoutRounding="True">
+    <Border Background="{StaticResource WindowBrush}" Padding="14">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <CheckBox x:Name="UseKnob" Content="{l:T 'Usa la manopola CrowPanel come comando VFO e PTT'}" FontSize="14"
+                          Foreground="{StaticResource TextBrush}" IsChecked="{Binding Enabled}"/>
+
+                <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{l:T 'COLLEGAMENTO'}" Style="{StaticResource SectionTitle}"/>
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock DockPanel.Dock="Left" Text="{l:T 'Porta'}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <Button x:Name="RefreshButton" DockPanel.Dock="Right" Content="{l:T 'Aggiorna elenco'}" Margin="8,0,0,0" Click="RefreshClicked"/>
+                            <ComboBox x:Name="Ports" AutomationProperties.Name="{l:T 'Porta della manopola'}" SelectionChanged="PortChanged"
+                                      DisplayMemberPath="Label" SelectedValuePath="Port"/>
+                        </DockPanel>
+                        <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding RadioText}" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Text="{l:T 'Compaiono solo le porte USB di Espressif: le porte delle radio e degli altri apparati non vengono toccate.'}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{l:T 'FIRMWARE'}" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Text="{Binding FirmwareText, Mode=OneWay}" TextWrapping="Wrap"/>
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Style="{StaticResource PrimaryButton}" Content="{Binding InstallText, Mode=OneWay}" Command="{Binding InstallCommand}"
+                                    MinHeight="32" Padding="14,5" Margin="0,0,8,6"/>
+                            <Button Content="{l:T 'Ripristina il firmware di prima'}" Command="{Binding RestoreCommand}" Margin="0,0,8,6"/>
+                            <Button x:Name="FolderButton" Content="{l:T 'Cartella delle copie'}" Click="FolderClicked" Margin="0,0,0,6"
+                                    IsEnabled="{Binding HasBackup, Mode=OneWay}"/>
+                        </WrapPanel>
+                        <ProgressBar Minimum="0" Maximum="1" Value="{Binding FlashFraction, Mode=OneWay}" Height="10" Margin="0,4,0,4"
+                                     Background="{StaticResource ControlBrush}" BorderBrush="{StaticResource LineBrush}" Foreground="#38BDF8"
+                                     Visibility="{Binding IsFlashing, Converter={StaticResource BoolToVisibility}}"/>
+                        <TextBlock Text="{Binding FlashText}" TextWrapping="Wrap"/>
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Text="{l:T 'Non serve nessun altro programma. Alla prima installazione viene salvata una copia del firmware che il dispositivo ha già (qualche minuto); gli aggiornamenti richiedono pochi secondi. Se il caricamento non parte: stacca il cavo, tieni premuto BOOT sul retro, ricollega, rilascia BOOT e riprova; alla fine stacca e riattacca il cavo senza toccare BOOT.'}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{l:T 'SINTONIA'}" Style="{StaticResource SectionTitle}"/>
+                        <CheckBox Content="{l:T 'Passi più rapidi girando in fretta (ogni scatto vale 2 o 4 passi)'}" IsChecked="{Binding Acceleration}"
+                                  Foreground="{StaticResource TextBrush}"/>
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,8"
+                                   Text="{l:T 'Spento: ogni scatto della manopola è un passo, né più né meno.'}"/>
+                        <TextBlock TextWrapping="Wrap" Text="{l:T 'Se la sintonia va ancora a scatti o torna indietro, premi qui e gira la manopola per 15 secondi: salva i segnali veri, da cui si trova la causa.'}"/>
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Content="{l:T 'Registra la manopola (15 s)'}" Command="{Binding RecordCommand}" Margin="0,0,8,4"/>
+                            <Button Content="{l:T 'Apri la cartella'}" Click="RecordFolderClicked" Margin="0,0,0,4"/>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding RecordText, Mode=OneWay}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{l:T 'COME SI USA'}" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock TextWrapping="Wrap" Text="{l:T '• Comanda la radio della scheda aperta; passando ad Antenna o Rotore resta l\'ultima radio.'}"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="{l:T '• Girando si cambia la frequenza con il passo del programma.'}"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="{l:T '• Per cambiare il passo: tieni il dito fermo sullo schermo, senza premere né girare, per circa un secondo e alzalo quando compare «ALZA IL DITO». Metà sinistra: più fine; destra: più grande. Un tocco breve o una pressione non cambiano nulla.'}"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="{l:T '• Premendo la manopola si trasmette; premendo di nuovo si torna in ricezione. Se la radio sta già trasmettendo, la pressione la ferma. In trasmissione la frequenza non cambia.'}"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="{l:T '• La trasmissione avviata dalla manopola si ferma anche con STOP TX o Esc, allo scadere del tempo massimo, se si stacca il cavo, se la manopola non risponde o se cambi radio.'}"/>
+                    </StackPanel>
+                </Border>
+
+                <Button Content="{l:T 'Chiudi'}" HorizontalAlignment="Right" Margin="0,12,0,0" MinWidth="100" Click="CloseClicked" IsCancel="True"/>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</Window>

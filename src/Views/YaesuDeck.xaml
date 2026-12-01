@@ -1,0 +1,134 @@
+<UserControl x:Class="DualRigControl.Views.YaesuDeck"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization"
+             xmlns:c="clr-namespace:DualRigControl.Controls">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="YaesuTemplates.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="DeckButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Margin" Value="0,2,4,0"/>
+                <Setter Property="Padding" Value="8,4"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- Plancia: frequenza, strumenti, trasmissione, come nelle schede Icom. -->
+    <Grid IsEnabled="{Binding IsConnected, Mode=OneWay}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="440"/>
+            <ColumnDefinition Width="0.62*" MinWidth="260"/>
+            <ColumnDefinition Width="214"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource Card}" Padding="12,8">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <TextBlock Text="{l:T 'Passo'}" Style="{StaticResource Caption}" Margin="0,0,6,0"/>
+                        <ComboBox Width="90" ItemsSource="{Binding StepItems, Mode=OneWay}" SelectedItem="{Binding SelectedStep}" DisplayMemberPath="Label" MinHeight="24" AutomationProperties.Name="{l:T 'Passo di sintonia'}"/>
+                        <Button Content="−" Command="{Binding StepDownCommand}" MinHeight="24" Width="28" Padding="0" Margin="5,0,0,0" FontSize="15" ToolTip="{l:T 'Giù di un passo (freccia giù)'}"/>
+                        <Button Content="+" Command="{Binding StepUpCommand}" MinHeight="24" Width="28" Padding="0" Margin="4,0,0,0" FontSize="15" ToolTip="{l:T 'Su di un passo (freccia su)'}"/>
+                    </StackPanel>
+                    <WrapPanel>
+                        <Border Style="{StaticResource Badge}" Background="{DynamicResource AccentBrush}">
+                            <TextBlock Text="{Binding VfoText, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource OnAccentBrush}" FontSize="12"/>
+                        </Border>
+                        <Border Style="{StaticResource Badge}"><TextBlock Text="{Binding ModeBadge, Mode=OneWay}" FontWeight="Bold" FontSize="12"/></Border>
+                        <Border Style="{StaticResource Badge}" Background="{StaticResource WarnBrush}" Visibility="{Binding Controls.Split.IsOn, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                            <TextBlock Text="SPLIT" Foreground="{StaticResource OnAccentBrush}" FontWeight="Bold" FontSize="12"/>
+                        </Border>
+                        <Border Style="{StaticResource Badge}" Visibility="{Binding Controls.Rit.IsOn, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                            <TextBlock FontSize="12" Foreground="{StaticResource WarnBrush}" Text="{Binding ClarifierText, Mode=OneWay, StringFormat=RIT {0}}"/>
+                        </Border>
+                    </WrapPanel>
+                </DockPanel>
+
+                <!-- Come le Icom: «A ⇄ B», «A = B» e SPLIT al terzo, quarto e quinto posto; poi i due tasti del secondo gruppo. -->
+                <WrapPanel DockPanel.Dock="Bottom">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                        <Button Content="V/M" Command="{Binding QuickCommand}" CommandParameter="VM;" Style="{StaticResource DeckButton}" MinWidth="53"
+                                ToolTip="{l:T 'VFO o memoria. Se dopo aver richiamato dei canali la radio non risponde più ai comandi, premilo di nuovo'}"/>
+                        <Button Content="B → A" Command="{Binding QuickCommand}" CommandParameter="BA;" Style="{StaticResource DeckButton}" MinWidth="53" ToolTip="{l:T 'Copia il VFO B sull\'A'}"/>
+                        <Button Content="A ⇄ B" Command="{Binding SwapCommand}" Style="{StaticResource DeckButton}" ToolTip="{l:T 'Scambia VFO A e VFO B'}"/>
+                        <Button Content="A = B" Command="{Binding CopyCommand}" Style="{StaticResource DeckButton}" ToolTip="{l:T 'Copia il VFO A sul B'}"/>
+                        <ContentControl Content="{Binding Controls.Split}" Focusable="False" Margin="0,2,0,0" ToolTip="{l:T 'Trasmette sul VFO B'}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                        <Button Content="+1" Command="{Binding QuickSplitCommand}" CommandParameter="1000" Style="{StaticResource DeckButton}" ToolTip="{l:T 'SPLIT: trasmetti 1 kHz sopra a dove ascolti (VFO B)'}"/>
+                        <Button Content="+5" Command="{Binding QuickSplitCommand}" CommandParameter="5000" Style="{StaticResource DeckButton}" Margin="0,2,0,0" ToolTip="{l:T 'SPLIT: trasmetti 5 kHz sopra a dove ascolti (VFO B)'}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                        <TextBox x:Name="Entry" Width="92" Text="{Binding EntryText, UpdateSourceTrigger=PropertyChanged}" KeyDown="EntryKeyDown"
+                                 ToolTip="{l:T 'Frequenza in MHz, poi Invio'}" AutomationProperties.Name="{l:T 'Vai alla frequenza'}"/>
+                        <Button Content="{l:T 'Vai MHz'}" Command="{Binding EnterFrequencyCommand}" Margin="4,0,0,0" Padding="8,4"/>
+                    </StackPanel>
+                </WrapPanel>
+
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0" MinWidth="82">
+                        <TextBlock Text="{l:T 'ALTRO VFO'}" Style="{StaticResource SectionTitle}" Margin="0" HorizontalAlignment="Right"/>
+                        <TextBlock Text="{Binding OtherFrequencyText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="16" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right"/>
+                        <TextBlock Text="VFO B" FontSize="11" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right"/>
+                    </StackPanel>
+                    <c:FrequencyDisplay x:Name="Display" Frequency="{Binding Frequency, Mode=OneWay}" Accent="{DynamicResource AccentBrush}" Foreground="{StaticResource TextBrush}"
+                                        Margin="0,3" VerticalAlignment="Center" ToolTip="{l:T 'Rotella su una cifra per cambiarla · doppio clic per scrivere la frequenza'}"
+                                        ToolTipService.InitialShowDelay="1200"/>
+                </DockPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,0" Padding="12,8">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Bottom">
+                    <TextBlock DockPanel.Dock="Right" Text="{l:T 'scala della radio'}" Style="{StaticResource Caption}" FontSize="10.5"
+                               ToolTip="{l:T 'Gli strumenti della FT-991A non sono tarati: mostrano la percentuale della scala della radio'}"/>
+                    <TextBlock Text="{l:T 'STRUMENTI'}" Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center"/>
+                </DockPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <c:MeterBar Caption="{Binding MainMeterCaption, Mode=OneWay}" Value="{Binding MainMeterValue, Mode=OneWay}"
+                                ValueText="{Binding MainMeterText, Mode=OneWay}" Accent="{DynamicResource AccentBrush}" Margin="0,0,0,7"/>
+                    <c:MeterBar Caption="SWR" Value="{Binding Swr, Mode=OneWay}" ValueText="{Binding SwrText, Mode=OneWay}" RedFrom="0.4" Accent="{DynamicResource AccentBrush}"/>
+                    <c:MeterBar Caption="ALC" Value="{Binding Alc, Mode=OneWay}" ValueText="{Binding AlcText, Mode=OneWay}" Accent="{DynamicResource AccentBrush}"/>
+                    <c:MeterBar Caption="COMP" Value="{Binding Comp, Mode=OneWay}" ValueText="{Binding CompText, Mode=OneWay}" Accent="{DynamicResource AccentBrush}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource Card}" Margin="8,0,0,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding PowerText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="11.5"/>
+                        <TextBlock Text="{l:T 'Potenza RF'}" Style="{StaticResource Caption}"/>
+                    </DockPanel>
+                    <Slider Minimum="5" Maximum="100" Value="{Binding Power}" AutomationProperties.Name="{l:T 'Potenza RF'}"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
+                    <ContentControl Content="{Binding Controls.Tuner}" Focusable="False" Margin="0,0,6,0"/>
+                    <Button Content="{l:T 'ACCORDA'}" Command="{Binding TuneCommand}" ToolTip="{l:T 'Avvia l\'accordatore (la radio trasmette per qualche secondo)'}"/>
+                </StackPanel>
+                <Button Command="{Binding PttCommand}" MinHeight="46" FontSize="15" FontWeight="Bold" AutomationProperties.Name="PTT"
+                        ToolTip="{l:T 'Passa in trasmissione / ricezione (F9). Esc riporta tutto in ricezione.'}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Setter Property="Content" Value="{l:T 'TRASMETTI  (F9)'}"/>
+                            <Setter Property="Background" Value="#3A2027"/>
+                            <Setter Property="BorderBrush" Value="#7A2F38"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsTransmitting}" Value="True">
+                                    <Setter Property="ContentStringFormat" Value="{l:T '● IN ONDA  {0}'}"/>
+                                    <Setter Property="Content" Value="{Binding TxClock}"/>
+                                    <Setter Property="Background" Value="{StaticResource DangerBrush}"/>
+                                    <Setter Property="BorderBrush" Value="#FF9A9E"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

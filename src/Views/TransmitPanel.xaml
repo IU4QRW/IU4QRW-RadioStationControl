@@ -1,0 +1,155 @@
+<UserControl x:Class="DualRigControl.Views.TransmitPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization">
+    <TabControl x:Name="Tabs" Style="{StaticResource SubTabs}">
+        <TabItem Header="TX">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel Margin="0,0,4,0">
+                    <ContentControl Style="{StaticResource ParamHost}" Content="{Binding MicGain}"/>
+                    <UniformGrid Columns="3" Margin="0,0,0,2">
+                        <ContentControl Style="{StaticResource ParamHost}" Content="{Binding Compressor}" Margin="0,0,3,6"/>
+                        <ContentControl Style="{StaticResource ParamHost}" Content="{Binding Monitor}" Margin="3,0,3,6"/>
+                        <ContentControl Style="{StaticResource ParamHost}" Content="{Binding Vox}" Margin="3,0,0,6"/>
+                    </UniformGrid>
+                    <ContentControl Style="{StaticResource ParamHost}" Content="{Binding CompressorLevel}"/>
+                    <ContentControl Style="{StaticResource ParamHost}" Content="{Binding MonitorLevel}"/>
+                    <ContentControl Style="{StaticResource ParamHost}" Content="{Binding VoxGain}"/>
+                    <ContentControl Style="{StaticResource ParamHost}" Content="{Binding AntiVox}"/>
+                    <ContentControl Style="{StaticResource ParamHost}" Content="{Binding SsbBandwidth}"/>
+                    <TextBlock Text="{l:T 'MESSAGGI VOCALI DELLA RADIO'}" Style="{StaticResource SectionTitle}" Margin="0,6,0,6"/>
+                    <UniformGrid Columns="4">
+                        <Button Style="{StaticResource Small}" Content="T1" Command="{Binding VoiceTxCommand}" CommandParameter="1"/>
+                        <Button Style="{StaticResource Small}" Content="T2" Command="{Binding VoiceTxCommand}" CommandParameter="2"/>
+                        <Button Style="{StaticResource Small}" Content="T3" Command="{Binding VoiceTxCommand}" CommandParameter="3"/>
+                        <Button Style="{StaticResource Small}" Content="T4" Command="{Binding VoiceTxCommand}" CommandParameter="4"/>
+                        <Button Style="{StaticResource Small}" Content="T5" Command="{Binding VoiceTxCommand}" CommandParameter="5"/>
+                        <Button Style="{StaticResource Small}" Content="T6" Command="{Binding VoiceTxCommand}" CommandParameter="6"/>
+                        <Button Style="{StaticResource Small}" Content="T7" Command="{Binding VoiceTxCommand}" CommandParameter="7"/>
+                        <Button Style="{StaticResource Small}" Content="T8" Command="{Binding VoiceTxCommand}" CommandParameter="8"/>
+                    </UniformGrid>
+                    <Button Content="{l:T '■ Ferma messaggio'}" Command="{Binding VoiceTxCommand}" CommandParameter="0"/>
+                    <TextBlock Text="{l:T 'SICUREZZA TRASMISSIONE'}" Style="{StaticResource SectionTitle}" Margin="0,14,0,6"/>
+                    <ContentControl Style="{StaticResource ParamHost}" Content="{Binding RadioTimeOut}"/>
+                    <TextBlock Text="{l:T 'Il programma torna in ricezione dopo (entrambe le radio):'}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="TimeoutBox" Width="120" HorizontalAlignment="Left" SelectionChanged="TimeoutSelected" AutomationProperties.Name="{l:T 'Limite trasmissione'}"/>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="CW">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel Margin="0,0,4,0">
+                    <ContentControl Style="{StaticResource ParamHost}" Content="{Binding KeySpeed}"/>
+                    <ContentControl Style="{StaticResource ParamHost}" Content="{Binding CwPitch}"/>
+                    <ContentControl Style="{StaticResource ParamHost}" Content="{Binding BreakIn}"/>
+                    <ContentControl Style="{StaticResource ParamHost}" Content="{Binding BreakInDelay}"/>
+                    <TextBlock Text="{l:T 'INVIA TESTO (max 30 caratteri)'}" Style="{StaticResource SectionTitle}" Margin="0,6,0,6"/>
+                    <TextBox Text="{Binding CwText, UpdateSourceTrigger=PropertyChanged}" MaxLength="30" CharacterCasing="Upper" AutomationProperties.Name="{l:T 'Testo CW'}">
+                        <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding SendCwCommand}"/></TextBox.InputBindings>
+                    </TextBox>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,8">
+                        <Button Content="{l:T 'Invia'}" Style="{StaticResource PrimaryButton}" Command="{Binding SendCwCommand}" Margin="0,0,6,0"/>
+                        <Button Content="{l:T '■ Stop'}" Command="{Binding StopCwCommand}"/>
+                    </StackPanel>
+                    <TextBlock Text="{l:T 'Per andare in aria serve il break-in attivo (o il TX).'}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding CwMacros, Mode=OneWay}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,0,0,5">
+                                    <Button DockPanel.Dock="Left" Content="{Binding Label}" Width="56" Margin="0,0,5,0" ToolTip="{l:T 'Trasmetti questa macro'}"
+                                            Command="{Binding DataContext.SendMacroCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                    <TextBox Text="{Binding Text}" MaxLength="30" CharacterCasing="Upper" FontSize="11"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="FM/DV">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel Margin="0,0,4,0">
+                    <UniformGrid Columns="3">
+                        <ContentControl Style="{StaticResource ParamHost}" Content="{Binding RepeaterTone}" Margin="0,0,3,6"/>
+                        <ContentControl Style="{StaticResource ParamHost}" Content="{Binding ToneSquelch}" Margin="3,0,3,6"/>
+                        <ContentControl Style="{StaticResource ParamHost}" Content="{Binding Dtcs}" Margin="3,0,0,6"/>
+                    </UniformGrid>
+                    <TextBlock Text="{l:T 'Tono ripetitore'}" Style="{StaticResource Caption}" Margin="0,4,0,3"/>
+                    <ComboBox ItemsSource="{Binding RepeaterToneFrequency.Options}" SelectedItem="{Binding RepeaterToneFrequency.Selected}" DisplayMemberPath="Label" AutomationProperties.Name="{l:T 'Tono ripetitore'}"/>
+                    <TextBlock Text="{l:T 'Tono squelch (TSQL)'}" Style="{StaticResource Caption}" Margin="0,8,0,3"/>
+                    <ComboBox ItemsSource="{Binding ToneSquelchFrequency.Options}" SelectedItem="{Binding ToneSquelchFrequency.Selected}" DisplayMemberPath="Label" AutomationProperties.Name="{l:T 'Tono squelch'}"/>
+                    <StackPanel Visibility="{Binding HasDtcs, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                        <TextBlock Text="{l:T 'Codice DTCS'}" Style="{StaticResource Caption}" Margin="0,8,0,3"/>
+                        <ComboBox ItemsSource="{Binding DtcsCode.Options}" SelectedItem="{Binding DtcsCode.Selected}" DisplayMemberPath="Label" AutomationProperties.Name="{l:T 'Codice DTCS'}"/>
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding HasDuplex, Converter={StaticResource BoolToVisibility}, Mode=OneWay}" Margin="0,10,0,0">
+                        <ContentControl Style="{StaticResource ParamHost}" Content="{Binding Duplex}"/>
+                        <TextBlock Text="{l:T 'Offset duplex (kHz)'}" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
+                        <DockPanel Margin="0,0,0,10">
+                            <Button DockPanel.Dock="Right" Content="{l:T 'Applica'}" Command="{Binding ApplyOffsetCommand}" Margin="6,0,0,0"/>
+                            <TextBox Text="{Binding OffsetText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:T 'Offset duplex'}">
+                                <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding ApplyOffsetCommand}"/></TextBox.InputBindings>
+                            </TextBox>
+                        </DockPanel>
+                        <ContentControl Style="{StaticResource ParamHost}" Content="{Binding DigitalSquelch}"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="RIT+">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel Margin="0,0,4,0">
+                    <TextBlock Text="RIT" Style="{StaticResource SectionTitle}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <ContentControl Style="{StaticResource ParamHost}" Content="{Binding Rit}" Margin="0,0,6,6"/>
+                        <ContentControl Style="{StaticResource ParamHost}" Content="{Binding DeltaTx}" Margin="0,0,6,6"/>
+                        <Button Content="{l:T 'Azzera'}" Command="{Binding RitClearCommand}" Margin="0,0,0,6"/>
+                    </StackPanel>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding RitOffset.Display}" FontSize="11.5"/>
+                        <TextBlock Text="{l:T 'Spostamento'}" Style="{StaticResource Caption}"/>
+                    </DockPanel>
+                    <Slider Minimum="-9990" Maximum="9990" SmallChange="10" LargeChange="100" Value="{Binding RitOffset.Value}" AutomationProperties.Name="{l:T 'Spostamento RIT'}"/>
+
+                    <TextBlock Text="{l:T 'SCANSIONE'}" Style="{StaticResource SectionTitle}" Margin="0,12,0,6"/>
+                    <WrapPanel>
+                        <Button Style="{StaticResource Small}" Content="{l:T 'Avvia'}" Command="{Binding ScanCommand}" CommandParameter="01"/>
+                        <Button Style="{StaticResource Small}" Content="{l:T 'Programmata'}" Command="{Binding ScanCommand}" CommandParameter="02"/>
+                        <Button Style="{StaticResource Small}" Content="{l:T 'Memorie'}" Command="{Binding ScanCommand}" CommandParameter="22"/>
+                        <Button Style="{StaticResource Small}" Content="{l:T 'Selezionate'}" Command="{Binding ScanCommand}" CommandParameter="23"/>
+                        <Button Style="{StaticResource Small}" Content="ΔF" Command="{Binding ScanCommand}" CommandParameter="03"/>
+                        <Button Style="{StaticResource Small}" Content="{l:T '■ Stop'}" Command="{Binding ScanCommand}" CommandParameter="00"/>
+                    </WrapPanel>
+                    <TextBlock Text="{l:T 'Ampiezza ΔF'}" Style="{StaticResource Caption}" Margin="0,2,0,4"/>
+                    <WrapPanel>
+                        <Button Style="{StaticResource Small}" Content="±5k" Command="{Binding ScanCommand}" CommandParameter="A1"/>
+                        <Button Style="{StaticResource Small}" Content="±10k" Command="{Binding ScanCommand}" CommandParameter="A2"/>
+                        <Button Style="{StaticResource Small}" Content="±20k" Command="{Binding ScanCommand}" CommandParameter="A3"/>
+                        <Button Style="{StaticResource Small}" Content="±50k" Command="{Binding ScanCommand}" CommandParameter="A4"/>
+                        <Button Style="{StaticResource Small}" Content="±100k" Command="{Binding ScanCommand}" CommandParameter="A5"/>
+                        <Button Style="{StaticResource Small}" Content="±500k" Command="{Binding ScanCommand}" CommandParameter="A6"/>
+                        <Button Style="{StaticResource Small}" Content="±1M" Command="{Binding ScanCommand}" CommandParameter="A7"/>
+                    </WrapPanel>
+
+                    <TextBlock Text="{l:T 'ANNUNCIO VOCALE'}" Style="{StaticResource SectionTitle}" Margin="0,10,0,6"/>
+                    <WrapPanel>
+                        <Button Style="{StaticResource Small}" Content="{l:T 'Tutto'}" Command="{Binding SpeakCommand}" CommandParameter="00"/>
+                        <Button Style="{StaticResource Small}" Content="S-meter" Command="{Binding SpeakCommand}" CommandParameter="01"/>
+                        <Button Style="{StaticResource Small}" Content="{l:T 'Modo'}" Command="{Binding SpeakCommand}" CommandParameter="02"/>
+                    </WrapPanel>
+
+                    <StackPanel Visibility="{Binding HasDualReceiver, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                        <TextBlock Text="{l:T 'DOPPIO RICEVITORE'}" Style="{StaticResource SectionTitle}" Margin="0,10,0,6"/>
+                        <StackPanel Orientation="Horizontal">
+                            <ContentControl Style="{StaticResource ParamHost}" Content="{Binding DualWatch}" Margin="0,0,6,0"/>
+                            <ContentControl Style="{StaticResource ParamHost}" Content="{Binding Satellite}" Margin="0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+    </TabControl>
+</UserControl>
