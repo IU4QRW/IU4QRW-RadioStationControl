@@ -9,10 +9,10 @@ public sealed partial class YaesuViewModel : IKnobRadio
     {
         var tx = IsTransmitting;
         var step = StepItems.FirstOrDefault(s => (int)s.Value == TuneStep)?.Label ?? $"{TuneStep} Hz";
-        // Gli strumenti della FT-991A non sono tarati: si mostra la percentuale della scala della radio.
+        // L'S-meter è in punti S (taratura approssimata); gli altri strumenti sono in percentuale della scala della radio.
         return new KnobRadioState(
             IsOnline, tx, Name, HasState ? Frequency : 0, ModeBadge, step,
-            HasState ? State.SMeter / 255.0 : 0, HasState ? "S " + SMeterText : "",
+            HasState ? State.SMeter / 255.0 : 0, HasState ? SMeterText : "",
             tx ? PowerMeter : 0, tx ? PowerMeterText : "",
             tx ? Swr : 0, tx ? SwrText : "",
             false);

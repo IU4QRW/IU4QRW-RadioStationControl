@@ -55,6 +55,9 @@ public sealed partial class KnobViewModel
         : DeviceVersion == BundledVersion ? L.F($"Nella manopola: {DeviceVersion}, la stessa del programma.")
         : L.F($"Nella manopola: {DeviceVersion}. Nel programma: {BundledVersion}.");
 
+    /// <summary>Marca e modello delle manopole supportate, con i loro componenti.</summary>
+    public string ModelText => KnobModels.Describe();
+
     public string InstallText => !IsConnected ? L.T("Installa il firmware")
         : UpdateAvailable ? L.T("Aggiorna il firmware") : L.T("Reinstalla il firmware");
 

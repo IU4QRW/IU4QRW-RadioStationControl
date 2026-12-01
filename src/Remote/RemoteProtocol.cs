@@ -113,6 +113,8 @@ public sealed record StationState
     /// <summary>Chi ha questo collegamento (dalla 1.14): «operator», «tune» (sola ricezione che può
     /// sintonizzare) o «listen».</summary>
     public string Role { get; init; } = "";
+    /// <summary>La versione del programma della stazione (dalla 1.15); "" se è una versione che non la dice.</summary>
+    public string AppVersion { get; init; } = "";
     /// <summary>Ultimo avviso della stazione (per esempio perché ha fermato la trasmissione).</summary>
     public string Notice { get; init; } = "";
     public int NoticeNumber { get; init; }

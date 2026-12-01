@@ -38,6 +38,6 @@ opens the program in English. English texts are in `src/Localization/en.json`; c
 
 Copyright © 2026 IU4QRW. Free software under the **GNU General Public License version 3**
 ([LICENSE](LICENSE)), with an additional permission for the .NET files ([LICENZA.md](LICENZA.md)). **No
-warranty.** Third-party components keep their own licenses
+warranty and no liability for its use** (you are responsible for your own station: see [LICENZA.md](LICENZA.md)). Third-party components keep their own licenses
 ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), `licenze` folder). Icom, Yaesu, Ultrabeam and other names
 are trademarks of their owners; this project is not affiliated with or endorsed by them.

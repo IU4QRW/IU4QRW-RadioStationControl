@@ -304,6 +304,7 @@ public abstract class LinkedDeviceViewModel : ObservableObject, IDeviceViewModel
         link?.Dispose();
         State = new StationState();
         HasState = false;
+        Station.RemoteVersion = "";
         OnDisconnected();
         Status = L.T("Scollegato.");
         RaiseConnection();
@@ -324,6 +325,7 @@ public abstract class LinkedDeviceViewModel : ObservableObject, IDeviceViewModel
     {
         State = state;
         HasState = true;
+        if (IsStationLink) Station.RemoteVersion = state.AppVersion;
         if (state.NoticeNumber != _noticeNumber)
         {
             _noticeNumber = state.NoticeNumber;

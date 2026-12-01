@@ -53,7 +53,7 @@ che manca o non torna.
 
 Copyright © 2026 IU4QRW. Software libero con licenza **GNU General Public License, versione 3**
 ([LICENSE](LICENSE)), con un permesso aggiuntivo per i file di .NET ([LICENZA.md](LICENZA.md)). **Nessuna
-garanzia.** I componenti di terzi hanno le loro licenze ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md),
+garanzia e nessuna responsabilità per l'uso** (chi lo usa è responsabile della propria stazione: vedi [LICENZA.md](LICENZA.md)). I componenti di terzi hanno le loro licenze ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md),
 cartella `licenze`). Il sorgente del firmware della manopola è nella cartella [`firmware`](firmware/).
 Icom, Yaesu, Ultrabeam, RemoteQTH, Elecrow e gli altri nomi sono marchi dei rispettivi proprietari; il progetto
 non è affiliato a loro né approvato da loro.

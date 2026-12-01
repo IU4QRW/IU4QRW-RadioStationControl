@@ -175,7 +175,10 @@ public abstract class StationShare : IDisposable
         foreach (var session in sessions) session.Sender.Send(FrameType.Audio, data);
     }
 
-    public StationState State => Describe(new StationState { Notice = _notice.Text, NoticeNumber = _notice.Number });
+    public StationState State => Describe(new StationState
+    {
+        Notice = _notice.Text, NoticeNumber = _notice.Number, AppVersion = Common.AppInfo.Version,
+    });
 
     /// <summary>Lo stato per un collegamento: con il suo ruolo e il suo ultimo avviso.</summary>
     public StationState StateFor(ShareSession session, StationState shared) => shared with
@@ -267,7 +270,8 @@ public sealed class YaesuShare : StationShare
         var path = _radio.TransmitPath;
         return _radio.Read() with
         {
-            Notice = state.Notice, NoticeNumber = state.NoticeNumber, PowerControl = true, PoweringOn = _radio.IsPoweringOn,
+            Notice = state.Notice, NoticeNumber = state.NoticeNumber, AppVersion = state.AppVersion,
+            PowerControl = true, PoweringOn = _radio.IsPoweringOn,
             ReportsTransmitAudio = true, HasAudioToRadio = HasTransmitOutput, AudioToRadioPeak = AudioToRadioPeak,
             AudioToRadioDevice = TransmitOutputName,
             ReportsAudioMenu = true, RadioAudioMenu = path.Menu, PttMethod = path.Ptt, AudioWarning = path.Warning,

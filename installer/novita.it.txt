@@ -1,4 +1,5 @@
-• Più utenti sulla stazione remota (fino a 5 insieme), con accesso completo o in sola ricezione.
-• Utenti e livelli si configurano nella stazione remota; la base chiede utente e password.
-• Ogni apparato ha un solo comando alla volta; STOP vale per ogni accesso completo.
-Aggiorna insieme tutti i PC: la 1.14 non parla con le versioni precedenti.
+• Manopola CrowPanel: uno scatto fisico è un passo (prima ne faceva due); firmware 1.4.0. La scheda del programma descrive marca e modello.
+• Rotore: «Punta» con il locatore (o latitudine e longitudine), anche per il percorso lungo.
+• FT-991A: S-meter in punti S. Pulsante «Auto-muto» accanto a «Muto»: tace da sola la radio non aperta.
+• Schede di apparati spenti o scollegati più strette. La base mostra la versione del programma della stazione remota.
+• Licenza: aggiunta l'esclusione di responsabilità. Compatibile con la 1.14.

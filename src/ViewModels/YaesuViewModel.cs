@@ -59,7 +59,7 @@ public sealed class YaesuMemory : ObservableObject
 }
 
 /// <summary>La scheda di una FT-991A: collegata a questo PC o a una stazione remota.</summary>
-public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadio, ICatRadio, IHasCatPorts, IPcAudio
+public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadio, ICatRadio, IHasCatPorts, IPcAudio, IAutoMuteDevice
 {
     /// <summary>Dopo un comando dato da qui, per un momento non si rilegge quel valore dalla stazione.</summary>
     private const int HoldOffMs = 1200;
@@ -447,7 +447,7 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
     }
 
     public int SMeter => State.SMeter;
-    public string SMeterText => Percent(State.SMeter);
+    public string SMeterText => Scales.YaesuSMeterText(State.SMeter);
     public double PowerMeter => State.PowerMeter / 255.0;
     public string PowerMeterText => Percent(State.PowerMeter);
     public double Swr => State.Swr / 255.0;
@@ -456,10 +456,10 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
     public string AlcText => Percent(State.Alc);
     private static string Percent(int raw) => $"{raw * 100 / 255}%";
 
-    // Gli strumenti non sono tarati: si mostra la scala grezza della radio (0…100 %).
+    // L'S-meter è in punti S (taratura approssimata); gli altri strumenti non sono tarati: scala grezza (0…100 %).
     public string MainMeterCaption => IsTransmitting ? "PO" : "S";
     public double MainMeterValue => (IsTransmitting ? State.PowerMeter : State.SMeter) / 255.0;
-    public string MainMeterText => HasState ? Percent(IsTransmitting ? State.PowerMeter : State.SMeter) : "";
+    public string MainMeterText => !HasState ? "" : IsTransmitting ? Percent(State.PowerMeter) : SMeterText;
 
     public double Power
     {
@@ -712,6 +712,21 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
         set { _yaesu.RxMuted = value; Raise(); }
     }
 
+    private volatile bool _tabSelected = true;
+
+    /// <summary>Silenzia da solo l'audio quando la scheda di questa radio non è quella aperta.</summary>
+    public bool AutoMuteUnselected
+    {
+        get => _yaesu.AutoMuteUnselected;
+        set { _yaesu.AutoMuteUnselected = value; Raise(); }
+    }
+
+    public bool IsTabSelected
+    {
+        get => _tabSelected;
+        set => _tabSelected = value;
+    }
+
     /// <summary>Apre il microfono per vedere il livello, senza trasmettere nulla.</summary>
     public bool MicrophoneTest
     {
@@ -766,7 +781,7 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
 
     protected override void OnAudio(byte[] pcm)
     {
-        if (!_yaesu.RxMuted) _audio?.Play(pcm);
+        if (!_yaesu.RxMuted && !(_yaesu.AutoMuteUnselected && !_tabSelected)) _audio?.Play(pcm);
         ReceiveAudio?.Invoke(pcm);
     }
 

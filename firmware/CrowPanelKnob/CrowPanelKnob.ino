@@ -20,7 +20,7 @@
 #include "EncoderDecoder.h"
 #include "StepTouch.h"
 
-#define FIRMWARE_VERSION "1.3.0"
+#define FIRMWARE_VERSION "1.4.0"
 
 static constexpr int PIN_ENCODER_A = 45;
 static constexpr int PIN_ENCODER_B = 42;
@@ -230,8 +230,9 @@ static void sendRecording() {
 
 // ---------- Prova della lettura dell'encoder ("K1 SELFTEST?") ----------
 
-// Un encoder finto, come descritto dal datasheet: la posizione e' in scatti; A cambia a meta' strada fra due
-// scatti, B cambia sugli scatti (dove oscilla a caso) e ai cambi A rimbalza per qualche millisecondo.
+// Un encoder finto, come misurato sul pezzo vero: la posizione e' in scatti interi (a riposo). A e' chiuso
+// fra 0,25 e 0,75 di ogni scatto (due cambi per scatto), B cambia a 0 (dove oscilla a caso) e a 0,5, e ai
+// cambi A rimbalza per qualche millisecondo.
 struct SimulatedEncoder {
   EncoderDecoder decoder;
   uint32_t noise = 0x5A5A1234;
@@ -250,8 +251,9 @@ struct SimulatedEncoder {
   }
 
   void feed() {
-    const bool a = ((long)floorf(position + 0.5f) & 1) != 0;
-    bool b = ((long)floorf(position) & 1) != 0;
+    const float fraction = position - floorf(position);
+    const bool a = fraction >= 0.25f && fraction < 0.75f;
+    bool b = fraction >= 0.5f;
     if (a != idealA) {
       idealA = a;
       bouncing = 4;  // 4 letture da 0,5 ms: 2 ms di rimbalzi
@@ -261,9 +263,9 @@ struct SimulatedEncoder {
       bouncing--;
       rawA = randomBit();
     }
-    if (fabsf(position - roundf(position)) < 0.15f) b = randomBit();  // sullo scatto B non e' definito
+    if (fabsf(position - roundf(position)) < 0.15f) b = randomBit();  // a riposo B non e' definito
     for (int edge : wrongEdges)
-      if (edge >= 0 && fabsf(position - (edge + 0.5f)) < 0.4f) b = !b;
+      if (edge >= 0 && fabsf(position - (edge + 0.25f)) < 0.1f) b = !b;
     const int step = decoder.sample(rawA, b);
     if (step > 0) ups++;
     if (step < 0) downs++;
@@ -277,7 +279,7 @@ struct SimulatedEncoder {
     }
     position = target;
     if (rest)
-      for (int i = 0; i < 400; i++) feed();
+      for (int i = 0; i < 800; i++) feed();  // 400 ms fermo
   }
 
   bool counted(int expectedUps, int expectedDowns) {
@@ -296,6 +298,14 @@ static const char *encoderSelfTest() {
   if (!knob.counted(10, 0)) return "lento-orario";
   knob.turnTo(0, 0.002f);
   if (!knob.counted(0, 10)) return "lento-antiorario";
+  knob.turnTo(0.5f, 0.002f);  // mezzo scatto e la manopola resta li': nessun passo
+  if (!knob.counted(0, 0)) return "mezzo-scatto";
+  knob.turnTo(1, 0.002f);  // poi lo scatto si completa: un passo
+  if (!knob.counted(1, 0)) return "mezzo-poi-intero";
+  knob.turnTo(0.5f, 0.002f);  // indietro di mezzo scatto: ancora nulla
+  if (!knob.counted(0, 0)) return "mezzo-indietro";
+  knob.turnTo(0, 0.002f);  // e fino al riposo di prima: un passo indietro
+  if (!knob.counted(0, 1)) return "intero-indietro";
   knob.turnTo(30, 0.03f);  // un giro in mezzo secondo
   if (!knob.counted(30, 0)) return "veloce-orario";
   knob.turnTo(0, 0.03f);
@@ -303,7 +313,7 @@ static const char *encoderSelfTest() {
   knob.turnTo(0.3f, 0.002f);  // mosso appena, senza arrivare allo scatto successivo
   knob.turnTo(0, 0.002f);
   if (!knob.counted(0, 0)) return "mosso-appena";
-  knob.turnTo(0.7f, 0.002f);  // oltre la meta' e di nuovo indietro: un passo avanti e uno indietro
+  knob.turnTo(0.9f, 0.002f);  // oltre la meta' e di nuovo indietro: un passo avanti e uno indietro
   knob.turnTo(0, 0.002f);
   if (!knob.counted(1, 1)) return "avanti-e-indietro";
   knob.wrongEdges[0] = 10;  // girando in fretta, due letture sbagliate di B non invertono nulla
@@ -316,7 +326,16 @@ static const char *encoderSelfTest() {
   // Invertendo senza fermarsi, si perde al massimo il primo scatto del nuovo verso.
   knob.turnTo(10, 0.03f, false);
   knob.turnTo(0, 0.03f);
-  if (!knob.counted(11, 9)) return "inversione-rapida";
+  if (!knob.counted(10, 9)) return "inversione-rapida";
+  // All'accensione la manopola era a mezzo scatto: il livello di riposo si impara fermandosi sugli scatti.
+  SimulatedEncoder halfway;
+  halfway.position = 0.5f;
+  halfway.decoder.begin(true, true);
+  for (int i = 0; i < 400; i++) halfway.feed();
+  halfway.turnTo(1, 0.002f);
+  if (!halfway.counted(0, 0)) return "fase-iniziale";
+  halfway.turnTo(2, 0.002f);
+  if (!halfway.counted(1, 0)) return "fase-imparata";
   return nullptr;
 }
 

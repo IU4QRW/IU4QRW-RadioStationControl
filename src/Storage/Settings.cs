@@ -55,6 +55,8 @@ public sealed class RadioSettings : IStationAddress
     public int RxVolume { get; set; } = 80;
     public int MicGain { get; set; } = 100;
     public bool RxMuted { get; set; }
+    /// <summary>Silenzia da solo l'audio di questa radio quando la sua scheda non è quella aperta.</summary>
+    public bool AutoMuteUnselected { get; set; }
     public int BaudRate { get; set; } = 115200;
     public int Address { get; set; }
     /// <summary>Modello per cui valgono queste impostazioni: se cambia, l'indirizzo torna quello previsto.</summary>
@@ -167,6 +169,8 @@ public sealed class YaesuSettings : ILinkSettings, IStationAddress
     public int RxVolume { get; set; } = 80;
     public int MicGain { get; set; } = 100;
     public bool RxMuted { get; set; }
+    /// <summary>Silenzia da solo l'audio di questa radio quando la sua scheda non è quella aperta.</summary>
+    public bool AutoMuteUnselected { get; set; }
     /// <summary>Passo di sintonia in Hz.</summary>
     public int TuneStep { get; set; } = 100;
     /// <summary>Usato solo per leggere le impostazioni della versione 1.1 (il rotore ora è un dispositivo).</summary>

@@ -25,6 +25,22 @@ public static class Scales
 
     public static double SMeterPosition(int raw) => Math.Clamp(raw / 241.0, 0, 1);
 
+    /// <summary>
+    /// S-meter della FT-991A (lettura SM0, 0…255) in dB rispetto a S9. Punti di taratura approssimati, per un
+    /// campione di radio (tabella Yaesu di Hamlib, provata su una FT-991): 0 = S0, 130 = S9, 255 = S9+60 dB.
+    /// </summary>
+    public static double YaesuSMeterDb(int raw) => Interpolate(raw,
+        (0, -54), (26, -42), (51, -30), (81, -18), (105, -9), (130, 0), (157, 12), (186, 25), (203, 35), (237, 50), (255, 60));
+
+    /// <summary>L'S-meter della FT-991A in punti S («S7», «S9+20 dB»): sotto S9 sei dB per punto.</summary>
+    public static string YaesuSMeterText(int raw)
+    {
+        var db = YaesuSMeterDb(raw);
+        if (db < 0) return $"S{Math.Clamp((int)Math.Round(9 + db / 6), 0, 9)}";
+        var over = (int)Math.Round(db);
+        return over == 0 ? "S9" : $"S9+{over} dB";
+    }
+
     public static double PowerPercent(int raw) => Interpolate(raw, (0, 0), (143, 50), (213, 100), (255, 120));
 
     public static double Swr(int raw) => Interpolate(raw, (0, 1.0), (48, 1.5), (80, 2.0), (120, 3.0), (255, 6.0));

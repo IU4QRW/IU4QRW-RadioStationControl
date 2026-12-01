@@ -112,7 +112,7 @@ public sealed partial class YaesuViewModel
 
     private string MenuAdvice() => State.AudioWarning.Length > 0 ? L.T("vedi l'avviso.")
         : State.RadioAudioMenu.Length > 0
-            ? L.T("manda il video di questa prova: i menu letti qui sopra dicono come è impostata.")
+            ? L.T("i menu letti qui sopra dicono come è impostata la radio.")
             : L.F($"nel menu della radio, per {ModeBadge}, {RadioAudioMenu(DisplayedMode)}.");
 
     /// <summary>Sotto «Prova modulazione»: come la radio è impostata per l'audio di trasmissione.</summary>

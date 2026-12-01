@@ -459,6 +459,28 @@ public sealed partial class RadioViewModel
         }
     }
 
+    private volatile bool _tabSelected = true;
+
+    /// <summary>Silenzia da solo l'audio quando la scheda di questa radio non è quella aperta.</summary>
+    public bool AutoMuteUnselected
+    {
+        get => Settings.AutoMuteUnselected;
+        set
+        {
+            Settings.AutoMuteUnselected = value;
+            Raise();
+        }
+    }
+
+    public bool IsTabSelected
+    {
+        get => _tabSelected;
+        set => _tabSelected = value;
+    }
+
+    /// <summary>Vero se in questo momento l'audio ricevuto non va agli altoparlanti.</summary>
+    private bool AudioSilenced => Settings.RxMuted || (Settings.AutoMuteUnselected && !_tabSelected);
+
     /// <summary>Apre il microfono per vedere il livello, senza trasmettere nulla.</summary>
     public bool MicrophoneTest
     {
@@ -519,7 +541,7 @@ public sealed partial class RadioViewModel
         TryAudio(() => audio.StartPlayback(_audioOutput?.Number ?? -1), L.T("Altoparlante non disponibile"));
         transport.RadioAudioReceived += pcm =>
         {
-            if (!Settings.RxMuted) audio.Play(pcm);
+            if (!AudioSilenced) audio.Play(pcm);
         };
         UpdateMicrophone();
     }

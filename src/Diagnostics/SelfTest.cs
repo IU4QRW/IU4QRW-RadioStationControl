@@ -145,6 +145,8 @@ public static partial class SelfTest
 
             TestYaesuPcMemories(dispatcher);
 
+            TestVersion115(dispatcher);
+
             TestAlignment(dispatcher);
 
             TestLanguages(dispatcher);

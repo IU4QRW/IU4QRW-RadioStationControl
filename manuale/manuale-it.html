@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>Manuale utente — versione 1.14.0 beta · <a href="manual-en.html">English</a></p>
+<p>Manuale utente — versione 1.15.0 beta · <a href="manual-en.html">English</a></p>
 
 <nav>
 <strong>Indice</strong>
@@ -77,7 +77,7 @@
 <tr><td>Trasmettere</td><td><kbd>F9</kbd> o il pulsante TRASMETTI</td></tr>
 <tr><td>Fermare tutto</td><td><kbd>Esc</kbd> o STOP TX</td></tr>
 </table>
-<p>I comandi con la stessa funzione sono nello stesso punto in tutte le radio: <strong>Porta</strong>, <strong>Collega</strong>, <strong>Accendi</strong>, <strong>Spegni</strong>, <strong>Auto</strong> nella prima riga; l'<strong>audio del PC</strong> (Muto, altoparlante, volume, Mic, Prova) nella seconda.</p>
+<p>I comandi con la stessa funzione sono nello stesso punto in tutte le radio: <strong>Porta</strong>, <strong>Collega</strong>, <strong>Accendi</strong>, <strong>Spegni</strong>, <strong>Auto</strong> nella prima riga; l'<strong>audio del PC</strong> (Muto, Auto-muto, altoparlante, volume, Mic, Prova) nella seconda. <strong>Auto-muto</strong> silenzia da solo l'audio della radio quando la sua scheda non è quella aperta e lo riattiva quando la riapri. Le schede degli apparati spenti o scollegati si restringono, per lasciare spazio alle altre.</p>
 
 <h2 id="dispositivi">4. Dispositivi</h2>
 <img class="piccola" src="img/it/dispositivi.png" alt="Finestra Dispositivi">
@@ -113,7 +113,7 @@
 <li><strong>PTT</strong>: se il menu della radio dice RTS o DTR, il programma usa la porta «Standard»; altrimenti il comando CAT.</li>
 <li><strong>Prova modulazione</strong>: 4 s di silenzio e 4 s di tono; ascolta con un'altra radio. Ronzio nel silenzio: nasce nella radio o nel PC. Tono pulito: controlla il microfono. Nessun tono: la radio non sta usando l'audio USB.</li>
 <li><strong>Waterfall</strong>: via USB la FT-991A non manda lo spettro della banda; si vede l'audio ricevuto (0–4 kHz).</li>
-<li>Gli strumenti sono percentuali della scala della radio, non tarate.</li>
+<li>L'<strong>S-meter</strong> è in punti S (sotto S9 sei dB per punto, poi dB sopra S9) con una taratura approssimata, uguale per tutte le radio; gli altri strumenti sono percentuali della scala della radio, non tarate.</li>
 </ul>
 
 <h2 id="memorie">7. Memorie</h2>
@@ -159,7 +159,7 @@
 <li>Se lasci trasmettere altre persone dalla tua stazione, rispetta le regole sull'uso del nominativo e delle stazioni radioamatoriali.</li>
 </ul>
 <h3>Sulla base</h3>
-<p>Attiva la VPN. In <strong>⚙ Dispositivi → Apparati di una stazione remota</strong> scrivi indirizzo, porta (7388), <strong>utente</strong> e password e premi <strong>Leggi apparati</strong>. Nella scheda di un apparato i campi <strong>Utente</strong> e <strong>Password</strong> sono nella riga della stazione.</p>
+<p>Attiva la VPN. In <strong>⚙ Dispositivi → Apparati di una stazione remota</strong> scrivi indirizzo, porta (7388), <strong>utente</strong> e password e premi <strong>Leggi apparati</strong>. Nella scheda di un apparato i campi <strong>Utente</strong> e <strong>Password</strong> sono nella riga della stazione. Da collegati, sulla destra di quella riga la base scrive la <strong>versione del programma della stazione remota</strong> e ti avvisa se è diversa dalla tua.</p>
 <p>Le <strong>Icom collegate in rete</strong> e il <strong>rotore di rete</strong> non passano dalla stazione: la base li raggiunge direttamente attraverso la VPN.</p>
 <h3>Protezioni</h3>
 <ul>
@@ -172,6 +172,7 @@
 <h2 id="rotore">10. Rotore</h2>
 <img src="img/it/rotore.png" alt="Rotore con la mappa azimutale">
 <p><strong>Vai</strong> a una direzione (clic sulla mappa per sceglierla, doppio clic per andarci), <strong>Antiorario / Orario</strong> girano solo finché tieni premuto (non in rete), <strong>STOP ROTORE</strong>, direzioni preferite modificabili. <strong>Parcheggia</strong> va alla posizione salvata solo quando lo premi. Fine corsa e zone vietate vanno configurati nel controller.</p>
+<p><strong>Punta un locatore</strong>: scrivi il locatore di chi vuoi chiamare (per esempio <code>JN61fv</code>, oppure latitudine e longitudine) e premi <strong>Punta</strong> (o Invio). Il programma calcola la direzione dalla posizione dell'antenna (scritta nella sezione Mappa) e manda il rotore; sotto il campo vedi direzione e distanza. <strong>Percorso lungo</strong> usa la direzione opposta.</p>
 <p><strong>Mappa</strong>: scrivi la posizione dell'antenna (locator, per esempio <code>JN61fv</code>, oppure latitudine e longitudine) e premi Invio. <strong>Mondo</strong>, <strong>Nazione</strong>, zoom con i pulsanti o la rotella. I confini (Natural Earth) servono a orientare l'antenna, non sono una carta ufficiale.</p>
 <p><strong>In rete</strong> (controller RemoteQTH, porta 88): il controller non chiede password, quindi chiunque nella stessa rete o VPN può muovere l'antenna; se la rete cade, lo STOP parte quando torna. Il movimento in rete e via USB non è stato ancora provato su un controller vero (solo la lettura in rete).</p>
 
@@ -187,7 +188,8 @@
 
 <h2 id="manopola">12. Manopola CrowPanel (facoltativa)</h2>
 <img class="piccola" src="img/it/manopola.png" alt="Finestra della manopola">
-<p>Il CrowPanel 1.28" di Elecrow diventa manopola VFO e pulsante PTT. Premi <strong>Manopola</strong>, attivala e premi <strong>Installa il firmware</strong> (la prima volta salva una copia del firmware di fabbrica). Girando si sintonizza; premendo si trasmette e si torna in ricezione; tenendo il dito sullo schermo circa un secondo e alzandolo quando compare «ALZA IL DITO» cambi il passo (sinistra più fine, destra più grande). Lo schermo della manopola è in italiano. Rotazione, tocco e PTT con una radio vera sono ancora da provare.</p>
+<p><strong>Manopola supportata</strong>: Elecrow <em>CrowPanel 1.28" HMI ESP32 Rotary Display</em> (microcontrollore ESP32-S3, schermo rotondo 240×240 GC9A01, tocco CST816D, encoder EC3501 C15H30P3 con pulsante). Al momento è l'unico modello; la finestra Manopola ne riporta la descrizione e il programma è predisposto per aggiungerne altri (serve il loro firmware, che parla lo stesso protocollo). Uno scatto fisico = un passo di sintonia; mezzo scatto non cambia nulla.</p>
+<p>Il CrowPanel diventa manopola VFO e pulsante PTT. Premi <strong>Manopola</strong>, attivala e premi <strong>Installa il firmware</strong> (la prima volta salva una copia del firmware di fabbrica). Girando si sintonizza; premendo si trasmette e si torna in ricezione; tenendo il dito sullo schermo circa un secondo e alzandolo quando compare «ALZA IL DITO» cambi il passo (sinistra più fine, destra più grande). Lo schermo della manopola è in italiano. Rotazione, tocco e PTT con una radio vera sono ancora da provare.</p>
 
 <h2 id="programma">13. Lingua, aggiornamenti, licenza</h2>
 <img class="piccola" src="img/it/programma.png" alt="Finestra Programma">
@@ -203,7 +205,7 @@
 <li>Il programma controlla dimensione e impronta (SHA-256) del file scaricato. L'installer non è firmato.</li>
 </ul>
 <h3>Licenza</h3>
-<p>IU4QRW Radio station Control © 2026 IU4QRW. Software libero con licenza <strong>GNU GPL 3.0</strong>, senza garanzie. Il sorgente di ogni versione è su GitHub. I componenti di terzi hanno le loro licenze (pulsante «Componenti di terzi»). Icom, Yaesu, Ultrabeam e gli altri nomi sono marchi dei rispettivi proprietari; il progetto non è affiliato a loro.</p>
+<p>IU4QRW Radio station Control © 2026 IU4QRW. Software libero con licenza <strong>GNU GPL 3.0</strong>, senza garanzie. <strong>Esclusione di responsabilità:</strong> il programma è fornito «così com'è»; nei limiti consentiti dalla legge gli autori non rispondono di danni (a radio, antenne, rotori, computer, cose o persone), di trasmissioni o movimenti non voluti, di interferenze o di perdite di dati. Chi lo usa è l'unico responsabile della propria stazione: licenza di radioamatore e norme su bande, potenza e identificazione, accessi di terzi alla stazione remota, sicurezza di antenne e rotori. STOP, tempi massimi e arresti automatici non sostituiscono il controllo diretto. Vale il testo della GPL 3.0 (sezioni 15 e 16), riassunto in LICENZA.md. Il sorgente di ogni versione è su GitHub. I componenti di terzi hanno le loro licenze (pulsante «Componenti di terzi»). Icom, Yaesu, Ultrabeam e gli altri nomi sono marchi dei rispettivi proprietari; il progetto non è affiliato a loro.</p>
 
 <h2 id="problemi">14. Problemi frequenti</h2>
 <table>
@@ -219,6 +221,16 @@
 
 <h2 id="note">15. Note di rilascio</h2>
 <p>Tutte le versioni sono <strong>beta</strong> finché non vengono dichiarate stabili.</p>
+<h3>1.15.0 beta</h3>
+<ul>
+<li><strong>Manopola CrowPanel</strong>: uno scatto fisico è un passo (prima ne faceva due e a mezzo scatto cambiava già la frequenza). Serve il firmware <strong>1.4.0</strong>: <strong>Manopola → Aggiorna il firmware</strong>. La finestra descrive marca e modello della manopola.</li>
+<li><strong>Rotore</strong>: «Punta» con un locatore (o latitudine e longitudine), anche per il percorso lungo.</li>
+<li><strong>FT-991A</strong>: S-meter in punti S (taratura approssimata).</li>
+<li><strong>Auto-muto</strong> accanto a «Muto»: silenzia da sola la radio la cui scheda non è aperta.</li>
+<li>Le schede degli apparati spenti o scollegati sono più strette.</li>
+<li>La base mostra la versione del programma della stazione remota (serve la 1.15 anche sulla stazione).</li>
+<li>Licenza: aggiunta l'esclusione di responsabilità. Compatibile con la 1.14.</li>
+</ul>
 <h3>1.14.0 beta</h3>
 <ul>
 <li>Più utenti sulla stazione remota (fino a 5 insieme), con <strong>accesso completo</strong> o in <strong>sola ricezione</strong>, configurati nella stazione.</li>

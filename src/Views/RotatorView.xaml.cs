@@ -53,6 +53,13 @@ public partial class RotatorView : UserControl
 
     private RotatorViewModel? Model => DataContext as RotatorViewModel;
 
+    private void LocatorKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        Model?.GoToLocatorCommand.Execute(null);
+        e.Handled = true;
+    }
+
     private void TargetKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Enter) return;

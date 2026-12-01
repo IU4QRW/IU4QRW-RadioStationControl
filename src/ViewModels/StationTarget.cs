@@ -28,8 +28,30 @@ public sealed class StationTarget : ObservableObject
     }
 
     public DeviceKind Kind { get; }
-    public string Hint => L.T("Prima attiva la VPN e avvia la «Stazione remota» su quel PC. Se lì c'è un solo apparato " +
-                          "di questo tipo, l'elenco non serve.");
+    private string _remoteVersion = "";
+
+    /// <summary>La versione del programma sulla stazione remota (vuota se non collegati o se è una versione che non la dice).</summary>
+    public string RemoteVersion
+    {
+        get => _remoteVersion;
+        set
+        {
+            if (Set(ref _remoteVersion, value ?? "")) Raise(nameof(Hint));
+        }
+    }
+
+    /// <summary>Il promemoria sotto il nome della stazione; da collegati, la versione del programma di là.</summary>
+    public string Hint
+    {
+        get
+        {
+            if (_remoteVersion.Length == 0)
+                return L.T("Prima attiva la VPN e avvia la «Stazione remota» su quel PC. Se lì c'è un solo apparato di questo tipo, l'elenco non serve.");
+            return _remoteVersion == AppInfo.Version
+                ? L.F($"Stazione remota: programma versione {_remoteVersion} (la stessa di questo PC).")
+                : L.F($"Stazione remota: programma versione {_remoteVersion}; questo PC ha la {AppInfo.Version}: conviene aggiornarli insieme.");
+        }
+    }
 
     public string Host
     {

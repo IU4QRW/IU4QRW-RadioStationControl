@@ -25,6 +25,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         foreach (var device in settings.Devices!) Devices.Add(Create(device));
         foreach (var antenna in Antennas) antenna.RadiosChanged();
         Settings.SelectedTab = Math.Clamp(Settings.SelectedTab, 0, Math.Max(0, Devices.Count - 1));
+        UpdateTabSelection();
         StopAllCommand = new RelayCommand(StopAll);
         Settings.Knob ??= new KnobSettings();
         // La manopola comanda la radio della scheda aperta; sulle altre schede resta l'ultima radio.
@@ -70,6 +71,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (value < 0 || value >= Devices.Count || value == Settings.SelectedTab) return;
             Settings.SelectedTab = value;
+            UpdateTabSelection();
             Raise();
             Raise(nameof(Current));
         }
@@ -273,12 +275,21 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         var index = selected == null ? -1 : Devices.IndexOf(selected);
         Settings.SelectedTab = index >= 0 ? index : Math.Clamp(fallback, 0, Math.Max(0, Devices.Count - 1));
+        UpdateTabSelection();
         Raise(nameof(SelectedTab));
         Raise(nameof(Current));
     }
 
+    /// <summary>Dice a ogni radio se la sua scheda è quella aperta (per «Auto-muto»).</summary>
+    private void UpdateTabSelection()
+    {
+        for (var i = 0; i < Devices.Count; i++)
+            if (Devices[i] is IAutoMuteDevice device) device.IsTabSelected = i == Settings.SelectedTab;
+    }
+
     private void DevicesChanged()
     {
+        UpdateTabSelection();
         foreach (var antenna in Antennas) antenna.RadiosChanged();
         Raise(nameof(HasNoDevices));
         Raise(nameof(AnyTransmitting));

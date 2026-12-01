@@ -61,12 +61,99 @@ public sealed partial class RotatorViewModel
     /// <summary>Il punto sotto il mouse: direzione, distanza e stato.</summary>
     public string PointerText { get => _pointerText; set => Set(ref _pointerText, value); }
 
+    // ---------- Puntamento con il locatore ----------
+
+    private string _locatorTargetText = "";
+    private bool _longPath;
+    private ICommand? _goToLocatorCommand;
+
+    /// <summary>Il locatore (o «latitudine, longitudine») della stazione da puntare.</summary>
+    public string LocatorTargetText
+    {
+        get => _locatorTargetText;
+        set
+        {
+            if (Set(ref _locatorTargetText, value ?? "")) Raise(nameof(LocatorTargetInfo));
+        }
+    }
+
+    /// <summary>Punta dall'altra parte (percorso lungo): la direzione opposta a quella più breve.</summary>
+    public bool LongPath
+    {
+        get => _longPath;
+        set
+        {
+            if (Set(ref _longPath, value)) Raise(nameof(LocatorTargetInfo));
+        }
+    }
+
+    public ICommand GoToLocatorCommand => _goToLocatorCommand ??= new RelayCommand(GoToLocator);
+
+    /// <summary>La direzione (0…359) e la distanza per arrivare al locatore scritto, o il motivo per cui non si può.</summary>
+    public bool TryLocatorBearing(out int degrees, out double kilometres, out string problem)
+    {
+        degrees = 0;
+        kilometres = 0;
+        problem = "";
+        var text = _locatorTargetText.Trim();
+        if (text.Length == 0)
+        {
+            problem = L.T("Scrivi il locatore (per esempio JN61fv) o la latitudine e longitudine di chi vuoi puntare.");
+            return false;
+        }
+        if (Geodesy.ParsePosition(text) is not { } target)
+        {
+            problem = L.T("Non capisco il locatore: scrivi per esempio JN61fv oppure latitudine e longitudine (41.9, 12.5).");
+            return false;
+        }
+        if (Site is not { } antenna)
+        {
+            problem = L.T("Scrivi prima la posizione dell'antenna (sopra, nella mappa).");
+            return false;
+        }
+        var (bearing, distance) = Geodesy.To(antenna, target);
+        if (distance < 1)
+        {
+            problem = L.T("Il locatore coincide con la posizione dell'antenna: non c'è una direzione.");
+            return false;
+        }
+        if (_longPath)
+        {
+            bearing = (bearing + 180) % 360;
+            distance = 2 * Math.PI * Geodesy.EarthRadiusKm - distance;
+        }
+        degrees = (int)Math.Round(bearing) % 360;
+        kilometres = distance;
+        return true;
+    }
+
+    /// <summary>Sotto il campo: la direzione che si prenderebbe, o che cosa manca.</summary>
+    public string LocatorTargetInfo
+    {
+        get
+        {
+            if (!TryLocatorBearing(out var degrees, out var kilometres, out var problem)) return problem;
+            var way = _longPath ? L.T("percorso lungo") : L.T("percorso breve");
+            return L.F($"Direzione {degrees}° ({way}), distanza {kilometres:N0} km.");
+        }
+    }
+
+    private void GoToLocator()
+    {
+        if (!TryLocatorBearing(out var degrees, out _, out var problem))
+        {
+            Status = problem;
+            return;
+        }
+        GoTo(degrees);
+    }
+
     private ICommand? _worldCommand, _countryCommand;
     public ICommand WorldMapCommand => _worldCommand ??= new RelayCommand(() => MapRange = Geodesy.HalfWorldKm);
     public ICommand CountryMapCommand => _countryCommand ??= new RelayCommand(() => MapRange = Compass.CountryRange);
 
     private void RaiseMap()
     {
-        foreach (var name in new[] { nameof(Latitude), nameof(Longitude), nameof(HasMap), nameof(PositionInfo) }) Raise(name);
+        foreach (var name in new[] { nameof(Latitude), nameof(Longitude), nameof(HasMap), nameof(PositionInfo), nameof(LocatorTargetInfo) }) Raise(name);
     }
 }

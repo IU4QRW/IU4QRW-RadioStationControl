@@ -12,7 +12,7 @@ namespace DualRigControl.ViewModels;
 public enum LinkState { Off, Waiting, Online }
 
 /// <summary>Tutto ciò che riguarda una radio: collegamento, stato, comandi.</summary>
-public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel, IAntennaRadio, IHasCatPorts, IPcAudio
+public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel, IAntennaRadio, IHasCatPorts, IPcAudio, IAutoMuteDevice
 {
     private readonly Dispatcher _dispatcher;
     private readonly AppSettings _app;

@@ -65,6 +65,8 @@ public static partial class SelfTest
             await home.Connect(host, "r");
             await Until(() => home.Last is { RadioOnline: true, Values.Count: > 40 }, 12000);
             Check(home.Last?.Values?.Count >= YaesuCat.Settings.Length, $"la base riceve tutte le impostazioni ({home.Last?.Values?.Count})");
+            Check(home.Last?.AppVersion == Common.AppInfo.Version && Common.AppInfo.Version.Length > 0,
+                $"la stazione dice la versione del suo programma ({home.Last?.AppVersion})");
             home.Client.Send("vox", value: 1);
             home.Client.Send("cat", "VX1;");
             home.Client.Send("cat", "KY6;");

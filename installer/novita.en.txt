@@ -1,4 +1,5 @@
-• Several users on the remote station (up to 5 at once), with full or receive-only access.
-• Users and levels are set up in the remote station; the base station asks for user and password.
-• Each device has one controller at a time; any full-access user can press STOP.
-Update all PCs together: 1.14 does not talk to earlier versions.
+• CrowPanel knob: one physical click is one step (it used to give two); firmware 1.4.0. The program describes the knob's brand and model.
+• Rotator: "Point" with a locator (or latitude and longitude), also for the long path.
+• FT-991A: S-meter in S-units. "Auto-mute" button next to "Mute": silences the radio that is not open.
+• Tabs of devices that are off or disconnected are narrower. The base shows the remote station's program version.
+• License: liability disclaimer added. Compatible with 1.14.

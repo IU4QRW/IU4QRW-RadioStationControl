@@ -6,6 +6,8 @@
          Le misure sono fisse apposta: non cambiarle per una sola radio. -->
     <StackPanel Orientation="Horizontal" Height="30">
         <ToggleButton Content="{l:T 'Muto'}" IsChecked="{Binding RxMuted}" Width="52" MinWidth="0" Padding="0" Margin="0,0,6,0" ToolTip="{l:T 'Silenzia l\'audio ricevuto'}"/>
+        <ToggleButton Content="{l:T 'Auto-muto'}" IsChecked="{Binding AutoMuteUnselected}" Width="72" MinWidth="0" Padding="0" Margin="0,0,6,0"
+                      ToolTip="{l:T 'Silenzia da sola l\'audio di questa radio quando la sua scheda non è quella aperta, e lo riattiva quando la riapri'}"/>
         <ComboBox Width="180" ItemsSource="{Binding AudioOutputs, Mode=OneWay}" SelectedItem="{Binding SelectedAudioOutput}" DropDownOpened="AudioOpened"
                   AutomationProperties.Name="{l:T 'Altoparlante'}" ToolTip="{l:T 'Altoparlante o cuffie per l\'ascolto'}"/>
         <Slider Width="80" Minimum="0" Maximum="100" Value="{Binding RxVolume}" Margin="6,0,12,0" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Volume di ascolto'}" ToolTip="{l:T 'Volume di ascolto sul PC'}"/>

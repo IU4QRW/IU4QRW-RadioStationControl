@@ -78,6 +78,15 @@
                                     <TextBlock Text="{l:T 'Gradi'}" Style="{StaticResource Caption}" Margin="0,0,8,0"/>
                                     <TextBox Text="{Binding TargetText, UpdateSourceTrigger=PropertyChanged}" KeyDown="TargetKeyDown" FontSize="15" AutomationProperties.Name="{l:T 'Direzione in gradi'}"/>
                                 </DockPanel>
+                                <DockPanel Margin="0,8,0,0">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="{l:T 'Punta'}" Command="{Binding GoToLocatorCommand}" MinWidth="70" MinHeight="32" Margin="6,0,0,0"/>
+                                    <TextBlock Text="{l:T 'Locatore'}" Style="{StaticResource Caption}" Margin="0,0,8,0"/>
+                                    <TextBox Text="{Binding LocatorTargetText, UpdateSourceTrigger=PropertyChanged}" KeyDown="LocatorKeyDown" FontSize="15"
+                                             ToolTip="{l:T 'Locatore (JN61fv) o latitudine e longitudine di chi vuoi puntare: il rotore va nella sua direzione'}"
+                                             AutomationProperties.Name="{l:T 'Locatore da puntare'}"/>
+                                </DockPanel>
+                                <CheckBox Content="{l:T 'Percorso lungo (direzione opposta)'}" IsChecked="{Binding LongPath}" Foreground="{StaticResource TextBrush}" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding LocatorTargetInfo, Mode=OneWay}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                                 <StackPanel Visibility="{Binding ManualRotation, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
                                     <UniformGrid Columns="2" Margin="0,8,0,0">
                                         <Button x:Name="TurnLeft" Content="{l:T '◀ Antiorario'}" Tag="ccw" MinHeight="36" Padding="2,0" Margin="0,0,3,0" ToolTip="{l:T 'Gira finché tieni premuto'}"/>

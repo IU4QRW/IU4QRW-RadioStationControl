@@ -11,7 +11,16 @@
     <Window.Resources>
         <!-- Intestazione di una scheda: stato del dispositivo sempre visibile, anche quando se ne guarda un altro. -->
         <DataTemplate x:Key="AntennaHeader">
-            <StackPanel Width="118" VerticalAlignment="Center">
+            <!-- Spenta: la scheda si stringe, per lasciare spazio alle altre. -->
+            <StackPanel VerticalAlignment="Center">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Width" Value="118"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'SPENTA'}"><Setter Property="Width" Value="96"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
                 <TextBlock Text="{Binding TabName, Mode=OneWay}" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
                 <DockPanel Margin="0,2,0,0">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding HeaderText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="15" VerticalAlignment="Center"/>
@@ -35,7 +44,17 @@
         </DataTemplate>
 
         <DataTemplate x:Key="RotorHeader">
-            <StackPanel Width="112" VerticalAlignment="Center">
+            <!-- Spento o assente: la scheda si stringe, per lasciare spazio alle altre. -->
+            <StackPanel VerticalAlignment="Center">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Width" Value="112"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'SPENTO'}"><Setter Property="Width" Value="92"/></DataTrigger>
+                            <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'ASSENTE'}"><Setter Property="Width" Value="92"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
                 <TextBlock Text="{Binding TabName, Mode=OneWay}" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
                 <DockPanel Margin="0,2,0,0">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding AzimuthText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="17" VerticalAlignment="Center"/>
@@ -61,7 +80,17 @@
         </DataTemplate>
 
         <DataTemplate x:Key="YaesuHeader">
-            <StackPanel Width="162" VerticalAlignment="Center">
+            <!-- Spenta o radio assente: la scheda si stringe e non mostra frequenza e strumento. -->
+            <StackPanel VerticalAlignment="Center">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Width" Value="162"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'SPENTA'}"><Setter Property="Width" Value="112"/></DataTrigger>
+                            <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'RADIO ASSENTE'}"><Setter Property="Width" Value="112"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
                 <DockPanel>
                     <Border DockPanel.Dock="Right" CornerRadius="3" Padding="5,0,5,1" VerticalAlignment="Center">
                         <Border.Style>
@@ -90,17 +119,36 @@
                     </Border>
                     <TextBlock Text="{Binding TabName, Mode=OneWay}" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis" Margin="0,0,4,0"/>
                 </DockPanel>
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Right" Text="{Binding ModeBadge, Mode=OneWay}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
-                    <TextBlock Text="{Binding FrequencyText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="19"/>
-                </DockPanel>
-                <c:MeterBar Height="12" Caption="{Binding MainMeterCaption, Mode=OneWay}" Value="{Binding MainMeterValue, Mode=OneWay}"
-                            ValueText="{Binding MainMeterText, Mode=OneWay}" Accent="{Binding Tag, RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'SPENTA'}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'RADIO ASSENTE'}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding ModeBadge, Mode=OneWay}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
+                        <TextBlock Text="{Binding FrequencyText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="19"/>
+                    </DockPanel>
+                    <c:MeterBar Height="12" Caption="{Binding MainMeterCaption, Mode=OneWay}" Value="{Binding MainMeterValue, Mode=OneWay}"
+                                ValueText="{Binding MainMeterText, Mode=OneWay}" Accent="{Binding Tag, RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+                </StackPanel>
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:Key="RadioHeader">
-            <Grid Width="262">
+            <!-- Scollegata: la scheda si stringe e non mostra frequenza e strumento. -->
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Width" Value="262"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'SCOLLEGATA'}"><Setter Property="Width" Value="112"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="106"/>
                     <ColumnDefinition Width="*"/>
@@ -133,6 +181,13 @@
                     </Border>
                 </StackPanel>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'SCOLLEGATA'}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Right" Text="{Binding ModeBadge, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
                         <TextBlock Text="{Binding FrequencyText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="21"/>
