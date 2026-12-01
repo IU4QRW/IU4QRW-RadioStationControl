@@ -333,6 +333,7 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
     public void Disconnect()
     {
         CancelConnecting();
+        Station.SetRemote(false, "");
         var client = _client;
         if (client == null) return;
         CancelMemoryTask();

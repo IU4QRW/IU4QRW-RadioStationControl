@@ -1,5 +1,2 @@
-• CrowPanel knob: one physical click is one step (it used to give two); firmware 1.4.0. The program describes the knob's brand and model.
-• Rotator: "Point" with a locator (or latitude and longitude), also for the long path.
-• FT-991A: S-meter in S-units. "Auto-mute" button next to "Mute": silences the radio that is not open.
-• Tabs of devices that are off or disconnected are narrower. The base shows the remote station's program version.
-• License: liability disclaimer added. Compatible with 1.14.
+• The base always shows, on every connected tab (Icom, FT-991A, antenna, rotator), the remote station's program version, and flags it in yellow if it differs from yours.
+• Seeing it needs 1.15 on the station too. Compatible with 1.14 and 1.15.0.

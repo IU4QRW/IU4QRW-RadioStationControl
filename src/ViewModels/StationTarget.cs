@@ -29,29 +29,35 @@ public sealed class StationTarget : ObservableObject
 
     public DeviceKind Kind { get; }
     private string _remoteVersion = "";
+    private bool _linked;
 
     /// <summary>La versione del programma sulla stazione remota (vuota se non collegati o se è una versione che non la dice).</summary>
-    public string RemoteVersion
+    public string RemoteVersion => _remoteVersion;
+
+    /// <summary>Da chiamare quando ci si collega alla stazione (con la sua versione, vuota se non la dice) e quando ci si scollega.</summary>
+    public void SetRemote(bool linked, string version)
     {
-        get => _remoteVersion;
-        set
-        {
-            if (Set(ref _remoteVersion, value ?? "")) Raise(nameof(Hint));
-        }
+        version = linked ? version ?? "" : "";
+        if (_linked == linked && _remoteVersion == version) return;
+        _linked = linked;
+        _remoteVersion = version;
+        Raise(nameof(RemoteVersion));
+        Raise(nameof(VersionText));
+        Raise(nameof(VersionDiffers));
     }
 
-    /// <summary>Il promemoria sotto il nome della stazione; da collegati, la versione del programma di là.</summary>
-    public string Hint
-    {
-        get
-        {
-            if (_remoteVersion.Length == 0)
-                return L.T("Prima attiva la VPN e avvia la «Stazione remota» su quel PC. Se lì c'è un solo apparato di questo tipo, l'elenco non serve.");
-            return _remoteVersion == AppInfo.Version
-                ? L.F($"Stazione remota: programma versione {_remoteVersion} (la stessa di questo PC).")
-                : L.F($"Stazione remota: programma versione {_remoteVersion}; questo PC ha la {AppInfo.Version}: conviene aggiornarli insieme.");
-        }
-    }
+    /// <summary>La versione del programma sulla stazione, sempre visibile da collegati (vuota altrimenti).</summary>
+    public string VersionText => !_linked ? ""
+        : _remoteVersion.Length == 0 ? L.T("Programma della stazione: versione non indicata (precedente alla 1.15)")
+        : _remoteVersion == AppInfo.Version ? L.F($"Programma della stazione: versione {_remoteVersion}")
+        : L.F($"Programma della stazione: versione {_remoteVersion} (questo PC: {AppInfo.Version})");
+
+    /// <summary>Vero se la stazione ha un'altra versione del programma (o non la dice).</summary>
+    public bool VersionDiffers => _linked && _remoteVersion != AppInfo.Version;
+
+    /// <summary>Il promemoria sotto il nome della stazione.</summary>
+    public string Hint =>
+        L.T("Prima attiva la VPN e avvia la «Stazione remota» su quel PC. Se lì c'è un solo apparato di questo tipo, l'elenco non serve.");
 
     public string Host
     {

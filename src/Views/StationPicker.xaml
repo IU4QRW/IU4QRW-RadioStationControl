@@ -25,6 +25,18 @@
                       AutomationProperties.Name="{l:T 'Apparato sulla stazione'}" ToolTip="{l:T 'Se sulla stazione c\'è un solo apparato di questo tipo, l\'elenco non serve'}"/>
             <Button Content="{l:T 'Leggi elenco'}" Command="{Binding ListCommand}" Margin="6,0,0,0" Padding="8,0"/>
         </StackPanel>
+        <!-- All'estrema destra, sempre visibile da collegati: la versione del programma sulla stazione. -->
+        <TextBlock DockPanel.Dock="Right" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="360"
+                   Text="{Binding VersionText, Mode=OneWay}" ToolTip="{Binding VersionText, Mode=OneWay}">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding VersionText}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                        <DataTrigger Binding="{Binding VersionDiffers}" Value="True"><Setter Property="Foreground" Value="{StaticResource WarnBrush}"/></DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
         <!-- A destra: l'esito di «Leggi elenco», oppure il promemoria. -->
         <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
             <TextBlock.Style>

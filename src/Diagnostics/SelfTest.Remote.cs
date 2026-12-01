@@ -451,6 +451,9 @@ public static partial class SelfTest
                 "scheda Icom collegata tramite la stazione, trovando da sé l'apparato e l'indirizzo (" + model.Status + ")");
             await Until(() => lines > 3, 5000);
             Check(lines > 3, "il waterfall arriva attraverso la stazione");
+            var versionShown = await Until(() => model.Station.RemoteVersion == Common.AppInfo.Version, 3000);
+            Check(versionShown && model.Station.VersionText.Contains(Common.AppInfo.Version, StringComparison.Ordinal) && !model.Station.VersionDiffers,
+                "scheda Icom: la versione del programma della stazione è visibile");
             model.Tune(7_030_000);
             await Until(() => radio.Got(b => b is [0x05, ..]), 2000);
             await Task.Delay(1500);
@@ -545,13 +548,15 @@ public static partial class SelfTest
         model.Connect();
         await Until(() => model.IsLinked, 8000);
         Check(model.IsLinked && settings.StationDevice == "" && model.ComPorts.Any() == false, "centralina collegata tramite la stazione");
+        var antennaVersion = await Until(() => model.Station.RemoteVersion == Common.AppInfo.Version, 3000);
+        Check(antennaVersion && model.Station.VersionText.Length > 0, "scheda Antenna: la versione del programma della stazione è visibile");
         await model.SelectBandAsync(14200);
         await Until(() => model.Status is { FrequencyKHz: 14200, Moving: false }, 8000);
         Check(model.Status is { FrequencyKHz: 14200 } && !model.Events.Any(e => e.Contains("non ha confermato")),
             "comando alla centralina confermato anche attraverso la stazione");
         model.Disconnect();
         await Until(() => host.ClientAddress == null, 3000);
-        Check(!model.IsOpen && host.ClientAddress == null, "antenna scollegata");
+        Check(!model.IsOpen && host.ClientAddress == null && model.Station.VersionText == "", "antenna scollegata, e la versione della stazione non si vede più");
     }
 
     private static async Task TestYaesuTab(Dispatcher dispatcher)

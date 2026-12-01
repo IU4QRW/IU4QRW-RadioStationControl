@@ -328,6 +328,11 @@ public sealed partial class RadioViewModel
         {
             if (ReferenceEquals(transport, _remote)) Status = L.T("Stazione: ") + note;
         });
+        // La versione del programma della stazione resta visibile finché si è collegati.
+        transport.Version += version => _dispatcher.BeginInvoke(() =>
+        {
+            if (ReferenceEquals(transport, _remote) || ReferenceEquals(transport, _connectingRemote)) Station.SetRemote(true, version);
+        });
         // Il giro attraverso la VPN è più lungo di quello sul cavo.
         var client = new CivClient(transport, (byte)Settings.Address) { PollTimeoutMs = 800 };
         HookClient(client);
@@ -345,6 +350,7 @@ public sealed partial class RadioViewModel
             if (cancelled) return;
             _connectingRemote = null;
             IsConnecting = false;
+            Station.SetRemote(false, "");
             Status = StationErrors.Explain(ex, Settings.StationHost, Settings.StationPort);
             return;
         }

@@ -233,6 +233,7 @@ public sealed class RemoteStationTransport : ICivTransport, IRadioAudioTransport
     private readonly DeviceKind _kind;
     private readonly StationClient _client = new();
     private long _noticeNumber;
+    private string? _version;
 
     public RemoteStationTransport(string host, int port, string password, string deviceId, DeviceKind kind, string baseId,
         string user = RemoteProtocol.DefaultUser)
@@ -249,6 +250,11 @@ public sealed class RemoteStationTransport : ICivTransport, IRadioAudioTransport
         _client.Failed += message => Failed?.Invoke(message);
         _client.StateReceived += state =>
         {
+            if (_version != state.AppVersion)
+            {
+                _version = state.AppVersion;
+                Version?.Invoke(_version);
+            }
             if (state.NoticeNumber == _noticeNumber) return;
             _noticeNumber = state.NoticeNumber;
             if (state.Notice.Length > 0) Notice?.Invoke(state.Notice);
@@ -260,6 +266,8 @@ public sealed class RemoteStationTransport : ICivTransport, IRadioAudioTransport
     public event Action<string>? Failed;
     /// <summary>Un avviso della stazione (per esempio perché ha fermato la trasmissione).</summary>
     public event Action<string>? Notice;
+    /// <summary>La versione del programma della stazione (vuota se è una versione che non la dice): arriva con il primo stato.</summary>
+    public event Action<string>? Version;
     public int AudioSampleRate => MuLaw.SampleRate;
     public event Action<byte[]>? RadioAudioReceived;
 

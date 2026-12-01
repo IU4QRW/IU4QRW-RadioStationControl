@@ -77,14 +77,17 @@ public static partial class SelfTest
         // Versione del programma della stazione remota, mostrata dalla base.
         var address = DeviceCatalog.Create(DeviceKind.Ft991a, new List<DeviceSettings>()).Yaesu!;
         var target = new StationTarget(address, DeviceKind.Ft991a);
-        var remembered = target.Hint.Contains("VPN", StringComparison.Ordinal);
-        target.RemoteVersion = AppInfo.Version;
-        var same2 = target.Hint.Contains(AppInfo.Version, StringComparison.Ordinal) && target.Hint.Contains("la stessa", StringComparison.Ordinal);
-        target.RemoteVersion = "0.9.0";
-        var different = target.Hint.Contains("0.9.0", StringComparison.Ordinal) && target.Hint.Contains("aggiornarli", StringComparison.Ordinal);
-        target.RemoteVersion = "";
-        Check(remembered && same2 && different && target.Hint.Contains("VPN", StringComparison.Ordinal),
-            "la base mostra la versione del programma della stazione remota e avvisa se è diversa");
+        var hidden = target.VersionText == "" && !target.VersionDiffers && target.Hint.Contains("VPN", StringComparison.Ordinal);
+        target.SetRemote(true, AppInfo.Version);
+        var same2 = target.VersionText.Contains(AppInfo.Version, StringComparison.Ordinal) && !target.VersionDiffers;
+        target.SetRemote(true, "0.9.0");
+        var different = target.VersionText.Contains("0.9.0", StringComparison.Ordinal) && target.VersionText.Contains(AppInfo.Version, StringComparison.Ordinal) &&
+                        target.VersionDiffers;
+        target.SetRemote(true, "");
+        var older = target.VersionText.Contains("non indicata", StringComparison.Ordinal) && target.VersionDiffers;
+        target.SetRemote(false, "");
+        Check(hidden && same2 && different && older && target.VersionText == "" && target.Hint.Contains("VPN", StringComparison.Ordinal),
+            "la base mostra sempre la versione del programma della stazione remota da collegata, e segnala se è diversa o non indicata");
 
         // La manopola supportata è descritta con marca e modello; un nuovo modello si aggiunge all'elenco.
         var description = KnobModels.Describe();

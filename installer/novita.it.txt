@@ -1,5 +1,2 @@
-• Manopola CrowPanel: uno scatto fisico è un passo (prima ne faceva due); firmware 1.4.0. La scheda del programma descrive marca e modello.
-• Rotore: «Punta» con il locatore (o latitudine e longitudine), anche per il percorso lungo.
-• FT-991A: S-meter in punti S. Pulsante «Auto-muto» accanto a «Muto»: tace da sola la radio non aperta.
-• Schede di apparati spenti o scollegati più strette. La base mostra la versione del programma della stazione remota.
-• Licenza: aggiunta l'esclusione di responsabilità. Compatibile con la 1.14.
+• La base mostra sempre, su tutte le schede collegate (Icom, FT-991A, antenna, rotore), la versione del programma della stazione remota, e la segnala in giallo se è diversa dalla tua.
+• Per vederla serve la 1.15 anche sulla stazione. Compatibile con la 1.14 e la 1.15.0.

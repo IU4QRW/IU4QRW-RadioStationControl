@@ -406,6 +406,13 @@ public sealed class AntennaViewModel : ObservableObject, IDeviceViewModel
     }
 
     private UltrabeamClient? _pending;
+    private Remote.RemoteStationTransport? _remoteTransport;
+
+    private void ForgetRemote()
+    {
+        _remoteTransport = null;
+        Station.SetRemote(false, "");
+    }
 
     private async Task ConnectRemoteAsync()
     {
@@ -417,7 +424,15 @@ public sealed class AntennaViewModel : ObservableObject, IDeviceViewModel
         }
         ICivTransport transport = TransportFactory(RemotePort);
         if (transport is Remote.RemoteStationTransport remote)
+        {
             remote.Notice += note => _dispatcher.BeginInvoke(() => Report(L.T("Stazione: ") + note));
+            // La versione del programma della stazione resta visibile finché si è collegati.
+            _remoteTransport = remote;
+            remote.Version += version => _dispatcher.BeginInvoke(() =>
+            {
+                if (ReferenceEquals(_remoteTransport, remote)) Station.SetRemote(true, version);
+            });
+        }
         var client = NewClient(transport, RemoteReplyTimeoutMs);
         _pending = client;
         Report(L.F($"Collegamento alla stazione {Settings.StationHost}…"));
@@ -431,6 +446,7 @@ public sealed class AntennaViewModel : ObservableObject, IDeviceViewModel
             client.Dispose();
             if (!ReferenceEquals(_pending, client)) return;
             _pending = null;
+            ForgetRemote();
             Report(Remote.StationErrors.Explain(ex, Settings.StationHost, Settings.StationPort));
             RaiseState();
             return;
@@ -458,6 +474,7 @@ public sealed class AntennaViewModel : ObservableObject, IDeviceViewModel
 
     public void Disconnect()
     {
+        ForgetRemote();
         if (_pending is { } waiting)
         {
             _pending = null;
