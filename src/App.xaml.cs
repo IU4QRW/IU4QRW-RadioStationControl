@@ -373,10 +373,28 @@ public partial class App : Application
         };
         program.ReadyToInstall += text => window.Notify(L.T("Aggiornamento scaricato"),
             text + " " + L.T("Per installarlo apri «Programma» nella stazione."));
+        // Ogni controllo lascia una riga nel registro della stazione; un aggiornamento automatico che non parte
+        // (di solito aspetta il consenso di Windows) si segnala anche vicino all'orologio.
+        program.CheckFinished += text => _station.RecordEvent(L.T("Controllo aggiornamenti: ") + text);
+        program.Attention += text =>
+        {
+            _station.RecordEvent(L.T("Aggiornamento automatico non partito: ") + text);
+            window.Notify(L.T("Aggiornamento automatico non partito"), text);
+        };
         _ = program.AutomaticAsync(giveUpAfter: null);
-        // La stazione resta accesa per giorni: ricontrolla una volta al giorno.
-        _updateTimer = new DispatcherTimer(TimeSpan.FromHours(24), DispatcherPriority.Background,
-            (_, _) => _ = program.AutomaticAsync(giveUpAfter: null), Dispatcher);
+        // La stazione resta accesa per giorni: ricontrolla ogni tot ore, quelle scelte in «Programma» (di base 6;
+        // 0 = solo all'avvio). Se la scelta cambia, il conteggio riparte subito.
+        var timer = _updateTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher);
+        timer.Tick += (_, _) => _ = program.AutomaticAsync(giveUpAfter: null);
+        void ScheduleChecks()
+        {
+            timer.Stop();
+            if (program.CheckInterval is not { } every) return;
+            timer.Interval = every;
+            timer.Start();
+        }
+        program.IntervalChanged += ScheduleChecks;
+        ScheduleChecks();
     }
 
     private async Task RunSelfTestAsync(string report)

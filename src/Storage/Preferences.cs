@@ -25,6 +25,15 @@ public sealed class Preferences
     /// <summary>Anche le versioni beta. Di base spento: solo le versioni stabili (verificate).</summary>
     public bool IncludeBetaVersions { get; set; }
     public string UpdateRepository { get; set; } = Update.UpdateService.DefaultRepository;
+    /// <summary>Quando il programma ha cercato l'ultima volta una versione nuova (ora universale), per far vedere che i controlli periodici avvengono.</summary>
+    public DateTime? LastUpdateCheckUtc { get; set; }
+
+    /// <summary>Le scelte possibili per ogni quante ore la stazione remota cerca una versione nuova (0 = solo all'avvio).</summary>
+    public static readonly int[] UpdateCheckHoursChoices = { 0, 1, 2, 3, 6, 12, 24, 48 };
+    public const int DefaultUpdateCheckHours = 6;
+
+    /// <summary>Ogni quante ore la stazione remota, sempre accesa, cerca una versione nuova; 0 = solo all'avvio.</summary>
+    public int UpdateCheckHours { get; set; } = DefaultUpdateCheckHours;
 
     /// <summary>La scelta della 1.12, letta solo per riportarla in <see cref="UpdateMode"/>.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -36,6 +45,8 @@ public sealed class Preferences
     {
         if (preferences.InstallUpdatesAutomatically) preferences.UpdateMode = UpdateMode.Automatic;
         preferences.InstallUpdatesAutomatically = false;
+        // Un valore che non è fra le scelte (file modificato a mano) torna a quello di base: mai meno di un'ora.
+        if (!UpdateCheckHoursChoices.Contains(preferences.UpdateCheckHours)) preferences.UpdateCheckHours = DefaultUpdateCheckHours;
         // L'archivio proposto dalla 1.12 non è mai stato pubblicato.
         if (preferences.UpdateRepository == "IU4QRW/IU4QRW-RadioStationControl-public")
             preferences.UpdateRepository = Update.UpdateService.DefaultRepository;

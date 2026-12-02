@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>Manuale utente — versione 1.16.0 beta · <a href="manual-en.html">English</a></p>
+<p>Manuale utente — versione 1.16.1 beta · <a href="manual-en.html">English</a></p>
 
 <nav>
 <strong>Indice</strong>
@@ -204,6 +204,8 @@
 <li>Quando c'è una versione nuova puoi scegliere: <strong>Avvisami soltanto</strong> (di base), <strong>Scaricala e chiedimi se installarla</strong>, <strong>Scaricala e installala automaticamente</strong>.</li>
 <li>L'installazione parte solo quando nessuna radio trasmette (nella stazione remota: quando nessuno è collegato). Con l'installazione automatica, sulla base solo nei primi 10 minuti dall'avvio.</li>
 <li><strong>Windows chiede comunque il consenso</strong>: per una stazione remota senza nessuno davanti serve il desktop remoto.</li>
+<li><strong>Controlli periodici</strong>: la base controlla all'avvio; la stazione remota, che resta accesa, anche a intervalli scelti in «Programma» (di base <strong>ogni 6 ore</strong>; da 1 a 48 ore o solo all'avvio), se «Controlla se c'è una versione nuova» è attivo. In «Programma» vedi l'ora dell'ultimo controllo; la stazione annota ogni controllo nel suo registro.</li>
+<li><strong>Senza nessuno davanti alla stazione</strong>: scaricare e controllare si fa da soli, ma l'installer chiede il consenso di Windows (richiesta di amministratore) sullo schermo di quel PC. Senza qualcuno, o il desktop remoto, l'installazione non parte e la stazione resta com'era.</li>
 <li>Il programma controlla dimensione e impronta (SHA-256) del file scaricato. L'installer non è firmato.</li>
 </ul>
 <h3>Licenza</h3>
@@ -223,6 +225,10 @@
 
 <h2 id="note">15. Note di rilascio</h2>
 <p>Tutte le versioni sono <strong>beta</strong> finché non vengono dichiarate stabili.</p>
+<h3>1.16.1 beta</h3>
+<ul>
+<li><strong>Stazione remota</strong>: cerca una versione nuova all'avvio e poi <strong>ogni 6 ore</strong> (prima ogni 24), e l'intervallo si sceglie in «Programma» (<strong>Cerca una versione nuova</strong>: ogni ora, 2, 3, 6, 12, 24, 48 ore, oppure solo all'avvio; non meno di un'ora perché GitHub limita le richieste); ogni controllo lascia una riga nel registro della stazione, e «Programma» mostra l'ora dell'ultimo controllo. Se l'installazione automatica non parte (di solito Windows aspetta il consenso) lo dice vicino all'orologio.</li>
+</ul>
 <h3>1.16.0 beta</h3>
 <ul>
 <li><strong>Alla chiusura del programma</strong>, se lo scegli: <strong>Ritira alla chiusura</strong> (scheda Antenna) ritira gli elementi e <strong>Parcheggia alla chiusura</strong> (scheda Rotore) manda il rotore al parcheggio. Di base sono spenti. Il programma mostra una finestra e aspetta che finiscano (fino a 4 minuti; «Chiudi subito» smette di aspettare).</li>

@@ -213,6 +213,59 @@ public sealed class ProgramViewModel : ObservableObject, IDisposable
     public string Notes => Available is { } m ? (IsEnglishNow && m.NotesEnglish.Length > 0 ? m.NotesEnglish : m.NotesItalian) : "";
     private bool IsEnglishNow => _startLanguage == "en";
 
+    /// <summary>Una scelta per «Cerca una versione nuova»: ogni quante ore (0 = solo all'avvio).</summary>
+    public sealed record CheckIntervalChoice(int Hours, string Label);
+
+    public IReadOnlyList<CheckIntervalChoice> CheckIntervalChoices =>
+        Preferences.UpdateCheckHoursChoices.Select(hours => new CheckIntervalChoice(hours, IntervalLabel(hours))).ToList();
+
+    private static string IntervalLabel(int hours) => hours == 0 ? L.T("Solo all'avvio")
+        : hours == 1 ? L.T("Ogni ora") : L.F($"Ogni {hours} ore");
+
+    /// <summary>Ogni quante ore la stazione remota, sempre accesa, cerca una versione nuova (0 = solo all'avvio).</summary>
+    public int CheckIntervalHours
+    {
+        get => _preferences.UpdateCheckHours;
+        set
+        {
+            // Solo le scelte offerte: mai meno di un'ora (GitHub limita le richieste).
+            if (!Preferences.UpdateCheckHoursChoices.Contains(value) || _preferences.UpdateCheckHours == value) return;
+            _preferences.UpdateCheckHours = value;
+            Save();
+            Raise();
+            Raise(nameof(CheckInterval));
+            Raise(nameof(CheckScheduleText));
+            IntervalChanged?.Invoke();
+        }
+    }
+
+    /// <summary>L'intervallo scelto fra un controllo e l'altro; null = solo all'avvio.</summary>
+    public TimeSpan? CheckInterval => _preferences.UpdateCheckHours > 0 ? TimeSpan.FromHours(_preferences.UpdateCheckHours) : null;
+
+    /// <summary>La scelta è cambiata: chi programma i controlli periodici deve ripartire da capo.</summary>
+    public event Action? IntervalChanged;
+
+    /// <summary>Un controllo è finito: il testo dell'esito (per il registro della stazione).</summary>
+    public event Action<string>? CheckFinished;
+    /// <summary>Nella stazione, un aggiornamento automatico non è partito (di solito aspetta il consenso di Windows).</summary>
+    public event Action<string>? Attention;
+
+    /// <summary>Quando si è cercato l'ultima volta, nell'ora di questo PC.</summary>
+    public string LastCheckText => _preferences.LastUpdateCheckUtc is { } at
+        ? L.F($"Ultimo controllo: {at.ToLocalTime():dd/MM/yyyy HH:mm}.")
+        : L.T("Nessun controllo ancora fatto.");
+
+    public string CheckScheduleText
+    {
+        get
+        {
+            if (!IsStation) return L.T("La stazione base controlla all'avvio.");
+            var hours = _preferences.UpdateCheckHours;
+            return hours == 0 ? L.T("La stazione remota controlla solo all'avvio.")
+                : L.F($"La stazione remota controlla all'avvio e poi ogni {hours} ore.");
+        }
+    }
+
     public async Task<UpdateState> CheckAsync()
     {
         if (IsBusy) return UpdateState.Failed;
@@ -238,6 +291,10 @@ public sealed class ProgramViewModel : ObservableObject, IDisposable
         finally
         {
             IsBusy = false;
+            _preferences.LastUpdateCheckUtc = DateTime.UtcNow;
+            Save();
+            Raise(nameof(LastCheckText));
+            CheckFinished?.Invoke(Status);
         }
     }
 
@@ -336,7 +393,9 @@ public sealed class ProgramViewModel : ObservableObject, IDisposable
             if (giveUpAfter is { } limit && DateTime.UtcNow - started > limit) return;
             if (Blocked() is not { } reason)
             {
-                await InstallAsync(ask: false);
+                // Nella stazione di solito nessuno è davanti allo schermo: se l'installazione non parte (per esempio
+                // perché Windows aspetta il consenso) lo si fa sapere vicino all'orologio e nel registro.
+                if (!await InstallAsync(ask: false) && IsStation) Attention?.Invoke(Status);
                 return;
             }
             Status = AvailableText + " " + reason;

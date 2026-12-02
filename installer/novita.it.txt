@@ -1,2 +1,2 @@
-• Opzioni «Ritira alla chiusura» (antenna) e «Parcheggia alla chiusura» (rotore): chiudendo il programma ritira gli elementi e manda il rotore al parcheggio, aspettando che finiscano. Di base spente.
+• Stazione remota: cerca una versione nuova all'avvio e poi a intervalli che scegli in «Programma» (ogni ora, 2, 3, 6 di base, 12, 24, 48 ore, oppure solo all'avvio). Ogni controllo è nel registro della stazione e «Programma» mostra l'ora dell'ultimo. Se l'installazione automatica non parte, lo dice vicino all'orologio.
 • Compatibile con la 1.14 e la 1.15.

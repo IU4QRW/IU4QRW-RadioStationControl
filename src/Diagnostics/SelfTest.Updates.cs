@@ -245,6 +245,45 @@ public static partial class SelfTest
             Check(waited && commands.Count == 1 && exits == 1 && asked == 0,
                 "automatico: aspetta che nessuno trasmetta, poi installa senza domande");
 
+            // Nella stazione remota: ogni controllo si annota, e un aggiornamento automatico che non parte si segnala.
+            var checks = new List<string>();
+            var attention = new List<string>();
+            program.CheckFinished += text => checks.Add(text);
+            program.Attention += text => attention.Add(text);
+            program.IsStation = true;
+            program.IsAutomatic = true;
+            consent = false;
+            exits = 0;
+            await program.AutomaticAsync(giveUpAfter: null);
+            var signalled = attention.Count == 1 && checks.Count == 1 && exits == 0 && attention[0].Contains("annullata", StringComparison.Ordinal);
+            consent = true;
+            Check(signalled && preferences.LastUpdateCheckUtc is { } last && DateTime.UtcNow - last < TimeSpan.FromMinutes(2) &&
+                  program.LastCheckText.Contains("Ultimo controllo", StringComparison.Ordinal),
+                "stazione remota: l'ora dell'ultimo controllo si vede e si salva; se l'installazione automatica non parte lo dice");
+
+            // Ogni quanto la stazione cerca una versione nuova: si sceglie, mai meno di un'ora, e si salva.
+            var changes = 0;
+            program.IntervalChanged += () => changes++;
+            var byDefault = program.CheckIntervalHours == 6 && program.CheckInterval == TimeSpan.FromHours(6) &&
+                            program.CheckScheduleText.Contains("ogni 6 ore", StringComparison.Ordinal);
+            program.CheckIntervalHours = 1;
+            var hourly = preferences.UpdateCheckHours == 1 && program.CheckInterval == TimeSpan.FromHours(1) && changes == 1;
+            program.CheckIntervalHours = 0;
+            var onlyAtStart = program.CheckInterval == null && program.CheckScheduleText.Contains("solo all'avvio", StringComparison.Ordinal) && changes == 2;
+            program.CheckIntervalHours = 7;
+            program.CheckIntervalHours = -1;
+            var refusedValues = program.CheckIntervalHours == 0 && changes == 2;
+            program.CheckIntervalHours = 48;
+            var choices = program.CheckIntervalChoices;
+            var saved = Preferences.Migrate(new Preferences { UpdateCheckHours = 48 }).UpdateCheckHours == 48 &&
+                        Preferences.Migrate(new Preferences { UpdateCheckHours = 0 }).UpdateCheckHours == 0 &&
+                        Preferences.Migrate(new Preferences { UpdateCheckHours = 5 }).UpdateCheckHours == 6;
+            Check(byDefault && hourly && onlyAtStart && refusedValues && preferences.UpdateCheckHours == 48 && changes == 3 && saved &&
+                  choices.Count == 8 && choices.Where(c => c.Hours > 0).Min(c => c.Hours) == 1 && choices[0].Label.Contains("avvio", StringComparison.Ordinal),
+                "tempo fra i controlli: di base 6 ore, a scelta da 1 a 48 ore o solo all'avvio; valori non ammessi rifiutati");
+            program.CheckIntervalHours = 6;
+            program.IsStation = false;
+
             program.IncludeBeta = true;
             var cleared = !program.HasUpdate;
             await program.CheckAsync();

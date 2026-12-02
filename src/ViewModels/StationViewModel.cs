@@ -551,6 +551,9 @@ public sealed partial class StationViewModel : ObservableObject, IDisposable
                 : L.F($"In attesa sulla porta {_host.Port}");
     }
 
+    /// <summary>Una riga nel registro della stazione scritta da fuori (per esempio l'esito dei controlli degli aggiornamenti).</summary>
+    public void RecordEvent(string line) => AddEvent(line);
+
     private void AddEvent(string line)
     {
         var text = $"{DateTime.Now:HH:mm:ss}  {line}";

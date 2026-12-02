@@ -1,2 +1,2 @@
-• Options "Retract on close" (antenna) and "Park on close" (rotator): closing the program retracts the elements and sends the rotator to its park position, waiting for them to finish. Off by default.
+• Remote station: looks for a new version at startup and then at intervals you choose in "Program" (every hour, 2, 3, 6 by default, 12, 24, 48 hours, or only at startup). Each check is in the station log and "Program" shows the time of the last one. If automatic installation does not start, it says so next to the clock.
 • Compatible with 1.14 and 1.15.
