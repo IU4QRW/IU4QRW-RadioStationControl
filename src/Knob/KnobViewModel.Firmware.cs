@@ -19,7 +19,27 @@ public sealed partial class KnobViewModel
     /// <summary>Crea chi carica il firmware (sostituibile nelle prove).</summary>
     public Func<Func<IEspPort>, KnobFlasher> CreateFlasher { get; set; } = open => new KnobFlasher(open);
     /// <summary>Il firmware incluso nel programma (sostituibile nelle prove).</summary>
-    public Func<FirmwarePackage> Package { get; set; } = () => FirmwarePackage.Embedded;
+    public Func<FirmwarePackage> Package { get; set; } = null!;
+
+    /// <summary>I modelli tra cui scegliere (finestra Manopola).</summary>
+    public IReadOnlyList<KnobModel> Models => KnobModels.Supported;
+
+    /// <summary>
+    /// Il modello della manopola collegata o da collegare: serve a scegliere il firmware giusto. Una manopola con il
+    /// firmware 1.6.0 o successivo lo dichiara da sola e la scelta si aggiorna.
+    /// </summary>
+    public KnobModel Model
+    {
+        get => KnobModels.Find(_settings.Model) ?? KnobModels.CrowPanel128;
+        set
+        {
+            if (value == null || value.Id == _settings.Model) return;
+            _settings.Model = value.Id;
+            Raise();
+            Raise(nameof(ModelText));
+            RaiseFirmware();
+        }
+    }
 
     public ICommand InstallCommand { get; private set; } = null!;
     public ICommand RestoreCommand { get; private set; } = null!;

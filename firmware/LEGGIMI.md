@@ -1,7 +1,8 @@
 # Firmware della manopola CrowPanel
 
-Per il **CrowPanel 1.28" HMI ESP32 Rotary Display** di Elecrow (ESP32-S3, 16 MB di flash, schermo rotondo
-240×240 touch, manopola premibile, 5 LED RGB). Per usarlo **non serve nulla di quanto segue**: il firmware è
+Per i **CrowPanel HMI ESP32 Rotary Display** di Elecrow (ESP32-S3, 16 MB di flash, schermo rotondo touch, manopola
+premibile): il **1.28"** (240×240, GC9A01, 5 LED RGB) e il **1.46"** (360×360, ST77961, 8 LED RGB, ESP32-S3R8).
+Le due schede hanno gli stessi collegamenti; il sorgente è uno solo e `Board.h` sceglie il modello. Per usarlo **non serve nulla di quanto segue**: il firmware è
 dentro il programma, che lo carica dalla finestra **Manopola**.
 
 | Cartella o file | Contenuto |
@@ -9,21 +10,32 @@ dentro il programma, che lo carica dalla finestra **Manopola**.
 | `CrowPanelKnob/CrowPanelKnob.ino` | il sorgente |
 | `CrowPanelKnob/EncoderDecoder.h` | la lettura dell'encoder |
 | `CrowPanelKnob/StepTouch.h` | il gesto sullo schermo che cambia il passo |
-| `pacchetto/` | il firmware compilato incluso nel programma, con indirizzi e impronte (`descrizione.json`) |
-| `crea-pacchetto.ps1` | compila il sorgente e aggiorna `pacchetto/` |
+| `CrowPanelKnob/Board.h` | il modello per cui si compila (`BOARD_CROWPANEL_128` o `_146`) |
+| `pacchetto/` | il firmware compilato del 1.28" incluso nel programma, con indirizzi e impronte (`descrizione.json`) |
+| `pacchetto-146/` | lo stesso per il 1.46" |
+| `crea-pacchetto.ps1` | compila il sorgente per i due modelli e aggiorna `pacchetto/` e `pacchetto-146/` (`-Modelli 146` per uno solo) |
 | `LICENZE.txt` | le licenze delle librerie contenute |
 
 ## Come funziona
 
 La manopola non decide nulla. Sulla porta USB manda righe come `K1 ENC 2 40` (due scatti, 40 ms l'uno),
 `K1 BTN` (pressione), `K1 TAP L` (cambio del passo, metà sinistra), `K1 BEAT` (ogni 0,4 s) e
-`K1 HELLO fw=1.5.0`; riceve `K1 SHOW` con ciò che deve disegnare e `K1 LANG IT|EN` con la lingua del programma. Tutte le protezioni del PTT stanno nel programma.
+`K1 HELLO fw=1.6.0` e `K1 BOARD 128|146` (il modello); riceve `K1 SHOW` con ciò che deve disegnare e `K1 LANG IT|EN` con la lingua del programma. Tutte le protezioni del PTT stanno nel programma.
 
 Con `K1 RECORD` la manopola annota per 15 s ogni cambio dei contatti A e B e ogni passo contato, poi manda le
 righe `K1 RAW <microsecondi> <AB | S+ | S->` e `K1 RAW END <quante>` (poche per volta, solo se c'è posto).
 
 Il tocco che cambia il passo (`StepTouch.h`) deve essere un gesto voluto: dito fermo da 0,7 a 3 s senza
 premere né girare, inviato quando il dito si alza. Premendo la manopola il dito tocca per forza lo schermo.
+
+## Il CrowPanel 1.46"
+
+I dati vengono dal repository pubblico di Elecrow (`CrowPanel-1.46inch-HMI-ESP32-Rotary-Display`): stessi GPIO del 1.28"
+(schermo SPI 10/11/3/9/14, tocco I2C 6/7 con reset 13, retroilluminazione 46, encoder 45/42 e pulsante 41, LED 48),
+ma schermo ST77961 da 360×360 (LovyanGFX `Panel_ST77961`, senza inversione, ordine RGB) e otto LED. Il disegno è
+pensato per 240 punti e per il 1.46" si scala di 1,5 (misure e testi). Elecrow indica per il suo firmware flash DIO
+a 80 MHz: il pacchetto 1.46" si compila così. **Non è stato provato con la scheda vera**: l'encoder, il tocco
+e il disegno sono quelli del 1.28" adattati. Il programma legge il modello dalla riga `K1 BOARD`.
 
 ## La lingua
 

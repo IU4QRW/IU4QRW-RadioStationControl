@@ -1,9 +1,10 @@
-// Firmware della manopola VFO per il CrowPanel 1.28" HMI Rotary Display di Elecrow (ESP32-S3).
+// Firmware della manopola VFO per i CrowPanel HMI Rotary Display di Elecrow (ESP32-S3): 1.28" (240x240) e 1.46" (360x360).
+// Il modello si sceglie in Board.h. Le due schede hanno gli stessi collegamenti; cambiano lo schermo e il numero di LED.
 // La manopola non decide nulla: segnala scatti, pressioni e tocchi al programma sul PC e mostra
 // cio' che il programma le manda. In questo modo le protezioni del PTT stanno tutte nel programma.
 //
 // Protocollo (righe ASCII sulla porta USB, campi di SHOW separati da tabulazioni):
-//   manopola -> PC : "K1 HELLO fw=<versione>", "K1 ENC <scatti> <ms>", "K1 BTN", "K1 TAP L|R", "K1 BEAT"
+//   manopola -> PC : "K1 HELLO fw=<versione>", "K1 BOARD <128|146>" (il modello), "K1 ENC <scatti> <ms>", "K1 BTN", "K1 TAP L|R", "K1 BEAT"
 //   PC -> manopola : "K1 HELLO?", "K1 SHOW\t<14 campi>", "K1 LANG IT|EN", "K1 SELFTEST?" (risposta "K1 SELFTEST ok")
 //   "K1 LANG" e' la lingua scelta nel programma sul PC: i testi che disegna la manopola stessa cambiano lingua e la
 //   scelta resta in memoria (anche a manopola scollegata). Il programma la manda a ogni collegamento.
@@ -20,10 +21,38 @@
 #include <esp_timer.h>
 #include <Preferences.h>
 #include <soc/gpio_reg.h>
+// I testi disegnati dalla manopola, per lingua (la tabella e' piu' sotto). Il tipo e' definito qui in alto perche'
+// il preprocessore di Arduino mette i prototipi delle funzioni prima del primo codice.
+struct Texts {
+  const char *title;     // schermata d'attesa
+  const char *waiting1;
+  const char *waiting2;
+  const char *liftFinger;
+  const char *transmit;
+  const char *power;
+  const char *swr;
+};
+
+#include "Board.h"
+
+// Lo schermo e' sempre quadrato: tutte le misure del disegno sono pensate per 240 punti e si scalano.
+#if defined(BOARD_CROWPANEL_146)
+static constexpr int SCREEN = 360;
+static constexpr int RGB_COUNT = 8;
+#define BOARD_ID "146"
+#else
+static constexpr int SCREEN = 240;
+static constexpr int RGB_COUNT = 5;
+#define BOARD_ID "128"
+#endif
+static constexpr float TEXT_SCALE = SCREEN / 240.0f;
+static inline int S(int value) { return value * SCREEN / 240; }
+#define TOUCH_HALF (SCREEN / 2)
+
 #include "EncoderDecoder.h"
 #include "StepTouch.h"
 
-#define FIRMWARE_VERSION "1.5.0"
+#define FIRMWARE_VERSION "1.6.0"
 
 static constexpr int PIN_ENCODER_A = 45;
 static constexpr int PIN_ENCODER_B = 42;
@@ -33,7 +62,6 @@ static constexpr int PIN_POWER_1 = 1;
 static constexpr int PIN_POWER_2 = 2;
 static constexpr int PIN_POWER_LIGHT = 40;
 static constexpr int PIN_RGB = 48;
-static constexpr int RGB_COUNT = 5;
 static constexpr int PIN_TOUCH_SDA = 6;
 static constexpr int PIN_TOUCH_SCL = 7;
 static constexpr int PIN_TOUCH_RESET = 13;
@@ -46,7 +74,11 @@ static constexpr uint32_t BUTTON_DEBOUNCE_MS = 30;
 static constexpr uint32_t ENCODER_SAMPLE_MICROS = 500;
 
 class Display : public lgfx::LGFX_Device {
+#if defined(BOARD_CROWPANEL_146)
+  lgfx::Panel_ST77961 panel;
+#else
   lgfx::Panel_GC9A01 panel;
+#endif
   lgfx::Bus_SPI bus;
 
  public:
@@ -70,11 +102,16 @@ class Display : public lgfx::LGFX_Device {
     p.pin_cs = 9;
     p.pin_rst = 14;
     p.pin_busy = -1;
-    p.memory_width = 240;
-    p.memory_height = 240;
-    p.panel_width = 240;
-    p.panel_height = 240;
+    p.memory_width = SCREEN;
+    p.memory_height = SCREEN;
+    p.panel_width = SCREEN;
+    p.panel_height = SCREEN;
+#if defined(BOARD_CROWPANEL_146)
+    p.invert = false;
+    p.rgb_order = true;
+#else
     p.invert = true;
+#endif
     p.readable = false;
     p.bus_shared = false;
     panel.config(p);
@@ -111,16 +148,6 @@ static bool connected = false;
 static bool redraw = true;
 
 // ---------- Lingua dei testi disegnati dalla manopola ----------
-
-struct Texts {
-  const char *title;     // schermata d'attesa
-  const char *waiting1;
-  const char *waiting2;
-  const char *liftFinger;
-  const char *transmit;
-  const char *power;
-  const char *swr;
-};
 
 // Si aggiunge una lingua aggiungendo una riga qui e un codice in "languageCodes". Solo caratteri ASCII.
 static const Texts TEXTS[] = {
@@ -559,14 +586,15 @@ static void centred(const String &text, int y, const lgfx::IFont *font, uint32_t
   canvas.setFont(font);
   canvas.setTextDatum(textdatum_t::middle_center);
   canvas.setTextColor(color);
-  canvas.drawString(text, 120, y);
+  canvas.setTextSize(TEXT_SCALE);
+  canvas.drawString(text, S(120), S(y));
 }
 
 static void ring(int percent, uint32_t color) {
-  canvas.fillArc(120, 120, 119, 110, 135, 45, COLOR_DIM);
+  canvas.fillArc(S(120), S(120), S(119), S(110), 135, 45, COLOR_DIM);
   if (percent <= 0) return;
   const float end = 135.0f + 2.7f * (percent > 100 ? 100 : percent);
-  canvas.fillArc(120, 120, 119, 110, 135.0f, end >= 360.0f ? end - 360.0f : end, color);
+  canvas.fillArc(S(120), S(120), S(119), S(110), 135.0f, end >= 360.0f ? end - 360.0f : end, color);
 }
 
 // "14.200" grande e ".000" piu' piccolo.
@@ -576,22 +604,23 @@ static void frequency(long long hz, int y) {
   snprintf(small, sizeof(small), ".%03lld", hz % 1000);
   const lgfx::IFont *bigFont = &fonts::FreeSansBold24pt7b;
   const lgfx::IFont *smallFont = &fonts::FreeSansBold12pt7b;
+  canvas.setTextSize(TEXT_SCALE);
   canvas.setFont(bigFont);
   int bigWidth = canvas.textWidth(big);
   canvas.setFont(smallFont);
   const int smallWidth = canvas.textWidth(small);
-  if (bigWidth + smallWidth > 208) {
+  if (bigWidth + smallWidth > S(208)) {
     bigFont = &fonts::FreeSansBold18pt7b;
     canvas.setFont(bigFont);
     bigWidth = canvas.textWidth(big);
   }
-  const int left = 120 - (bigWidth + smallWidth) / 2;
+  const int left = S(120) - (bigWidth + smallWidth) / 2;
   canvas.setTextDatum(textdatum_t::baseline_left);
   canvas.setTextColor(COLOR_WHITE);
   canvas.setFont(bigFont);
-  canvas.drawString(big, left, y + 14);
+  canvas.drawString(big, left, S(y + 14));
   canvas.setFont(smallFont);
-  canvas.drawString(small, left + bigWidth, y + 14);
+  canvas.drawString(small, left + bigWidth, S(y + 14));
 }
 
 static void drawOffline() {
@@ -620,8 +649,8 @@ static void drawRadio() {
   if (shown.tx) {
     centred(String(T().power) + "  " + shown.powerText, 167, &fonts::FreeSansBold9pt7b, COLOR_ORANGE);
     centred(String(T().swr) + "  " + shown.swrText, 188, &fonts::FreeSansBold9pt7b, shown.swrHigh ? COLOR_RED : COLOR_WHITE);
-    canvas.fillRect(70, 199, 100, 5, COLOR_DIM);
-    canvas.fillRect(70, 199, constrain(shown.swrPercent, 0, 100), 5, shown.swrHigh ? COLOR_RED : COLOR_GREEN);
+    canvas.fillRect(S(70), S(199), S(100), S(5), COLOR_DIM);
+    canvas.fillRect(S(70), S(199), S(constrain(shown.swrPercent, 0, 100)), S(5), shown.swrHigh ? COLOR_RED : COLOR_GREEN);
   } else if (shown.online) {
     centred(shown.sText, 176, &fonts::FreeSansBold12pt7b, COLOR_GREEN);
   }
@@ -662,7 +691,11 @@ static void applyShow(const String &line) {
   shown.note = field[13];
 }
 
-static void sayHello() { Serial.println("K1 HELLO fw=" FIRMWARE_VERSION); }
+static void sayHello() {
+  Serial.println("K1 HELLO fw=" FIRMWARE_VERSION);
+  // Il modello, in una riga a parte: i programmi che non la conoscono la ignorano.
+  Serial.println("K1 BOARD " BOARD_ID);
+}
 
 static String incoming;
 
@@ -739,9 +772,9 @@ void setup() {
   display.fillScreen(TFT_BLACK);
   canvas.setColorDepth(16);
   canvas.setPsram(true);
-  if (canvas.createSprite(240, 240) == nullptr) {
+  if (canvas.createSprite(SCREEN, SCREEN) == nullptr) {
     canvas.setPsram(false);
-    canvas.createSprite(240, 240);
+    canvas.createSprite(SCREEN, SCREEN);
   }
   ledcAttach(PIN_BACKLIGHT, 5000, 8);
   ledcWrite(PIN_BACKLIGHT, 190);

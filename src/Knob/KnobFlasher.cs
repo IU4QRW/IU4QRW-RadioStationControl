@@ -45,9 +45,19 @@ public sealed record FirmwarePackage(string Version, IReadOnlyList<FirmwarePart>
 
     private static FirmwarePackage? _embedded;
 
-    public static FirmwarePackage Embedded => _embedded ??= Load(name =>
+    /// <summary>Il firmware del CrowPanel 1,28" (il primo modello).</summary>
+    public static FirmwarePackage Embedded => _embedded ??= LoadEmbedded("");
+
+    private static FirmwarePackage? _embedded146;
+
+    /// <summary>Il firmware incluso per il modello di manopola indicato.</summary>
+    public static FirmwarePackage For(KnobModel model) => model.Id == KnobModels.CrowPanel146.Id
+        ? _embedded146 ??= LoadEmbedded("146/")
+        : Embedded;
+
+    private static FirmwarePackage LoadEmbedded(string folder) => Load(name =>
     {
-        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("firmware/" + name);
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("firmware/" + folder + name);
         if (stream == null) return null;
         using var copy = new MemoryStream();
         stream.CopyTo(copy);

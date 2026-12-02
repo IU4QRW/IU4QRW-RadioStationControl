@@ -6,6 +6,11 @@
 #pragma once
 #include <stdint.h>
 
+// Meta' dello schermo, per dire sinistra o destra (il programma principale la definisce secondo il modello).
+#ifndef TOUCH_HALF
+#define TOUCH_HALF 120
+#endif
+
 struct StepTouch {
   static constexpr uint32_t HOLD_MIN_MS = 700;      // piu' breve: tocco involontario
   static constexpr uint32_t HOLD_MAX_MS = 3000;     // piu' lungo: dito appoggiato
@@ -55,6 +60,6 @@ struct StepTouch {
     active = false;
     const uint32_t held = lastSeenAt - startedAt;
     if (spoiled || held < HOLD_MIN_MS || held > HOLD_MAX_MS) return 0;
-    return x < 120 ? -1 : 1;
+    return x < TOUCH_HALF ? -1 : 1;
   }
 };

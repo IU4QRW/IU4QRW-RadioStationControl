@@ -359,6 +359,8 @@ public sealed class KnobSettings
     public string Port { get; set; } = "";
     /// <summary>Girando in fretta ogni scatto vale più passi. Spento all'inizio: uno scatto, un passo.</summary>
     public bool Acceleration { get; set; }
+    /// <summary>Il modello di manopola: «128» (CrowPanel 1,28") o «146» (CrowPanel 1,46"). Il firmware lo dichiara da solo.</summary>
+    public string Model { get; set; } = "128";
 }
 
 public sealed class AppSettings

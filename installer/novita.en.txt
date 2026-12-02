@@ -1,3 +1,1 @@
-• Radio audio (on every radio, off by default): the radio's speaker and microphone are used instead of the PC's.
-• Knob firmware 1.5.0 (Knob → Update firmware): the texts the knob draws follow the program's language, Italian or English.
-• Tabs: a disconnected device always shows "DISCONNECTED".
+• Second knob: support for Elecrow's CrowPanel 1.46" (Knob window → "My knob"; firmware 1.6.0, also for the 1.28"). Not tested with the real knob.

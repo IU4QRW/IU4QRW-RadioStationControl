@@ -23,7 +23,7 @@ public interface IKnobRadio
     void KnobChangeStep(int direction);
 }
 
-public enum KnobEventKind { Hello, Turn, Press, Tap, Beat, Record }
+public enum KnobEventKind { Hello, Turn, Press, Tap, Beat, Record, Board }
 
 /// <summary>Un messaggio della manopola. <c>Text</c> è la riga di una registrazione dell'encoder.</summary>
 public sealed record KnobEvent(KnobEventKind Kind, int Steps = 0, int MillisPerStep = 0, string Version = "", string Text = "");
@@ -55,6 +55,9 @@ public static class KnobProtocol
             case "HELLO" when parts.Length == 3 && parts[2].StartsWith("fw=", StringComparison.Ordinal):
                 var version = parts[2][3..];
                 return Version.TryParse(version, out _) ? new KnobEvent(KnobEventKind.Hello, Version: version) : null;
+            case "BOARD" when parts.Length == 3 && KnobModels.Find(parts[2]) != null:
+                // Dal firmware 1.6.0: il modello della manopola («128» o «146»).
+                return new KnobEvent(KnobEventKind.Board, Text: parts[2]);
             case "ENC" when parts.Length == 4:
                 return int.TryParse(parts[2], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var steps) &&
                        int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var millis) &&

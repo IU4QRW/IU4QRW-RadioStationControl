@@ -50,6 +50,7 @@ public sealed partial class KnobViewModel : ObservableObject, IDisposable
         _radios = radios;
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(100), DispatcherPriority.Normal, (_, _) => Tick(), dispatcher);
         _timer.Stop();
+        Package = () => FirmwarePackage.For(Model);
         CreateFirmwareCommands();
         CreateRecordingCommands();
     }
@@ -250,6 +251,12 @@ public sealed partial class KnobViewModel : ObservableObject, IDisposable
             return;
         }
         _heard = true;
+        if (received.Kind == KnobEventKind.Board)
+        {
+            // La manopola dice che modello è: il firmware da proporre è quello giusto.
+            if (KnobModels.Find(received.Text) is { } board) Model = board;
+            return;
+        }
         if (received.Kind == KnobEventKind.Record)
         {
             RecordLine(received.Text);

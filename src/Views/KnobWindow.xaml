@@ -14,7 +14,12 @@
 
                 <Border Style="{StaticResource Card}" Margin="0,10,0,0">
                     <StackPanel>
-                        <TextBlock Text="{l:T 'MANOPOLA SUPPORTATA'}" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Text="{l:T 'MANOPOLE SUPPORTATE'}" Style="{StaticResource SectionTitle}"/>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock DockPanel.Dock="Left" Text="{l:T 'La mia manopola'}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox ItemsSource="{Binding Models, Mode=OneWay}" SelectedItem="{Binding Model}" AutomationProperties.Name="{l:T 'Modello della manopola'}"
+                                      ToolTip="{l:T 'Il modello di CrowPanel che hai: serve a scegliere il firmware giusto. Una manopola con il firmware 1.6.0 o successivo lo dichiara da sola.'}"/>
+                        </DockPanel>
                         <TextBlock Text="{Binding ModelText, Mode=OneWay}" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>

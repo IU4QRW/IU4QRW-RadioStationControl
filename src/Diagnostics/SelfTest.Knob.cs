@@ -262,8 +262,26 @@ public static partial class SelfTest
         L.Use(L.Italian);
         Check(oldFirmware == 0 && italian == 1 && LanguageLines("K1 LANG EN") == 1 &&
               KnobProtocol.Language("it") == "K1 LANG IT" && KnobProtocol.Language("en") == "K1 LANG EN" &&
-              FirmwarePackage.Embedded.Version == "1.5.0",
-            "la manopola riceve la lingua del programma (IT o EN) a ogni collegamento, dal firmware 1.5.0; il pacchetto incluso è la 1.5.0");
+              FirmwarePackage.Embedded.Version == "1.6.0",
+            "la manopola riceve la lingua del programma (IT o EN) a ogni collegamento, dal firmware 1.5.0; il pacchetto incluso è la 1.6.0");
+
+        // Secondo modello (CrowPanel 1,46"): lo dichiara la manopola stessa e il firmware proposto è quello giusto.
+        var package128 = FirmwarePackage.For(KnobModels.CrowPanel128);
+        var package146 = FirmwarePackage.For(KnobModels.CrowPanel146);
+        var startedWith128 = knob.Model.Id == "128" && settings.Model == "128" && ReferenceEquals(knob.Package(), package128);
+        knob.Handle(new KnobEvent(KnobEventKind.Board, Text: "146"));
+        var switched = knob.Model.Id == "146" && settings.Model == "146" && ReferenceEquals(knob.Package(), package146) && knob.ModelText.Contains("1.46", StringComparison.Ordinal);
+        knob.Handle(new KnobEvent(KnobEventKind.Board, Text: "128"));
+        var back = knob.Model.Id == "128" && ReferenceEquals(knob.Package(), package128);
+        knob.Model = KnobModels.CrowPanel146;
+        var chosen = settings.Model == "146" && knob.BundledVersion == "1.6.0";
+        knob.Model = KnobModels.CrowPanel128;
+        Check(startedWith128 && switched && back && chosen && package128.Version == package146.Version && package128.Parts.Count == 4 && package146.Parts.Count == 4 &&
+              !package128.Parts[3].Data.AsSpan().SequenceEqual(package146.Parts[3].Data) &&
+              KnobProtocol.Parse("K1 BOARD 146") is { Kind: KnobEventKind.Board, Text: "146" } &&
+              KnobProtocol.Parse("K1 BOARD 128") is { Text: "128" } && KnobProtocol.Parse("K1 BOARD 999") == null && KnobProtocol.Parse("K1 BOARD") == null &&
+              KnobModels.Find("146") == KnobModels.CrowPanel146 && KnobModels.Find("x") == null && new KnobSettings().Model == "128",
+            "due modelli di manopola (1,28\" e 1,46\"): ognuno ha il suo firmware incluso e la manopola dichiara il proprio modello");
         File.Delete(knob.RecordFile);
         knob.StartRecording();
         knob.Handle(new KnobEvent(KnobEventKind.Record, Text: "0 10"));
