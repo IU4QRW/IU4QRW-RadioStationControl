@@ -225,6 +225,7 @@ public sealed partial class RotatorViewModel : LinkedDeviceViewModel
 
     // ---------- Parcheggio ----------
     // Solo a richiesta: l'app non parcheggia mai da sola, perché muoverebbe l'antenna senza che nessuno guardi.
+    // L'unica eccezione è l'opzione «Parcheggia alla chiusura», spenta di base e scelta dalla persona.
 
     private string _parkText = "";
 
@@ -237,6 +238,30 @@ public sealed partial class RotatorViewModel : LinkedDeviceViewModel
     public double ParkPosition => _rotor.ParkDegrees ?? double.NaN;
     public string ParkButtonText => _rotor.ParkDegrees is { } p ? L.F($"Parcheggia  ({p}°)") : L.T("Parcheggia");
     public string ParkInfo => _rotor.ParkDegrees is { } p ? L.F($"Posizione di parcheggio: {p}°") : L.T("Nessuna posizione di parcheggio impostata.");
+
+    /// <summary>Chiudendo il programma il rotore va nella posizione di parcheggio (e il programma aspetta che arrivi).</summary>
+    public bool ParkOnExit
+    {
+        get => _rotor.ParkOnExit;
+        set
+        {
+            _rotor.ParkOnExit = value;
+            Raise();
+            Store.Save("impostazioni.json", App);
+        }
+    }
+
+    /// <summary>Alla chiusura: manda il rotore al parcheggio. Falso se non si può (non collegato o posizione non impostata).</summary>
+    public bool ParkForExit()
+    {
+        if (_rotor.ParkDegrees == null || !RotatorReady) return false;
+        Park();
+        return true;
+    }
+
+    /// <summary>Vero se il rotore è fermo nella posizione di parcheggio (a 3° o meno).</summary>
+    public bool IsParked => RotatorReady && !IsMoving && _rotor.ParkDegrees is { } park &&
+                            Math.Min(Math.Abs(Azimuth - park), 360 - Math.Abs(Azimuth - park)) <= 3;
 
     public void Park()
     {

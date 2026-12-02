@@ -83,9 +83,41 @@ public partial class MainWindow : Window
                 settings.Width = Width;
                 settings.Height = Height;
             }
+            // Con «ritira» o «parcheggia alla chiusura» attivi si aspetta che finiscano, poi si chiude davvero.
+            if (!_skipExitActions && !_exitActionsDone && _model.HasExitActions)
+            {
+                e.Cancel = true;
+                _exitActionsDone = true;
+                _ = RunExitActionsThenCloseAsync();
+                return;
+            }
             // Chiudendo, le radio tornano in ricezione, i rotori si fermano e le porte vengono liberate.
             _model.Dispose();
         };
+    }
+
+    private bool _skipExitActions, _exitActionsDone;
+
+    /// <summary>Chiude senza ritirare le antenne né parcheggiare i rotori (per riavviare il programma o aggiornarlo).</summary>
+    public void CloseWithoutExitActions()
+    {
+        _skipExitActions = true;
+        Close();
+    }
+
+    private async Task RunExitActionsThenCloseAsync()
+    {
+        var window = new ExitActionsWindow { Owner = this };
+        window.Show();
+        var finished = false;
+        try { finished = await _model.RunExitActionsAsync(window.SetMessage, window.Token); }
+        catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or TimeoutException) { }
+        var skipped = window.Token.IsCancellationRequested;
+        window.Close();
+        if (!finished && !skipped)
+            MessageBox.Show(this, L.T("Non tutto è finito: tempo scaduto o un apparato non risponde. Controlla l'antenna e il rotore prima di lasciare la stazione."),
+                L.T("Chiusura: antenne e rotori"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        Close();
     }
 
     private T? Part<T>(string name) where T : class => RadioTabs.Template?.FindName(name, RadioTabs) as T;

@@ -93,6 +93,8 @@ public sealed class AntennaSettings : IStationAddress
     public int MinKHz { get; set; } = 6900;
     public int MaxKHz { get; set; } = 54000;
     public bool BlockTransmit { get; set; } = true;
+    /// <summary>Chiudendo il programma ritira gli elementi (di base no: l'antenna non si muove da sola).</summary>
+    public bool RetractOnExit { get; set; }
 }
 
 /// <summary>Una direzione preferita del rotore.</summary>
@@ -202,6 +204,8 @@ public sealed class RotorSettings : ILinkSettings, IStationAddress, INetworkLink
     public List<RotorPreset>? Presets { get; set; }
     /// <summary>La direzione di parcheggio dell'antenna; null finché non è impostata.</summary>
     public int? ParkDegrees { get; set; }
+    /// <summary>Chiudendo il programma il rotore va nella posizione di parcheggio (di base no).</summary>
+    public bool ParkOnExit { get; set; }
     /// <summary>Dove si trova l'antenna di questo rotore, per la mappa: un locator o «latitudine, longitudine».</summary>
     public string Position { get; set; } = "";
     /// <summary>Lo zoom della mappa: raggio in km (0 = il mondo intero).</summary>

@@ -152,11 +152,11 @@ public partial class App : Application
         window.SwitchToStationRequested += () =>
         {
             // Chiudendo la finestra le radio tornano in ricezione, i rotori si fermano e le porte si liberano.
-            Restart(AppMode.Station, () => window.Close());
+            Restart(AppMode.Station, () => window.CloseWithoutExitActions());
         };
-        window.RestartRequested += () => Restart(AppMode.Base, () => window.Close());
+        window.RestartRequested += () => Restart(AppMode.Base, () => window.CloseWithoutExitActions());
         _model.Program.Relaunch = () => "--base";
-        _model.Program.ExitRequested = () => window.Close();
+        _model.Program.ExitRequested = () => window.CloseWithoutExitActions();
 
         if (screenshot != null)
         {

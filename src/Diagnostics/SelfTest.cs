@@ -147,6 +147,8 @@ public static partial class SelfTest
 
             TestVersion115(dispatcher);
 
+            await TestExitActions(dispatcher);
+
             TestAlignment(dispatcher);
 
             TestLanguages(dispatcher);

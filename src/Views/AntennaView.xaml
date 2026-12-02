@@ -72,6 +72,10 @@
                                       ToolTip="{l:T 'Ferma PTT, CW, voce e accordatore dell\'app e dei programmi finché gli elementi sono in movimento'}"/>
                         <TextBlock Text="{l:T 'Il PTT premuto sulla radio e il VOX non si possono bloccare: non trasmettere mentre vedi «in movimento».'}"
                                    Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        <ToggleButton Content="{l:T 'Ritira alla chiusura'}" IsChecked="{Binding RetractOnExit}" Margin="0,10,0,0"
+                                      ToolTip="{l:T 'Chiudendo il programma gli elementi si ritirano da soli e il programma aspetta che finiscano'}"/>
+                        <TextBlock Text="{l:T 'Alla chiusura del programma gli elementi si ritirano; per usarla di nuovo andrà estesa su una banda. Di base è spento.'}"
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
             </StackPanel>

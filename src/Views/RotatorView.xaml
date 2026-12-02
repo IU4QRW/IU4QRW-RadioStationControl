@@ -112,7 +112,9 @@
                                 <TextBox Text="{Binding ParkText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:T 'Gradi di parcheggio'}"/>
                             </DockPanel>
                             <Button Content="{l:T 'Usa la direzione attuale'}" Command="{Binding ParkHereCommand}" Margin="0,6,0,0" IsEnabled="{Binding RotatorReady, Mode=OneWay}"/>
-                            <TextBlock Text="{l:T 'Il parcheggio parte solo quando premi «Parcheggia».'}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            <TextBlock Text="{l:T 'Il parcheggio parte solo quando premi «Parcheggia», o alla chiusura del programma se l\'opzione qui sotto è attiva.'}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            <ToggleButton Content="{l:T 'Parcheggia alla chiusura'}" IsChecked="{Binding ParkOnExit}" Margin="0,8,0,0"
+                                          ToolTip="{l:T 'Chiudendo il programma il rotore va nella posizione di parcheggio e il programma aspetta che arrivi (serve la posizione di parcheggio)'}"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}" Margin="0,8,0,0">

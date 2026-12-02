@@ -226,6 +226,32 @@ public sealed class AntennaViewModel : ObservableObject, IDeviceViewModel
         }
     }
 
+    /// <summary>Chiudendo il programma gli elementi si ritirano (e il programma aspetta che finiscano).</summary>
+    public bool RetractOnExit
+    {
+        get => Settings.RetractOnExit;
+        set
+        {
+            Settings.RetractOnExit = value;
+            Raise();
+        }
+    }
+
+    /// <summary>
+    /// Alla chiusura: ritira gli elementi senza chiedere (la persona ha scelto l'opzione) e dice se sono ritirati.
+    /// Falso se non si è potuto (centralina non collegata, una radio trasmette) o se non è andata a buon fine.
+    /// </summary>
+    public async Task<bool> RetractForExitAsync()
+    {
+        if (!IsLinked) return false;
+        if (Status is { Retracted: true, Moving: false }) return true;
+        Follow = false;
+        return await MoveAsync(UltrabeamProtocol.CommandRetract, Array.Empty<byte>(), L.T("Chiusura del programma: ritiro degli elementi."));
+    }
+
+    /// <summary>Vero se gli elementi sono ritirati e fermi.</summary>
+    public bool IsRetractedAndStill => IsLinked && !IsBusy && Status is { Retracted: true };
+
     public bool BlockTransmit
     {
         get => Settings.BlockTransmit;

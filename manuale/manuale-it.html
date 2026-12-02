@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>Manuale utente — versione 1.15.1 beta · <a href="manual-en.html">English</a></p>
+<p>Manuale utente — versione 1.16.0 beta · <a href="manual-en.html">English</a></p>
 
 <nav>
 <strong>Indice</strong>
@@ -171,7 +171,7 @@
 
 <h2 id="rotore">10. Rotore</h2>
 <img src="img/it/rotore.png" alt="Rotore con la mappa azimutale">
-<p><strong>Vai</strong> a una direzione (clic sulla mappa per sceglierla, doppio clic per andarci), <strong>Antiorario / Orario</strong> girano solo finché tieni premuto (non in rete), <strong>STOP ROTORE</strong>, direzioni preferite modificabili. <strong>Parcheggia</strong> va alla posizione salvata solo quando lo premi. Fine corsa e zone vietate vanno configurati nel controller.</p>
+<p><strong>Vai</strong> a una direzione (clic sulla mappa per sceglierla, doppio clic per andarci), <strong>Antiorario / Orario</strong> girano solo finché tieni premuto (non in rete), <strong>STOP ROTORE</strong>, direzioni preferite modificabili. <strong>Parcheggia</strong> va alla posizione salvata solo quando lo premi, oppure alla chiusura del programma se attivi <strong>Parcheggia alla chiusura</strong> (di base spento; serve la posizione di parcheggio). Il programma aspetta che il rotore arrivi. Fine corsa e zone vietate vanno configurati nel controller.</p>
 <p><strong>Punta un locatore</strong>: scrivi il locatore di chi vuoi chiamare (per esempio <code>JN61fv</code>, oppure latitudine e longitudine) e premi <strong>Punta</strong> (o Invio). Il programma calcola la direzione dalla posizione dell'antenna (scritta nella sezione Mappa) e manda il rotore; sotto il campo vedi direzione e distanza. <strong>Percorso lungo</strong> usa la direzione opposta.</p>
 <p><strong>Mappa</strong>: scrivi la posizione dell'antenna (locator, per esempio <code>JN61fv</code>, oppure latitudine e longitudine) e premi Invio. <strong>Mondo</strong>, <strong>Nazione</strong>, zoom con i pulsanti o la rotella. I confini (Natural Earth) servono a orientare l'antenna, non sono una carta ufficiale.</p>
 <p><strong>In rete</strong> (controller RemoteQTH, porta 88): il controller non chiede password, quindi chiunque nella stessa rete o VPN può muovere l'antenna; se la rete cade, lo STOP parte quando torna. Il movimento in rete e via USB non è stato ancora provato su un controller vero (solo la lettura in rete).</p>
@@ -189,6 +189,8 @@
 <h2 id="manopola">12. Manopola CrowPanel (facoltativa)</h2>
 <img class="piccola" src="img/it/manopola.png" alt="Finestra della manopola">
 <p><strong>Manopola supportata</strong>: Elecrow <em>CrowPanel 1.28" HMI ESP32 Rotary Display</em> (microcontrollore ESP32-S3, schermo rotondo 240×240 GC9A01, tocco CST816D, encoder EC3501 C15H30P3 con pulsante). Al momento è l'unico modello; la finestra Manopola ne riporta la descrizione e il programma è predisposto per aggiungerne altri (serve il loro firmware, che parla lo stesso protocollo). Uno scatto fisico = un passo di sintonia; mezzo scatto non cambia nulla.</p>
+<img class="piccola" src="img/it/manopola-foto.png" alt="Foto della manopola CrowPanel in trasmissione">
+<p><em>La manopola Elecrow in funzione (foto): lo schermo rotondo mostra la radio comandata (IC-9700), il modo (USB), la frequenza, il passo di sintonia (5 kHz) e, in trasmissione, la potenza (PO) e il ROS; lo sfondo diventa rosso e i LED alla base si accendono in rosso. In ricezione al posto di PO e ROS compare l'S-meter. Girando la manopola si sintonizza, premendola si trasmette, e tenendo il dito sullo schermo si cambia il passo.</em></p>
 <p>Il CrowPanel diventa manopola VFO e pulsante PTT. Premi <strong>Manopola</strong>, attivala e premi <strong>Installa il firmware</strong> (la prima volta salva una copia del firmware di fabbrica). Girando si sintonizza; premendo si trasmette e si torna in ricezione; tenendo il dito sullo schermo circa un secondo e alzandolo quando compare «ALZA IL DITO» cambi il passo (sinistra più fine, destra più grande). Lo schermo della manopola è in italiano. Rotazione, tocco e PTT con una radio vera sono ancora da provare.</p>
 
 <h2 id="programma">13. Lingua, aggiornamenti, licenza</h2>
@@ -221,6 +223,10 @@
 
 <h2 id="note">15. Note di rilascio</h2>
 <p>Tutte le versioni sono <strong>beta</strong> finché non vengono dichiarate stabili.</p>
+<h3>1.16.0 beta</h3>
+<ul>
+<li><strong>Alla chiusura del programma</strong>, se lo scegli: <strong>Ritira alla chiusura</strong> (scheda Antenna) ritira gli elementi e <strong>Parcheggia alla chiusura</strong> (scheda Rotore) manda il rotore al parcheggio. Di base sono spenti. Il programma mostra una finestra e aspetta che finiscano (fino a 4 minuti; «Chiudi subito» smette di aspettare).</li>
+</ul>
 <h3>1.15.1 beta</h3>
 <ul>
 <li>La <strong>versione del programma della stazione remota</strong> è visibile su tutte le schede collegate (Icom, FT-991A, antenna, rotore), all'estrema destra della riga «PC remoto», e non viene più coperta dagli altri messaggi. Se è diversa dalla tua (o la stazione è precedente alla 1.15) il testo diventa giallo.</li>

@@ -12,6 +12,54 @@ namespace DualRigControl.Diagnostics;
 /// <summary>Prove della versione 1.15: S-meter in punti S, puntamento con il locatore, auto-muto, versione della stazione, modello della manopola.</summary>
 public static partial class SelfTest
 {
+    /// <summary>Alla chiusura, solo se scelto: l'antenna si ritira e il rotore va al parcheggio, e si aspetta che finiscano.</summary>
+    private static async Task TestExitActions(Dispatcher dispatcher)
+    {
+        Report.AppendLine("Alla chiusura: ritira l'antenna e parcheggia il rotore");
+        var settings = new AppSettings { Devices = new() };
+        var antennaDevice = DeviceCatalog.Create(DeviceKind.Ultrabeam, settings.Devices);
+        antennaDevice.Antenna!.Port = AntennaViewModel.Simulator;
+        settings.Devices.Add(antennaDevice);
+        var rotorDevice = DeviceCatalog.Create(DeviceKind.Rotator, settings.Devices);
+        rotorDevice.Rotor!.Link = LinkKind.Demo;
+        settings.Devices.Add(rotorDevice);
+        Check(!new AntennaSettings().RetractOnExit && !new RotorSettings().ParkOnExit, "di base alla chiusura non si muove nulla");
+
+        using var main = new MainViewModel(settings, dispatcher);
+        var antenna = (AntennaViewModel)main.Devices[0];
+        var rotor = (RotatorViewModel)main.Devices[1];
+        antenna.Connect();
+        await rotor.ConnectAsync();
+        await Until(() => antenna.IsLinked && rotor.RotatorReady, 6000);
+        await Until(() => antenna.Status is { Retracted: false, Moving: false }, 6000);
+        Check(!main.HasExitActions, "con le opzioni spente non c'è nulla da fare alla chiusura");
+
+        rotor.ParkOnExit = true;
+        Check(!main.HasExitActions && !rotor.ParkForExit(), "senza la posizione di parcheggio il rotore non viene mosso");
+        antenna.RetractOnExit = true;
+        Check(main.HasExitActions, "con «Ritira alla chiusura» acceso e l'antenna collegata la chiusura ha qualcosa da fare");
+        settings.Devices[1].Rotor!.ParkDegrees = 100;
+        Check(main.HasExitActions, "con le opzioni accese e il parcheggio impostato la chiusura ha qualcosa da fare");
+
+        var texts = new List<string>();
+        var finished = await main.RunExitActionsAsync(texts.Add, CancellationToken.None);
+        Check(finished && antenna.Status is { Retracted: true } && !antenna.IsBusy && rotor.IsParked && rotor.AzimuthText == "100°",
+            $"alla chiusura l'antenna è ritirata e il rotore è a 100° ({texts.LastOrDefault()})");
+
+        // «Chiudi subito» smette di aspettare.
+        antenna.Disconnect();
+        antenna.Connect();
+        await Until(() => antenna.IsLinked, 6000);
+        rotor.GoTo(10);
+        await Until(() => rotor.AzimuthText == "10°", 8000);
+        using var cancel = new CancellationTokenSource(1800);
+        var started = Environment.TickCount64;
+        var early = await main.RunExitActionsAsync(_ => { }, cancel.Token);
+        Check(Environment.TickCount64 - started < 6000, "«Chiudi subito» non aspetta la fine del movimento" + (early ? " (era già finito)" : ""));
+        rotor.StopRotor();
+        main.StopAll();
+    }
+
     private static void TestVersion115(Dispatcher dispatcher)
     {
         Report.AppendLine("Versione 1.15");

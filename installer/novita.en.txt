@@ -1,2 +1,2 @@
-• The base always shows, on every connected tab (Icom, FT-991A, antenna, rotator), the remote station's program version, and flags it in yellow if it differs from yours.
-• Seeing it needs 1.15 on the station too. Compatible with 1.14 and 1.15.0.
+• Options "Retract on close" (antenna) and "Park on close" (rotator): closing the program retracts the elements and sends the rotator to its park position, waiting for them to finish. Off by default.
+• Compatible with 1.14 and 1.15.

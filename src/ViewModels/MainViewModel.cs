@@ -307,6 +307,59 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         foreach (var device in Devices.OrderBy(d => d is RadioViewModel ? 1 : 0)) device.StopAll();
     }
 
+    // ---------- Alla chiusura: ritira le antenne e parcheggia i rotori (solo se scelto) ----------
+
+    /// <summary>Quanto si aspetta al massimo che antenne e rotori finiscano (poi si chiude comunque).</summary>
+    public const int ExitActionsLimitMs = 4 * 60 * 1000;
+
+    private IEnumerable<AntennaViewModel> AntennasToRetract() => Antennas.Where(a => a.RetractOnExit && a.IsLinked);
+
+    private IEnumerable<RotatorViewModel> RotorsToPark() =>
+        Devices.OfType<RotatorViewModel>().Where(r => r.ParkOnExit && r.RotatorReady && r.Device.Rotor?.ParkDegrees != null);
+
+    /// <summary>Vero se chiudendo c'è qualcosa da ritirare o parcheggiare.</summary>
+    public bool HasExitActions => AntennasToRetract().Any() || RotorsToPark().Any();
+
+    /// <summary>
+    /// Alla chiusura: prima le radio tornano in ricezione, poi le antenne scelte si ritirano e i rotori scelti vanno
+    /// al parcheggio, e si aspetta che finiscano. <paramref name="progress"/> riceve il testo da mostrare.
+    /// Restituisce vero se tutto è finito; falso se si è scaduto il tempo, annullato o un comando non è partito.
+    /// </summary>
+    public async Task<bool> RunExitActionsAsync(Action<string> progress, CancellationToken cancel)
+    {
+        // Le radio in ricezione prima di muovere l'antenna (che altrimenti rifiuta, se una trasmette).
+        foreach (var device in Devices.Where(d => d is not RotatorViewModel and not AntennaViewModel)) device.StopAll();
+        await Task.Delay(500, CancellationToken.None);
+        var antennas = AntennasToRetract().ToList();
+        var rotors = RotorsToPark().ToList();
+        var everythingStarted = true;
+        foreach (var antenna in antennas)
+        {
+            progress(L.F($"Ritiro degli elementi: {antenna.TabName}…"));
+            if (!await antenna.RetractForExitAsync()) everythingStarted = false;
+        }
+        foreach (var rotor in rotors)
+        {
+            progress(L.F($"Parcheggio del rotore: {rotor.TabName}…"));
+            if (!rotor.ParkForExit()) everythingStarted = false;
+        }
+        var started = Environment.TickCount64;
+        // Si aspetta che il movimento sia davvero cominciato (lo stato arriva con qualche istante di ritardo).
+        await Task.Delay(1500, CancellationToken.None);
+        while (!cancel.IsCancellationRequested && Environment.TickCount64 - started < ExitActionsLimitMs)
+        {
+            // Un apparato che non risponde più non si aspetta: non finirebbe mai.
+            var waiting = antennas.Where(a => a.IsLinked && !a.IsRetractedAndStill).Select(a => a.TabName)
+                .Concat(rotors.Where(r => r.RotatorReady && !r.IsParked).Select(r => r.TabName)).ToList();
+            if (waiting.Count == 0) return everythingStarted;
+            var names = string.Join(", ", waiting);
+            progress(L.F($"Aspetto che finiscano: {names}…"));
+            try { await Task.Delay(500, cancel); }
+            catch (OperationCanceledException) { break; }
+        }
+        return false;
+    }
+
     public void ConnectAtStartup()
     {
         foreach (var device in Devices) device.ConnectAtStartup();

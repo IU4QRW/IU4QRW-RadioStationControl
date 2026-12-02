@@ -1,0 +1,21 @@
+<Window x:Class="DualRigControl.Views.ExitActionsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:DualRigControl.Localization"
+        Title="{l:T 'Chiusura: antenne e rotori'}" Width="480" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="12.5" UseLayoutRounding="True">
+    <!-- Alla chiusura, con l'opzione scelta: si aspetta che le antenne si ritirino e i rotori arrivino al parcheggio. -->
+    <Border Padding="18">
+        <StackPanel>
+            <TextBlock Text="{l:T 'Prima di chiudere il programma'}" FontSize="15" FontWeight="Bold"/>
+            <TextBlock x:Name="Message" TextWrapping="Wrap" Margin="0,10,0,0"/>
+            <ProgressBar IsIndeterminate="True" Height="8" Margin="0,12,0,0" Background="{StaticResource ControlBrush}" BorderBrush="{StaticResource LineBrush}"
+                         Foreground="#38BDF8"/>
+            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,10,0,0"
+                       Text="{l:T 'Il ritiro e il parcheggio possono durare qualche minuto. Con «Chiudi subito» il programma si chiude senza aspettare: antenne e rotori continuano da soli, a meno che il collegamento non li fermi.'}"/>
+            <Button Content="{l:T 'Chiudi subito'}" HorizontalAlignment="Right" Margin="0,14,0,0" MinWidth="110" Click="SkipClicked"/>
+        </StackPanel>
+    </Border>
+</Window>

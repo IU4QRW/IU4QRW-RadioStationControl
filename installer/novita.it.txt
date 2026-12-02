@@ -1,2 +1,2 @@
-• La base mostra sempre, su tutte le schede collegate (Icom, FT-991A, antenna, rotore), la versione del programma della stazione remota, e la segnala in giallo se è diversa dalla tua.
-• Per vederla serve la 1.15 anche sulla stazione. Compatibile con la 1.14 e la 1.15.0.
+• Opzioni «Ritira alla chiusura» (antenna) e «Parcheggia alla chiusura» (rotore): chiudendo il programma ritira gli elementi e manda il rotore al parcheggio, aspettando che finiscano. Di base spente.
+• Compatibile con la 1.14 e la 1.15.
