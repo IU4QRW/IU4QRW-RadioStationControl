@@ -96,6 +96,9 @@
                 <Button Content="{l:T 'Registro'}" Click="NetworkLogClicked" MinWidth="0" Height="30" Padding="9,0"
                         ToolTip="{l:T 'Mostra nel Blocco note i passaggi dell\'ultimo collegamento di rete (senza utente e password)'}"/>
             </WrapPanel>
+
+            <!-- Rotori associati a questa radio: puntamento senza cambiare scheda (solo se ce n'è almeno uno). -->
+            <v:RotorWidgets Margin="20,6,0,0"/>
         </StackPanel>
     </Border>
 </UserControl>

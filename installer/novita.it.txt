@@ -1,2 +1,2 @@
-• Stazione remota: cerca una versione nuova all'avvio e poi a intervalli che scegli in «Programma» (ogni ora, 2, 3, 6 di base, 12, 24, 48 ore, oppure solo all'avvio). Ogni controllo è nel registro della stazione e «Programma» mostra l'ora dell'ultimo. Se l'installazione automatica non parte, lo dice vicino all'orologio.
-• Compatibile con la 1.14 e la 1.15.
+• Rotore: «Radio associate» (una o più per rotore, e più rotori per radio). Nella scheda di ogni radio associata compare un piccolo comando di puntamento (◀ 10°, 10° ▶, gradi + Vai, STOP), senza cambiare scheda.
+• In più, dalla 1.17: «Spegni a chiusura» per le radio e le altre novità non ancora pubblicate. Compatibile con la 1.14 e successive.

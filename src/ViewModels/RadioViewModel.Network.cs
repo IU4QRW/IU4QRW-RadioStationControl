@@ -484,6 +484,9 @@ public sealed partial class RadioViewModel
         set => _tabSelected = value;
     }
 
+    /// <summary>I rotori associati a questa radio: sotto la barra di collegamento compare un widget per ognuno.</summary>
+    public RotorAssociations Rotors { get; } = new();
+
     /// <summary>Vero se in questo momento l'audio ricevuto non va agli altoparlanti.</summary>
     private bool AudioSilenced => Settings.RxMuted || (Settings.AutoMuteUnselected && !_tabSelected);
 

@@ -48,6 +48,29 @@
                             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{Binding ProtectionText, Mode=OneWay}"/>
                         </StackPanel>
                     </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,8,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{l:T 'RADIO ASSOCIATE'}" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                       Text="{l:T 'Spunta le radio che usano questo rotore: nella loro scheda compare un piccolo comando di puntamento.'}"/>
+                            <ItemsControl ItemsSource="{Binding RadioLinks, Mode=OneWay}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding Name, Mode=OneWay}" IsChecked="{Binding IsLinked}" Foreground="{StaticResource TextBrush}" Margin="0,2,0,0"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock TextWrapping="Wrap" Text="{l:T 'Non ci sono radio: aggiungile in ⚙ Dispositivi.'}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasRadios}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
 

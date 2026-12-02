@@ -26,6 +26,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         foreach (var antenna in Antennas) antenna.RadiosChanged();
         Settings.SelectedTab = Math.Clamp(Settings.SelectedTab, 0, Math.Max(0, Devices.Count - 1));
         UpdateTabSelection();
+        RefreshRotorLinks();
         StopAllCommand = new RelayCommand(StopAll);
         Settings.Knob ??= new KnobSettings();
         // La manopola comanda la radio della scheda aperta; sulle altre schede resta l'ultima radio.
@@ -121,6 +122,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             case DeviceKind.Rotator:
                 var rotor = new RotatorViewModel(device, Settings, _dispatcher);
                 rotor.PortUsedElsewhere = port => UsedByOther(rotor, port);
+                rotor.RadiosProvider = RadiosForRotors;
+                rotor.RadioLinksChanged += UpdateRotorLinks;
                 model = rotor;
                 break;
             case DeviceKind.Ultrabeam:
@@ -287,8 +290,30 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (Devices[i] is IAutoMuteDevice device) device.IsTabSelected = i == Settings.SelectedTab;
     }
 
+    /// <summary>Le radio per la scheda del rotore (Icom e FT-991A), con il nome della loro scheda.</summary>
+    private IEnumerable<(string Id, string Name)> RadiosForRotors() =>
+        Devices.Where(d => d is RadioViewModel or YaesuViewModel).Select(d => (d.Device.Id, d.TabName));
+
+    /// <summary>Ogni radio mostra i rotori che le sono associati (il widget di puntamento compare solo se ce n'è almeno uno).</summary>
+    private void UpdateRotorLinks()
+    {
+        var rotors = Devices.OfType<RotatorViewModel>().ToList();
+        foreach (var radio in Devices.OfType<IRotorAssociated>())
+        {
+            var id = ((IDeviceViewModel)radio).Device.Id;
+            radio.Rotors.Set(rotors.Where(r => r.IsAssociatedWith(id)).ToList());
+        }
+    }
+
+    private void RefreshRotorLinks()
+    {
+        foreach (var rotor in Devices.OfType<RotatorViewModel>()) rotor.RefreshRadioLinks();
+        UpdateRotorLinks();
+    }
+
     private void DevicesChanged()
     {
+        RefreshRotorLinks();
         UpdateTabSelection();
         foreach (var antenna in Antennas) antenna.RadiosChanged();
         Raise(nameof(HasNoDevices));
@@ -317,8 +342,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private IEnumerable<RotatorViewModel> RotorsToPark() =>
         Devices.OfType<RotatorViewModel>().Where(r => r.ParkOnExit && r.RotatorReady && r.Device.Rotor?.ParkDegrees != null);
 
-    /// <summary>Vero se chiudendo c'è qualcosa da ritirare o parcheggiare.</summary>
-    public bool HasExitActions => AntennasToRetract().Any() || RotorsToPark().Any();
+    private IEnumerable<IDeviceViewModel> RadiosToPowerOff() => Devices.Where(d =>
+        d is RadioViewModel { PowerOffOnExit: true, IsOnline: true } or YaesuViewModel { PowerOffOnExit: true, IsOnline: true });
+
+    /// <summary>Vero se chiudendo c'è qualcosa da ritirare, parcheggiare o spegnere.</summary>
+    public bool HasExitActions => AntennasToRetract().Any() || RotorsToPark().Any() || RadiosToPowerOff().Any();
+
+    private static Task<bool> PowerOffAsync(IDeviceViewModel radio) => radio switch
+    {
+        RadioViewModel icom => icom.PowerOffForExitAsync(),
+        YaesuViewModel yaesu => yaesu.PowerOffForExitAsync(),
+        _ => Task.FromResult(false),
+    };
 
     /// <summary>
     /// Alla chiusura: prima le radio tornano in ricezione, poi le antenne scelte si ritirano e i rotori scelti vanno
@@ -342,6 +377,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             progress(L.F($"Parcheggio del rotore: {rotor.TabName}…"));
             if (!rotor.ParkForExit()) everythingStarted = false;
+        }
+        // Poi le radio scelte si spengono (è rapido: si fa anche se poi si preme «Chiudi subito»).
+        foreach (var radio in RadiosToPowerOff().ToList())
+        {
+            progress(L.F($"Spegnimento della radio: {radio.TabName}…"));
+            if (!await PowerOffAsync(radio)) everythingStarted = false;
         }
         var started = Environment.TickCount64;
         // Si aspetta che il movimento sia davvero cominciato (lo stato arriva con qualche istante di ritardo).

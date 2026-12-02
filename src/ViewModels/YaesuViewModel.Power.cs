@@ -32,6 +32,28 @@ public sealed partial class YaesuViewModel
         Link?.Send("power", value: 1);
     }
 
+    /// <summary>Chiudendo il programma la radio viene spenta (di base no).</summary>
+    public bool PowerOffOnExit
+    {
+        get => _yaesu.PowerOffOnExit;
+        set { _yaesu.PowerOffOnExit = value; Raise(); }
+    }
+
+    /// <summary>
+    /// Alla chiusura: spegne la radio senza chiedere (la persona ha scelto l'opzione) e aspetta, fino a 10 secondi,
+    /// che la radio non risponda più. Falso se non si può spegnere o non si è spenta in tempo.
+    /// </summary>
+    public async Task<bool> PowerOffForExitAsync()
+    {
+        if (!CanPowerOff) return false;
+        SetTransmit(false);
+        Status = L.T("Chiusura del programma: spegnimento della radio.");
+        Link?.Send("power", value: 0);
+        var started = Environment.TickCount64;
+        while (IsOnline && Environment.TickCount64 - started < 10_000) await Task.Delay(200);
+        return !IsOnline;
+    }
+
     public void PowerOff()
     {
         if (!CanPowerOff) return;

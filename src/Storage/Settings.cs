@@ -57,6 +57,8 @@ public sealed class RadioSettings : IStationAddress
     public bool RxMuted { get; set; }
     /// <summary>Silenzia da solo l'audio di questa radio quando la sua scheda non è quella aperta.</summary>
     public bool AutoMuteUnselected { get; set; }
+    /// <summary>Chiudendo il programma la radio viene spenta (di base no).</summary>
+    public bool PowerOffOnExit { get; set; }
     public int BaudRate { get; set; } = 115200;
     public int Address { get; set; }
     /// <summary>Modello per cui valgono queste impostazioni: se cambia, l'indirizzo torna quello previsto.</summary>
@@ -173,6 +175,8 @@ public sealed class YaesuSettings : ILinkSettings, IStationAddress
     public bool RxMuted { get; set; }
     /// <summary>Silenzia da solo l'audio di questa radio quando la sua scheda non è quella aperta.</summary>
     public bool AutoMuteUnselected { get; set; }
+    /// <summary>Chiudendo il programma la radio viene spenta (di base no).</summary>
+    public bool PowerOffOnExit { get; set; }
     /// <summary>Passo di sintonia in Hz.</summary>
     public int TuneStep { get; set; } = 100;
     /// <summary>Usato solo per leggere le impostazioni della versione 1.1 (il rotore ora è un dispositivo).</summary>
@@ -206,6 +210,8 @@ public sealed class RotorSettings : ILinkSettings, IStationAddress, INetworkLink
     public int? ParkDegrees { get; set; }
     /// <summary>Chiudendo il programma il rotore va nella posizione di parcheggio (di base no).</summary>
     public bool ParkOnExit { get; set; }
+    /// <summary>Gli id delle radio associate a questo rotore: nella loro scheda compare il widget di puntamento.</summary>
+    public List<string> RadioIds { get; set; } = new();
     /// <summary>Dove si trova l'antenna di questo rotore, per la mappa: un locator o «latitudine, longitudine».</summary>
     public string Position { get; set; } = "";
     /// <summary>Lo zoom della mappa: raggio in km (0 = il mondo intero).</summary>

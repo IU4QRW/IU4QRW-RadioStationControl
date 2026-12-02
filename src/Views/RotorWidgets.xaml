@@ -1,0 +1,37 @@
+<UserControl x:Class="DualRigControl.Views.RotorWidgets"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization">
+    <!-- Sotto la barra di collegamento di una radio: per ogni rotore associato un piccolo comando di puntamento,
+         così non serve cambiare scheda. Compare solo se alla radio è associato almeno un rotore. -->
+    <ItemsControl ItemsSource="{Binding Rotors.Items, Mode=OneWay}" Focusable="False"
+                  Visibility="{Binding Rotors.HasAny, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <StackPanel Orientation="Horizontal" Height="30" Margin="0,0,18,0" ToolTip="{Binding RotatorStatus, Mode=OneWay}">
+                    <TextBlock Text="{Binding TabName, Mode=OneWay}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="{Binding AzimuthText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="17" VerticalAlignment="Center"
+                               MinWidth="46" Margin="0,0,8,0"/>
+                    <StackPanel Orientation="Horizontal" IsEnabled="{Binding RotatorReady, Mode=OneWay}">
+                        <Button Content="◀ 10°" Command="{Binding NudgeCommand}" CommandParameter="-10" Style="{StaticResource Small}" MinWidth="0" Padding="7,0"
+                                ToolTip="{l:T 'Gira di 10° in senso antiorario'}"/>
+                        <Button Content="10° ▶" Command="{Binding NudgeCommand}" CommandParameter="10" Style="{StaticResource Small}" MinWidth="0" Padding="7,0" Margin="4,0,0,0"
+                                ToolTip="{l:T 'Gira di 10° in senso orario'}"/>
+                        <TextBox Width="46" Margin="8,0,0,0" VerticalContentAlignment="Center" Text="{Binding TargetText, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="{l:T 'Direzione in gradi'}" ToolTip="{l:T 'Direzione in gradi, poi Vai (o Invio)'}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding GoToCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <Button Content="{l:T 'Vai'}" Command="{Binding GoToCommand}" Style="{StaticResource Small}" MinWidth="0" Padding="9,0" Margin="4,0,0,0"/>
+                    </StackPanel>
+                    <Button Content="STOP" Command="{Binding RotorStopCommand}" Style="{StaticResource Small}" MinWidth="0" Padding="9,0" Margin="8,0,0,0"
+                            Background="#4A1F24" BorderBrush="{StaticResource DangerBrush}" ToolTip="{l:T 'Ferma il rotore'}"/>
+                </StackPanel>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

@@ -59,7 +59,7 @@ public sealed class YaesuMemory : ObservableObject
 }
 
 /// <summary>La scheda di una FT-991A: collegata a questo PC o a una stazione remota.</summary>
-public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadio, ICatRadio, IHasCatPorts, IPcAudio, IAutoMuteDevice
+public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadio, ICatRadio, IHasCatPorts, IPcAudio, IAutoMuteDevice, IRotorAssociated
 {
     /// <summary>Dopo un comando dato da qui, per un momento non si rilegge quel valore dalla stazione.</summary>
     private const int HoldOffMs = 1200;
@@ -726,6 +726,9 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
         get => _tabSelected;
         set => _tabSelected = value;
     }
+
+    /// <summary>I rotori associati a questa radio: sotto la barra di collegamento compare un widget per ognuno.</summary>
+    public RotorAssociations Rotors { get; } = new();
 
     /// <summary>Apre il microfono per vedere il livello, senza trasmettere nulla.</summary>
     public bool MicrophoneTest

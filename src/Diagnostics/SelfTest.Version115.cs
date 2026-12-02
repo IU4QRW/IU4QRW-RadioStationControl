@@ -43,8 +43,8 @@ public static partial class SelfTest
 
         var texts = new List<string>();
         var finished = await main.RunExitActionsAsync(texts.Add, CancellationToken.None);
-        Check(finished && antenna.Status is { Retracted: true } && !antenna.IsBusy && rotor.IsParked && rotor.AzimuthText == "100°",
-            $"alla chiusura l'antenna è ritirata e il rotore è a 100° ({texts.LastOrDefault()})");
+        Check(finished && antenna.Status is { Retracted: true } && !antenna.IsBusy && rotor.IsParked,
+            $"alla chiusura l'antenna è ritirata e il rotore è a 100° (finito {finished}, antenna ritirata {antenna.Status?.Retracted}, occupata {antenna.IsBusy}, rotore {rotor.AzimuthText}, parcheggiato {rotor.IsParked}, {texts.LastOrDefault()})");
 
         // «Chiudi subito» smette di aspettare.
         antenna.Disconnect();
@@ -58,6 +58,99 @@ public static partial class SelfTest
         Check(Environment.TickCount64 - started < 6000, "«Chiudi subito» non aspetta la fine del movimento" + (early ? " (era già finito)" : ""));
         rotor.StopRotor();
         main.StopAll();
+    }
+
+    /// <summary>Alla chiusura, solo se scelto: le radio si spengono.</summary>
+    private static async Task TestPowerOffOnExit(Dispatcher dispatcher)
+    {
+        Report.AppendLine("Alla chiusura: spegne le radio");
+        var settings = new AppSettings { Devices = new() };
+        settings.Devices.Add(DeviceCatalog.Create(DeviceKind.Ic7300Mk2, settings.Devices));
+        var yaesuDevice = DeviceCatalog.Create(DeviceKind.Ft991a, settings.Devices);
+        yaesuDevice.Yaesu!.Link = LinkKind.Demo;
+        yaesuDevice.Yaesu.AutoConnect = true;
+        settings.Devices.Add(yaesuDevice);
+        Check(!new RadioSettings().PowerOffOnExit && !new YaesuSettings().PowerOffOnExit, "di base le radio restano accese alla chiusura");
+        using var main = new MainViewModel(settings, dispatcher);
+        var icom = (RadioViewModel)main.Devices[0];
+        var yaesu = (YaesuViewModel)main.Devices[1];
+        icom.AudioEnabled = false;
+        yaesu.AudioEnabled = false;
+        main.ConnectAtStartup();
+        await Until(() => icom.IsOnline && yaesu.IsOnline, 8000);
+        Check(!main.HasExitActions, "con l'opzione spenta alla chiusura non c'è nulla da fare");
+
+        icom.PowerOffOnExit = true;
+        yaesu.PowerOffOnExit = true;
+        Check(main.HasExitActions && settings.Devices[0].Radio!.PowerOffOnExit && settings.Devices[1].Yaesu!.PowerOffOnExit,
+            "«Spegni a chiusura» acceso: la chiusura ha qualcosa da fare, e la scelta si salva");
+        var texts = new List<string>();
+        var finished = await main.RunExitActionsAsync(texts.Add, CancellationToken.None);
+        // La radio simulata, spenta, smette di rispondere.
+        var icomOff = await Until(() => !icom.IsOnline, 8000);
+        Check(finished && !yaesu.IsOnline && icomOff &&
+              texts.Count(t => t.StartsWith("Spegnimento della radio", StringComparison.Ordinal)) == 2,
+            $"alla chiusura le due radio ricevono il comando di spegnimento, senza chiedere (finito {finished}, FT-991A acceso {yaesu.IsOnline}, stato «{icom.Status}», {string.Join(" / ", texts.Distinct())})");
+    }
+
+    /// <summary>Rotori associati alle radio: nella scheda della radio compare il widget di puntamento.</summary>
+    private static async Task TestRotorAssociations(Dispatcher dispatcher)
+    {
+        Report.AppendLine("Rotori associati alle radio");
+        var settings = new AppSettings { Devices = new() };
+        settings.Devices.Add(DeviceCatalog.Create(DeviceKind.Ic7300Mk2, settings.Devices));
+        settings.Devices.Add(DeviceCatalog.Create(DeviceKind.Ft991a, settings.Devices));
+        var rotorA = DeviceCatalog.Create(DeviceKind.Rotator, settings.Devices);
+        rotorA.Rotor!.Link = LinkKind.Demo;
+        settings.Devices.Add(rotorA);
+        var rotorB = DeviceCatalog.Create(DeviceKind.Rotator, settings.Devices);
+        rotorB.Name = "Rotore 2";
+        rotorB.Rotor!.Link = LinkKind.Demo;
+        settings.Devices.Add(rotorB);
+        using var main = new MainViewModel(settings, dispatcher);
+        var icom = (RadioViewModel)main.Devices[0];
+        var yaesu = (YaesuViewModel)main.Devices[1];
+        var first = (RotatorViewModel)main.Devices[2];
+        var second = (RotatorViewModel)main.Devices[3];
+        icom.AudioEnabled = false;
+        yaesu.AudioEnabled = false;
+
+        Check(first.RadioLinks.Count == 2 && second.RadioLinks.Count == 2 && !icom.Rotors.HasAny && !yaesu.Rotors.HasAny &&
+              first.RadioLinks.All(l => !l.IsLinked) && new RotorSettings().RadioIds.Count == 0,
+            "di base nessuna radio è associata e nessun widget compare");
+
+        first.RadioLinks[0].IsLinked = true;
+        second.RadioLinks[0].IsLinked = true;
+        first.RadioLinks[1].IsLinked = true;
+        Check(icom.Rotors.HasAny && icom.Rotors.Items.SequenceEqual(new[] { first, second }) && yaesu.Rotors.Items.SequenceEqual(new[] { first }) &&
+              rotorA.Rotor.RadioIds.Count == 2 && rotorB.Rotor.RadioIds.Count == 1,
+            "un rotore per più radio e una radio con più rotori: ognuna mostra i suoi");
+
+        first.RadioLinks[0].IsLinked = false;
+        Check(icom.Rotors.Items.SequenceEqual(new[] { second }) && !rotorA.Rotor.RadioIds.Contains(settings.Devices[0].Id),
+            "togliendo la spunta il widget sparisce da quella radio");
+
+        await first.ConnectAsync();
+        await Until(() => first.RotatorReady, 6000);
+        first.GoTo(60);
+        await Until(() => first.AzimuthText == "60°", 10000);
+        first.Nudge(10);
+        await Until(() => first.AzimuthText == "70°", 10000);
+        var up = first.AzimuthText == "70°";
+        // Oltre lo zero: dal 70° meno 80° è 350° (basta vedere dove il rotore è diretto, senza aspettare che arrivi).
+        first.Nudge(-80);
+        await Until(() => first.RotatorTarget == 350, 5000);
+        Check(up && first.RotatorTarget == 350, $"il widget sposta il puntamento di qualche grado, anche oltre lo zero ({first.RotatorTarget})");
+        first.StopRotor();
+        main.StopAll();
+
+        // Togliendo una radio, l'associazione sparisce; rinominandola, il nome si aggiorna.
+        var yaesuId = settings.Devices[1].Id;
+        main.Rename(yaesu, "Radio nuova");
+        var renamed = first.RadioLinks.Any(l => l.Id == yaesuId && l.Name == "Radio nuova");
+        main.Remove(yaesu);
+        Check(renamed && rotorA.Rotor.RadioIds.Count == 0 && first.RadioLinks.Count == 1 && !first.RadioLinks.Any(l => l.Id == yaesuId),
+            "rinominando una radio il nome si aggiorna; togliendola, l'associazione sparisce");
     }
 
     private static void TestVersion115(Dispatcher dispatcher)

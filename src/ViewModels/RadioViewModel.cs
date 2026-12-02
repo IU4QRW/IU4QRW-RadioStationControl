@@ -12,7 +12,7 @@ namespace DualRigControl.ViewModels;
 public enum LinkState { Off, Waiting, Online }
 
 /// <summary>Tutto ciò che riguarda una radio: collegamento, stato, comandi.</summary>
-public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel, IAntennaRadio, IHasCatPorts, IPcAudio, IAutoMuteDevice
+public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel, IAntennaRadio, IHasCatPorts, IPcAudio, IAutoMuteDevice, IRotorAssociated
 {
     private readonly Dispatcher _dispatcher;
     private readonly AppSettings _app;
@@ -427,6 +427,32 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
         SetTransmit(false);
         _client.Post(new byte[] { 0x18, 0x00 });
         Status = L.T("Comando di spegnimento inviato.");
+    }
+
+    /// <summary>Chiudendo il programma la radio viene spenta (di base no).</summary>
+    public bool PowerOffOnExit
+    {
+        get => Settings.PowerOffOnExit;
+        set
+        {
+            Settings.PowerOffOnExit = value;
+            Raise();
+        }
+    }
+
+    /// <summary>
+    /// Alla chiusura: spegne la radio senza chiedere (la persona ha scelto l'opzione) e aspetta che il comando sia partito.
+    /// Falso se la radio non è collegata.
+    /// </summary>
+    public async Task<bool> PowerOffForExitAsync()
+    {
+        var client = _client;
+        if (client == null || LinkState != LinkState.Online) return false;
+        SetTransmit(false);
+        client.Post(new byte[] { 0x18, 0x00 });
+        Status = L.T("Chiusura del programma: spegnimento della radio.");
+        await Task.Run(() => client.Flush(1500));
+        return true;
     }
 
     private void SendCommand(byte[] body, string? key = null) => _client?.Post(body, key);

@@ -1,2 +1,2 @@
-• Remote station: looks for a new version at startup and then at intervals you choose in "Program" (every hour, 2, 3, 6 by default, 12, 24, 48 hours, or only at startup). Each check is in the station log and "Program" shows the time of the last one. If automatic installation does not start, it says so next to the clock.
-• Compatible with 1.14 and 1.15.
+• Rotator: "Associated radios" (one or more per rotator, and several rotators per radio). On the tab of each associated radio a small pointing control appears (◀ 10°, 10° ▶, degrees + Go, STOP), without changing tabs.
+• Also, since 1.17: "Power off on close" for radios and the other news not yet published. Compatible with 1.14 and later.

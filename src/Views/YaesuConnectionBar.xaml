@@ -75,6 +75,9 @@
                           IsEnabled="{Binding IsClosed, Mode=OneWay}" AutomationProperties.Name="{l:T 'Audio verso la radio'}"/>
                 <Slider Width="72" Maximum="100" Value="{Binding ToRadioLevel}" Margin="6,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Livello verso la radio'}" ToolTip="{l:T 'Livello verso la radio'}"/>
             </WrapPanel>
+
+            <!-- Rotori associati a questa radio: puntamento senza cambiare scheda (solo se ce n'è almeno uno). -->
+            <v:RotorWidgets Margin="20,6,0,0"/>
         </StackPanel>
     </Border>
 </UserControl>

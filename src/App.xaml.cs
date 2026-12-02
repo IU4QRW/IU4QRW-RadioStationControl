@@ -228,7 +228,8 @@ public partial class App : Application
             settings.Devices.Add(device);
             return device;
         }
-        var ic9700 = Add(DeviceKind.Ic9700).Radio!;
+        var ic9700Device = Add(DeviceKind.Ic9700);
+        var ic9700 = ic9700Device.Radio!;
         ic9700.CatPorts = new()
         {
             new() { Program = L.T("Registro di stazione"), ProgramPort = "COM21" },
@@ -243,12 +244,15 @@ public partial class App : Application
             ic9700.NetUser = "operatore";
         }
         var mk2 = Add(DeviceKind.Ic7300Mk2);
-        var yaesu = Add(DeviceKind.Ft991a).Yaesu!;
+        var yaesuDevice = Add(DeviceKind.Ft991a);
+        var yaesu = yaesuDevice.Yaesu!;
         yaesu.Link = LinkKind.Demo;
         yaesu.AutoConnect = true;
         var rotor = Add(DeviceKind.Rotator).Rotor!;
         rotor.Link = LinkKind.Demo;
         rotor.AutoConnect = true;
+        // Il rotore è associato alla IC-9700 e alla FT-991A: nelle loro schede compare il piccolo comando di puntamento.
+        rotor.RadioIds = new() { ic9700Device.Id, yaesuDevice.Id };
         // Una posizione di esempio (Roma) per vedere la mappa.
         rotor.Position = "JN61fv";
         rotor.MapRangeKm = mapRange;

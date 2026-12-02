@@ -149,6 +149,10 @@ public static partial class SelfTest
 
             await TestExitActions(dispatcher);
 
+            await TestPowerOffOnExit(dispatcher);
+
+            await TestRotorAssociations(dispatcher);
+
             TestAlignment(dispatcher);
 
             TestLanguages(dispatcher);
