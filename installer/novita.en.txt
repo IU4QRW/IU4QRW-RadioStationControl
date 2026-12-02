@@ -1,1 +1,3 @@
-• Updates: the new version is also found when GitHub's release list is late, and anyone who never touched "Also beta versions" still gets betas until a stable version exists (before, they could see nothing).
+• Radio audio (on every radio, off by default): the radio's speaker and microphone are used instead of the PC's.
+• Knob firmware 1.5.0 (Knob → Update firmware): the texts the knob draws follow the program's language, Italian or English.
+• Tabs: a disconnected device always shows "DISCONNECTED".

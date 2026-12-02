@@ -355,6 +355,26 @@ public static partial class SelfTest
             "il pulsante «Menu audio auto» c'è solo con il cavo USB e un modello con i codici dal manuale; la scelta resta");
     }
 
+    /// <summary>Audio del PC o della radio: la scelta c'è su Icom e FT-991A, di base è il PC e si salva.</summary>
+    private static void TestRadioAudioChoice(Dispatcher dispatcher)
+    {
+        Report.AppendLine("Audio: PC o radio");
+        var app = new AppSettings { Devices = new() };
+        var icomSettings = new RadioSettings { Port = "COM9" };
+        using var icom = new RadioViewModel(RadioProfile.Ic9700(), icomSettings, app, dispatcher) { AudioEnabled = false };
+        var icomDefault = !icom.UseRadioAudio && !icomSettings.UseRadioAudio;
+        icom.UseRadioAudio = true;
+        var icomOn = icom.UseRadioAudio && icomSettings.UseRadioAudio && !icom.IsMicrophoneLive;
+        icom.UseRadioAudio = false;
+        var yaesuDevice = DeviceCatalog.Create(DeviceKind.Ft991a, app.Devices);
+        using var yaesu = new YaesuViewModel(yaesuDevice, app, dispatcher) { AudioEnabled = false };
+        var yaesuDefault = !yaesu.UseRadioAudio && !yaesuDevice.Yaesu!.UseRadioAudio;
+        yaesu.UseRadioAudio = true;
+        var yaesuOn = yaesu.UseRadioAudio && yaesuDevice.Yaesu!.UseRadioAudio;
+        Check(icomDefault && icomOn && !icom.UseRadioAudio && yaesuDefault && yaesuOn && !new RadioSettings().UseRadioAudio && !new YaesuSettings().UseRadioAudio,
+            "audio: di base altoparlante e microfono del PC; «Audio radio» passa a quelli della radio (Icom e FT-991A) e la scelta si salva");
+    }
+
     private static void TestInstallScope()
     {
         Report.AppendLine("Installazione solo per l'utente o per tutti");

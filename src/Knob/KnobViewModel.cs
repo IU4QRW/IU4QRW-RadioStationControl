@@ -244,6 +244,9 @@ public sealed partial class KnobViewModel : ObservableObject, IDisposable
                 RaiseLink();
             }
             _lastShow = "";
+            // La lingua scelta nel programma vale anche per i testi che disegna la manopola.
+            if (Version.TryParse(_deviceVersion, out var hello) && hello >= KnobProtocol.LanguageFirmware)
+                _link.Send(KnobProtocol.Language(L.Language));
             return;
         }
         _heard = true;

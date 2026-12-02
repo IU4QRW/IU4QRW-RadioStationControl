@@ -636,7 +636,7 @@ public static partial class SelfTest
         await Until(() => !model.IsTransmitting, 3000);
         Check(before && !model.IsTransmitting, "spegnendo la porta che trasmetteva si torna in ricezione");
         model.Disconnect();
-        Check(!model.IsOpen && model.FrequencyText == "—" && model.BadgeText == "SPENTA", "scollegata");
+        Check(!model.IsOpen && model.FrequencyText == "—" && model.BadgeText == "SCOLLEGATA", "scollegata");
     }
 
     private static async Task TestRotorTab(Dispatcher dispatcher)
@@ -681,7 +681,7 @@ public static partial class SelfTest
         model.ParkHereCommand.Execute(null);
         Check(device.Rotor.ParkDegrees == 48, "«Usa la direzione attuale»");
         model.Disconnect();
-        Check(!model.IsOpen && model.AzimuthText == "—" && model.BadgeText == "SPENTO", "scollegato");
+        Check(!model.IsOpen && model.AzimuthText == "—" && model.BadgeText == "SCOLLEGATO", "scollegato");
     }
 
     /// <summary>La stazione base con più apparati della stessa stazione remota, aggiunti dal suo elenco.</summary>

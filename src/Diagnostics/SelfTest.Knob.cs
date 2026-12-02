@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Threading;
 using DualRigControl.Knob;
+using DualRigControl.Localization;
 using DualRigControl.Storage;
 using DualRigControl.ViewModels;
 
@@ -249,6 +250,20 @@ public static partial class SelfTest
         Check(began && screen != null && screen[^1] == "REGISTRO: gira" && !knob.IsRecording && saved.Contains("17500 S+", StringComparison.Ordinal) &&
               saved.Contains("scatti 2", StringComparison.Ordinal) && saved.Contains("completa: sì", StringComparison.Ordinal),
             "registrazione: salva i segnali della manopola e ciò che ha fatto il programma");
+
+        // Lingua dei testi disegnati dalla manopola: segue quella del programma, solo dal firmware 1.5.0.
+        int LanguageLines(string code) { lock (current.Sent) return current.Sent.Count(l => l == code); }
+        knob.Handle(new KnobEvent(KnobEventKind.Hello, Version: "1.4.0"));
+        var oldFirmware = LanguageLines("K1 LANG IT") + LanguageLines("K1 LANG EN");
+        knob.Handle(new KnobEvent(KnobEventKind.Hello, Version: "1.5.0"));
+        var italian = LanguageLines("K1 LANG IT");
+        L.Use(L.English);
+        knob.Handle(new KnobEvent(KnobEventKind.Hello, Version: "1.5.0"));
+        L.Use(L.Italian);
+        Check(oldFirmware == 0 && italian == 1 && LanguageLines("K1 LANG EN") == 1 &&
+              KnobProtocol.Language("it") == "K1 LANG IT" && KnobProtocol.Language("en") == "K1 LANG EN" &&
+              FirmwarePackage.Embedded.Version == "1.5.0",
+            "la manopola riceve la lingua del programma (IT o EN) a ogni collegamento, dal firmware 1.5.0; il pacchetto incluso è la 1.5.0");
         File.Delete(knob.RecordFile);
         knob.StartRecording();
         knob.Handle(new KnobEvent(KnobEventKind.Record, Text: "0 10"));

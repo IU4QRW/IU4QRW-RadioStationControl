@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>Manuale utente — versione 1.20.1 beta · <a href="manual-en.html">English</a></p>
+<p>Manuale utente — versione 1.21.0 beta · <a href="manual-en.html">English</a></p>
 
 <nav>
 <strong>Indice</strong>
@@ -77,7 +77,7 @@
 <tr><td>Trasmettere</td><td><kbd>F9</kbd> o il pulsante TRASMETTI</td></tr>
 <tr><td>Fermare tutto</td><td><kbd>Esc</kbd> o STOP TX</td></tr>
 </table>
-<p>I comandi con la stessa funzione sono nello stesso punto in tutte le radio: <strong>Porta</strong>, <strong>Collega</strong>, <strong>Accendi</strong>, <strong>Spegni</strong>, <strong>Auto</strong> nella prima riga; l'<strong>audio del PC</strong> (Muto, Auto-muto, Spegni a chiusura, altoparlante, volume, Mic, Prova) nella seconda. <strong>Auto-muto</strong> silenzia da solo l'audio della radio quando la sua scheda non è quella aperta e lo riattiva quando la riapri. Le schede degli apparati spenti o scollegati si restringono, per lasciare spazio alle altre.</p>
+<p>I comandi con la stessa funzione sono nello stesso punto in tutte le radio: <strong>Porta</strong>, <strong>Collega</strong>, <strong>Accendi</strong>, <strong>Spegni</strong>, <strong>Auto</strong> nella prima riga; l'<strong>audio del PC</strong> (Muto, Auto-muto, Audio radio, Spegni a chiusura, altoparlante, volume, Mic, Prova) nella seconda. <strong>Audio radio</strong> (di base spento) passa dall'altoparlante e dal microfono del PC a quelli della radio: l'audio ricevuto non esce più dal PC e il microfono del PC non va in aria (si parla nel microfono della radio); il PTT del programma resta valido. <strong>Auto-muto</strong> silenzia da solo l'audio della radio quando la sua scheda non è quella aperta e lo riattiva quando la riapri. Le schede degli apparati scollegati si restringono e il distintivo dice <strong>SCOLLEGATA</strong> (o SCOLLEGATO), per lasciare spazio alle altre.</p>
 
 <h2 id="dispositivi">4. Dispositivi</h2>
 <img class="piccola" src="img/it/dispositivi.png" alt="Finestra Dispositivi">
@@ -231,7 +231,7 @@
 
 <h2 id="note">15. Note di rilascio</h2>
 <p>Tutte le versioni sono <strong>beta</strong> finché non vengono dichiarate stabili.</p>
-<h3>1.20.1 beta</h3><ul><li><strong>Aggiornamenti</strong>: la nuova versione ora viene trovata anche quando l'elenco delle release di GitHub è in ritardo (capita dopo una pubblicazione), e chi non ha mai toccato «Anche le versioni beta» riceve comunque le beta finché su GitHub non c'è nessuna versione stabile. Prima, con le impostazioni di base, il programma poteva dire «Non c'è ancora una versione stabile» e non proporre nulla. Su una copia più vecchia basta spuntare una volta «Anche le versioni beta» (ⓘ Programma) o installare a mano questa versione.</li></ul><h3>1.20.0 beta</h3>
+<h3>1.21.0 beta</h3><ul><li><strong>Audio radio</strong> (nella riga dell'audio, su ogni radio): scegli se usare altoparlante e microfono del PC (di base) o quelli della radio.</li><li><strong>Manopola</strong>: il firmware <strong>1.5.0</strong> mostra i propri testi (schermata d'attesa, «alza il dito», TX, PO/ROS o PWR/SWR) nella lingua scelta nel programma, italiano o inglese; la lingua resta in memoria nella manopola. Aggiornamento: <strong>Manopola → Aggiorna il firmware</strong>.</li><li><strong>Schede</strong>: un dispositivo scollegato mostra sempre <strong>SCOLLEGATA</strong> (o SCOLLEGATO), prima di «spenta» o «pronta».</li></ul><h3>1.20.1 beta</h3><ul><li><strong>Aggiornamenti</strong>: la nuova versione ora viene trovata anche quando l'elenco delle release di GitHub è in ritardo (capita dopo una pubblicazione), e chi non ha mai toccato «Anche le versioni beta» riceve comunque le beta finché su GitHub non c'è nessuna versione stabile. Prima, con le impostazioni di base, il programma poteva dire «Non c'è ancora una versione stabile» e non proporre nulla. Su una copia più vecchia basta spuntare una volta «Anche le versioni beta» (ⓘ Programma) o installare a mano questa versione.</li></ul><h3>1.20.0 beta</h3>
 <ul>
 <li><strong>Radio Icom con il cavo USB (porta COM)</strong>: ora si ascolta dagli altoparlanti e si trasmette con il microfono del PC, usando la scheda audio USB della radio (riga «Audio USB dalla radio»). Prima l'audio del PC valeva solo in rete e con la stazione remota.</li>
 <li><strong>IC-7300, IC-7300MK2 e IC-9700 con il cavo USB</strong>: il programma controlla nel menu della radio l'ingresso di modulazione USB e l'uscita audio USB «AF» e avvisa se qualcosa non va; con <strong>Menu audio auto</strong> (di base spento) le imposta da solo e alla fine rimette le voci com'erano. Codici dai manuali CI-V Icom; non provato con una radio vera.</li><li><strong>FT-991A su questo PC</strong>: nuova opzione <strong>Menu audio auto</strong> (di base spenta): il programma imposta da solo l'audio USB nel menu della radio e alla fine rimette com'erano le voci cambiate.</li>

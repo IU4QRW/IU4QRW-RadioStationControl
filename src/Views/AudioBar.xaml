@@ -8,6 +8,8 @@
         <ToggleButton Content="{l:T 'Muto'}" IsChecked="{Binding RxMuted}" Width="52" MinWidth="0" Padding="0" Margin="0,0,6,0" ToolTip="{l:T 'Silenzia l\'audio ricevuto'}"/>
         <ToggleButton Content="{l:T 'Auto-muto'}" IsChecked="{Binding AutoMuteUnselected}" Width="72" MinWidth="0" Padding="0" Margin="0,0,6,0"
                       ToolTip="{l:T 'Silenzia da sola l\'audio di questa radio quando la sua scheda non è quella aperta, e lo riattiva quando la riapri'}"/>
+        <ToggleButton Content="{l:T 'Audio radio'}" IsChecked="{Binding UseRadioAudio}" Width="82" MinWidth="0" Padding="0" Margin="0,0,6,0"
+                      ToolTip="{l:T 'Acceso: si usano altoparlante e microfono della radio, non quelli del PC (l\'audio non esce dal PC e il microfono del PC non va in aria). Spento: altoparlante e microfono del PC'}"/>
         <ToggleButton Content="{l:T 'Spegni a chiusura'}" IsChecked="{Binding PowerOffOnExit}" Width="116" MinWidth="0" Padding="0" Margin="0,0,6,0"
                       ToolTip="{l:T 'Chiudendo il programma questa radio viene spenta (di base no)'}"/>
         <ComboBox Width="180" ItemsSource="{Binding AudioOutputs, Mode=OneWay}" SelectedItem="{Binding SelectedAudioOutput}" DropDownOpened="AudioOpened"

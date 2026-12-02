@@ -128,7 +128,7 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
     /// <summary>Audio ricevuto dalla radio (PCM 16 kHz), per il waterfall audio. Arriva da un thread di rete.</summary>
     public event Action<byte[]>? ReceiveAudio;
 
-    public string BadgeText => !IsOpen ? L.T("SPENTA")
+    public string BadgeText => !IsOpen ? L.T("SCOLLEGATA")
         : Link == null || !HasState ? L.T("IN ATTESA")
         : !State.RadioOnline ? L.T("RADIO ASSENTE")
         : IsDemo ? "DEMO" : IsStationLink ? L.T("IN RETE") : L.T("ONLINE");
@@ -723,6 +723,25 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
         set { _yaesu.RxMuted = value; Raise(); }
     }
 
+    /// <summary>
+    /// Altoparlante e microfono della radio invece di quelli del PC: l'audio ricevuto non esce dal PC e il microfono
+    /// del PC non va alla radio (si parla nel microfono della radio). Il PTT del programma resta valido.
+    /// </summary>
+    public bool UseRadioAudio
+    {
+        get => _yaesu.UseRadioAudio;
+        set
+        {
+            if (_yaesu.UseRadioAudio == value) return;
+            _yaesu.UseRadioAudio = value;
+            Raise();
+            UpdateMicrophone();
+            if (IsOpen)
+                Status = value ? L.T("Audio della radio: altoparlante e microfono della radio, non quelli del PC.")
+                    : L.T("Audio del PC: altoparlante e microfono di questo PC.");
+        }
+    }
+
     private volatile bool _tabSelected = true;
 
     /// <summary>Silenzia da solo l'audio quando la scheda di questa radio non è quella aperta.</summary>
@@ -795,13 +814,13 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
 
     protected override void OnAudio(byte[] pcm)
     {
-        if (!_yaesu.RxMuted && !(_yaesu.AutoMuteUnselected && !_tabSelected)) _audio?.Play(pcm);
+        if (!_yaesu.RxMuted && !_yaesu.UseRadioAudio && !(_yaesu.AutoMuteUnselected && !_tabSelected)) _audio?.Play(pcm);
         ReceiveAudio?.Invoke(pcm);
     }
 
     private void UpdateMicrophone()
     {
-        var send = Link != null && _pttRequested;
+        var send = !_yaesu.UseRadioAudio && Link != null && _pttRequested;
         _sendMicrophone = send;
         if (!send) StopToneTest();
         TrackTransmitAudio(send);

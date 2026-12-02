@@ -161,7 +161,7 @@ public sealed partial class RotatorViewModel : LinkedDeviceViewModel
             : IsNetworkLink ? L.T("In movimento (comandato da un'altra parte)") : L.T("Rotazione manuale")
         : State.Azimuth > 360 ? L.T("Fermo (oltre 360°: zona di sovrapposizione)") : L.T("Fermo");
 
-    public string BadgeText => !IsOpen ? L.T("SPENTO")
+    public string BadgeText => !IsOpen ? L.T("SCOLLEGATO")
         : Link == null || !HasState ? L.T("IN ATTESA")
         : !RotatorReady ? L.T("ASSENTE")
         : State.RotatorMoving ? L.T("IN MOTO")

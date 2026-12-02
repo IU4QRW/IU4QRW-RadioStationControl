@@ -57,6 +57,8 @@ public sealed class RadioSettings : IStationAddress
     public bool RxMuted { get; set; }
     /// <summary>Silenzia da solo l'audio di questa radio quando la sua scheda non è quella aperta.</summary>
     public bool AutoMuteUnselected { get; set; }
+    /// <summary>Si usano altoparlante e microfono della radio, non quelli del PC: l'audio del PC non si ascolta e il microfono del PC non va in aria (di base no).</summary>
+    public bool UseRadioAudio { get; set; }
     /// <summary>Chiudendo il programma la radio viene spenta (di base no).</summary>
     public bool PowerOffOnExit { get; set; }
     /// <summary>Con il cavo USB: imposta da solo nel menu della radio l'audio USB e alla fine rimette le voci com'erano (di base no).</summary>
@@ -189,6 +191,8 @@ public sealed class YaesuSettings : ILinkSettings, IStationAddress
     public bool RxMuted { get; set; }
     /// <summary>Silenzia da solo l'audio di questa radio quando la sua scheda non è quella aperta.</summary>
     public bool AutoMuteUnselected { get; set; }
+    /// <summary>Si usano altoparlante e microfono della radio, non quelli del PC: l'audio del PC non si ascolta e il microfono del PC non va in aria (di base no).</summary>
+    public bool UseRadioAudio { get; set; }
     /// <summary>Chiudendo il programma la radio viene spenta (di base no).</summary>
     public bool PowerOffOnExit { get; set; }
     /// <summary>Passo di sintonia in Hz.</summary>

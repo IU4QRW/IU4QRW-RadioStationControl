@@ -17,13 +17,21 @@ dentro il programma, che lo carica dalla finestra **Manopola**.
 
 La manopola non decide nulla. Sulla porta USB manda righe come `K1 ENC 2 40` (due scatti, 40 ms l'uno),
 `K1 BTN` (pressione), `K1 TAP L` (cambio del passo, metà sinistra), `K1 BEAT` (ogni 0,4 s) e
-`K1 HELLO fw=1.4.0`; riceve `K1 SHOW` con ciò che deve disegnare. Tutte le protezioni del PTT stanno nel programma.
+`K1 HELLO fw=1.5.0`; riceve `K1 SHOW` con ciò che deve disegnare e `K1 LANG IT|EN` con la lingua del programma. Tutte le protezioni del PTT stanno nel programma.
 
 Con `K1 RECORD` la manopola annota per 15 s ogni cambio dei contatti A e B e ogni passo contato, poi manda le
 righe `K1 RAW <microsecondi> <AB | S+ | S->` e `K1 RAW END <quante>` (poche per volta, solo se c'è posto).
 
 Il tocco che cambia il passo (`StepTouch.h`) deve essere un gesto voluto: dito fermo da 0,7 a 3 s senza
 premere né girare, inviato quando il dito si alza. Premendo la manopola il dito tocca per forza lo schermo.
+
+## La lingua
+
+Dalla 1.5.0 i testi che disegna la manopola stessa (schermata d'attesa, «alza il dito», TX, PO/ROS o PWR/SWR)
+sono in italiano o in inglese, secondo la riga `K1 LANG IT|EN` che il programma manda a ogni collegamento. La scelta
+resta nella memoria della manopola (NVS), così la schermata d'attesa è già nella lingua giusta anche dopo un
+riavvio. Un firmware precedente alla 1.5.0 ignora la riga. Per aggiungere una lingua: una riga in `TEXTS[]` e un
+codice in `languageCodes[]` nel sorgente.
 
 ## L'encoder
 

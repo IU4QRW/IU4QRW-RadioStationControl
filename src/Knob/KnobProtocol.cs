@@ -38,7 +38,12 @@ public static class KnobProtocol
     public const string RecordRequest = "K1 RECORD";
     /// <summary>Dal firmware 1.3.0 la manopola sa registrare i contatti dell'encoder.</summary>
     public static readonly Version RecordingFirmware = new(1, 3, 0);
+    /// <summary>Dal firmware 1.5.0 i testi disegnati dalla manopola cambiano con la lingua del programma («K1 LANG IT|EN»).</summary>
+    public static readonly Version LanguageFirmware = new(1, 5, 0);
     public const int ShowFields = 14;
+
+    /// <summary>La riga con la lingua del programma: «K1 LANG IT» o «K1 LANG EN».</summary>
+    public static string Language(string language) => language == Localization.L.English ? "K1 LANG EN" : "K1 LANG IT";
 
     public static KnobEvent? Parse(string line)
     {

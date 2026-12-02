@@ -465,6 +465,25 @@ public sealed partial class RadioViewModel
         }
     }
 
+    /// <summary>
+    /// Altoparlante e microfono della radio invece di quelli del PC: l'audio ricevuto non esce dal PC e il microfono
+    /// del PC non va alla radio (si parla nel microfono della radio). Il PTT del programma resta valido.
+    /// </summary>
+    public bool UseRadioAudio
+    {
+        get => Settings.UseRadioAudio;
+        set
+        {
+            if (Settings.UseRadioAudio == value) return;
+            Settings.UseRadioAudio = value;
+            Raise();
+            UpdateMicrophone();
+            if (IsOpen)
+                Status = value ? L.T("Audio della radio: altoparlante e microfono della radio, non quelli del PC.")
+                    : L.T("Audio del PC: altoparlante e microfono di questo PC.");
+        }
+    }
+
     private volatile bool _tabSelected = true;
 
     /// <summary>Silenzia da solo l'audio quando la scheda di questa radio non è quella aperta.</summary>
@@ -488,7 +507,7 @@ public sealed partial class RadioViewModel
     public RotorAssociations Rotors { get; } = new();
 
     /// <summary>Vero se in questo momento l'audio ricevuto non va agli altoparlanti.</summary>
-    private bool AudioSilenced => Settings.RxMuted || (Settings.AutoMuteUnselected && !_tabSelected);
+    private bool AudioSilenced => Settings.RxMuted || Settings.UseRadioAudio || (Settings.AutoMuteUnselected && !_tabSelected);
 
     /// <summary>Apre il microfono per vedere il livello, senza trasmettere nulla.</summary>
     public bool MicrophoneTest
@@ -586,7 +605,7 @@ public sealed partial class RadioViewModel
     private void UpdateMicrophone()
     {
         // Il VOX vale solo con la radio su questa rete o su questo PC (cavo USB): da una stazione remota non si può accendere.
-        var send = _audioLink != null && ((IsTransmitting && _appPtt) || ((_lan != null || _usb != null) && _appVox && Vox.IsOn));
+        var send = !Settings.UseRadioAudio && _audioLink != null && ((IsTransmitting && _appPtt) || ((_lan != null || _usb != null) && _appVox && Vox.IsOn));
         _sendMicrophone = send;
         if (_audio == null) return;
         var audio = _audio;

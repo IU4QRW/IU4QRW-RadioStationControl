@@ -1,1 +1,3 @@
-• Aggiornamenti: la nuova versione si trova anche quando l'elenco delle release di GitHub è in ritardo, e chi non ha mai toccato «Anche le versioni beta» riceve comunque le beta finché non esiste una versione stabile (prima poteva non vedere nulla).
+• Audio radio (su ogni radio, di base spento): si usano altoparlante e microfono della radio invece di quelli del PC.
+• Manopola, firmware 1.5.0 (Manopola → Aggiorna il firmware): i testi disegnati dalla manopola seguono la lingua del programma, italiano o inglese.
+• Schede: un dispositivo scollegato mostra sempre «SCOLLEGATA» (o «SCOLLEGATO»).

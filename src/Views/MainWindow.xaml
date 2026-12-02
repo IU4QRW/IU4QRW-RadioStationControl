@@ -17,7 +17,7 @@
                     <Style TargetType="StackPanel">
                         <Setter Property="Width" Value="118"/>
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'SPENTA'}"><Setter Property="Width" Value="96"/></DataTrigger>
+                            <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'SCOLLEGATA'}"><Setter Property="Width" Value="96"/></DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </StackPanel.Style>
@@ -50,7 +50,7 @@
                     <Style TargetType="StackPanel">
                         <Setter Property="Width" Value="112"/>
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'SPENTO'}"><Setter Property="Width" Value="92"/></DataTrigger>
+                            <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'SCOLLEGATO'}"><Setter Property="Width" Value="92"/></DataTrigger>
                             <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'ASSENTE'}"><Setter Property="Width" Value="92"/></DataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -86,7 +86,7 @@
                     <Style TargetType="StackPanel">
                         <Setter Property="Width" Value="162"/>
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'SPENTA'}"><Setter Property="Width" Value="112"/></DataTrigger>
+                            <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'SCOLLEGATA'}"><Setter Property="Width" Value="112"/></DataTrigger>
                             <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'RADIO ASSENTE'}"><Setter Property="Width" Value="112"/></DataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -123,7 +123,7 @@
                     <StackPanel.Style>
                         <Style TargetType="StackPanel">
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'SPENTA'}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'SCOLLEGATA'}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                                 <DataTrigger Binding="{Binding BadgeText}" Value="{l:T 'RADIO ASSENTE'}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                             </Style.Triggers>
                         </Style>

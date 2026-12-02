@@ -4,7 +4,9 @@
 //
 // Protocollo (righe ASCII sulla porta USB, campi di SHOW separati da tabulazioni):
 //   manopola -> PC : "K1 HELLO fw=<versione>", "K1 ENC <scatti> <ms>", "K1 BTN", "K1 TAP L|R", "K1 BEAT"
-//   PC -> manopola : "K1 HELLO?", "K1 SHOW\t<14 campi>", "K1 SELFTEST?" (risposta "K1 SELFTEST ok")
+//   PC -> manopola : "K1 HELLO?", "K1 SHOW\t<14 campi>", "K1 LANG IT|EN", "K1 SELFTEST?" (risposta "K1 SELFTEST ok")
+//   "K1 LANG" e' la lingua scelta nel programma sul PC: i testi che disegna la manopola stessa cambiano lingua e la
+//   scelta resta in memoria (anche a manopola scollegata). Il programma la manda a ogni collegamento.
 //   Registrazione dell'encoder, per capire una lettura irregolare: il PC manda "K1 RECORD"; per 15 secondi la
 //   manopola annota ogni cambio dei contatti A e B e ogni passo contato, poi manda una riga "K1 RAW <us> <AB>"
 //   (oppure "S+" / "S-" per un passo) per ognuno e infine "K1 RAW END <quante>".
@@ -16,11 +18,12 @@
 #include <Wire.h>
 #include <LovyanGFX.hpp>
 #include <esp_timer.h>
+#include <Preferences.h>
 #include <soc/gpio_reg.h>
 #include "EncoderDecoder.h"
 #include "StepTouch.h"
 
-#define FIRMWARE_VERSION "1.4.0"
+#define FIRMWARE_VERSION "1.5.0"
 
 static constexpr int PIN_ENCODER_A = 45;
 static constexpr int PIN_ENCODER_B = 42;
@@ -106,6 +109,52 @@ static String lastShowLine;
 static uint32_t lastShowAt = 0;
 static bool connected = false;
 static bool redraw = true;
+
+// ---------- Lingua dei testi disegnati dalla manopola ----------
+
+struct Texts {
+  const char *title;     // schermata d'attesa
+  const char *waiting1;
+  const char *waiting2;
+  const char *liftFinger;
+  const char *transmit;
+  const char *power;
+  const char *swr;
+};
+
+// Si aggiunge una lingua aggiungendo una riga qui e un codice in "languageCodes". Solo caratteri ASCII.
+static const Texts TEXTS[] = {
+    {"Manopola VFO", "In attesa del", "programma sul PC", "ALZA IL DITO", "TX", "PO", "ROS"},
+    {"VFO knob", "Waiting for the", "program on the PC", "LIFT FINGER", "TX", "PWR", "SWR"},
+};
+static const char *const languageCodes[] = {"IT", "EN"};
+static constexpr int LANGUAGE_COUNT = sizeof(languageCodes) / sizeof(languageCodes[0]);
+static int language = 0;
+static Preferences storage;
+
+static const Texts &T() { return TEXTS[language]; }
+
+static void loadLanguage() {
+  if (!storage.begin("knob", true)) return;
+  const int saved = storage.getUChar("lang", 0);
+  storage.end();
+  if (saved >= 0 && saved < LANGUAGE_COUNT) language = saved;
+}
+
+// Dal PC: "K1 LANG IT" o "K1 LANG EN". Codici sconosciuti si ignorano.
+static void setLanguage(const String &code) {
+  for (int i = 0; i < LANGUAGE_COUNT; i++) {
+    if (code != languageCodes[i]) continue;
+    if (i == language) return;
+    language = i;
+    if (storage.begin("knob", false)) {
+      storage.putUChar("lang", (uint8_t)i);
+      storage.end();
+    }
+    redraw = true;
+    return;
+  }
+}
 
 // ---------- Encoder (letto con l'interrupt di un timer, vedi EncoderDecoder.h) ----------
 
@@ -549,9 +598,9 @@ static void drawOffline() {
   canvas.fillScreen(TFT_BLACK);
   ring(0, COLOR_DIM);
   centred("IU4QRW", 68, &fonts::FreeSansBold18pt7b, COLOR_CYAN);
-  centred("Manopola VFO", 105, &fonts::FreeSans12pt7b, COLOR_WHITE);
-  centred("In attesa del", 143, &fonts::FreeSans9pt7b, COLOR_GRAY);
-  centred("programma sul PC", 163, &fonts::FreeSans9pt7b, COLOR_GRAY);
+  centred(T().title, 105, &fonts::FreeSans12pt7b, COLOR_WHITE);
+  centred(T().waiting1, 143, &fonts::FreeSans9pt7b, COLOR_GRAY);
+  centred(T().waiting2, 163, &fonts::FreeSans9pt7b, COLOR_GRAY);
   centred("firmware " FIRMWARE_VERSION, 200, &fonts::Font2, COLOR_GRAY);
 }
 
@@ -561,16 +610,16 @@ static void drawRadio() {
   else ring(shown.sPercent, COLOR_GREEN);
 
   centred(shown.name, 40, &fonts::FreeSans9pt7b, COLOR_GRAY);
-  centred(shown.tx ? "TX  " + shown.mode : shown.mode, 66, &fonts::FreeSansBold12pt7b,
+  centred(shown.tx ? String(T().transmit) + "  " + shown.mode : shown.mode, 66, &fonts::FreeSansBold12pt7b,
           shown.tx ? COLOR_RED : COLOR_CYAN);
   if (shown.online && shown.hz > 0) frequency(shown.hz, 105);
   else centred("---", 105, &fonts::FreeSansBold24pt7b, COLOR_GRAY);
-  if (stepReady) centred("ALZA IL DITO", 140, &fonts::FreeSansBold9pt7b, COLOR_WHITE);
+  if (stepReady) centred(T().liftFinger, 140, &fonts::FreeSansBold9pt7b, COLOR_WHITE);
   else if (shown.step.length() > 0) centred("<  " + shown.step + "  >", 140, &fonts::FreeSans9pt7b, COLOR_YELLOW);
 
   if (shown.tx) {
-    centred("PO  " + shown.powerText, 167, &fonts::FreeSansBold9pt7b, COLOR_ORANGE);
-    centred("ROS  " + shown.swrText, 188, &fonts::FreeSansBold9pt7b, shown.swrHigh ? COLOR_RED : COLOR_WHITE);
+    centred(String(T().power) + "  " + shown.powerText, 167, &fonts::FreeSansBold9pt7b, COLOR_ORANGE);
+    centred(String(T().swr) + "  " + shown.swrText, 188, &fonts::FreeSansBold9pt7b, shown.swrHigh ? COLOR_RED : COLOR_WHITE);
     canvas.fillRect(70, 199, 100, 5, COLOR_DIM);
     canvas.fillRect(70, 199, constrain(shown.swrPercent, 0, 100), 5, shown.swrHigh ? COLOR_RED : COLOR_GREEN);
   } else if (shown.online) {
@@ -627,6 +676,13 @@ static void handleLine(const String &line) {
     if (failed == nullptr) failed = touchSelfTest();
     if (failed == nullptr) Serial.println("K1 SELFTEST ok");
     else Serial.printf("K1 SELFTEST errore %s\n", failed);
+    return;
+  }
+  if (line.startsWith("K1 LANG ")) {
+    String code = line.substring(8);
+    code.trim();
+    code.toUpperCase();
+    setLanguage(code);
     return;
   }
   if (line == "K1 RECORD") {
@@ -690,6 +746,7 @@ void setup() {
   ledcAttach(PIN_BACKLIGHT, 5000, 8);
   ledcWrite(PIN_BACKLIGHT, 190);
 
+  loadLanguage();
   startTouch();
 
   startEncoder();

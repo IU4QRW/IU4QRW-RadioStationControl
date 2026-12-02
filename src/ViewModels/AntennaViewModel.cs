@@ -309,7 +309,7 @@ public sealed class AntennaViewModel : ObservableObject, IDeviceViewModel
         : IsBusy ? L.T("ELEMENTI IN MOVIMENTO")
         : _status!.Retracted ? L.T("Elementi ritirati") : L.T("Pronta");
 
-    public string BadgeText => !IsOpen ? L.T("SPENTA") : !IsLinked ? L.T("IN ATTESA") : IsBusy ? L.T("IN MOVIMENTO")
+    public string BadgeText => !IsOpen ? L.T("SCOLLEGATA") : !IsLinked ? L.T("IN ATTESA") : IsBusy ? L.T("IN MOVIMENTO")
         : _status!.Retracted ? L.T("RITIRATA") : Settings.Port == Simulator ? "DEMO" : L.T("PRONTA");
 
     public string HeaderText => Status is { Retracted: false } s ? Mhz(s.FrequencyKHz) : "—";
