@@ -145,13 +145,24 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
         set { _yaesu.ComRts = value; Raise(); }
     }
 
+    /// <summary>
+    /// Con la radio su questo PC: al collegamento il programma imposta da solo l'audio USB nel menu della radio e
+    /// alla fine rimette com'erano le voci cambiate. Vale dal prossimo collegamento.
+    /// </summary>
+    public bool AutoUsbAudio
+    {
+        get => _yaesu.AutoUsbAudio;
+        set { _yaesu.AutoUsbAudio = value; Raise(); }
+    }
+
     protected override LocalStationLink OpenLocal(bool demo)
     {
         var fake = demo ? DemoRadio() : null;
         var radio = (ITextLink?)fake ?? new SerialLine(_yaesu.ComPort, _yaesu.ComBaud, StopBits.Two, _yaesu.ComRts);
         // La radio è qui: il VOX si può usare (da una stazione remota no).
         var share = new YaesuShare("locale", Name, radio, transmitTimeoutSeconds: App.TxTimeoutSeconds, allowVox: true,
-            pttLine: fake != null ? new SimulatedPttLine(fake) : YaesuStandardPort.LineFor("", _yaesu.ComPort));
+            pttLine: fake != null ? new SimulatedPttLine(fake) : YaesuStandardPort.LineFor("", _yaesu.ComPort),
+            autoUsbAudio: _yaesu.AutoUsbAudio);
         var local = LocalStationLink.Open(share, demoAudio: demo);
         if (!demo && AudioEnabled)
         {

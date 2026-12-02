@@ -1,1 +1,2 @@
-• Installazione «solo per me» di base (senza amministratore): la stazione remota si aggiorna da sola, anche senza nessuno davanti allo schermo. Chi ha già l'installazione per tutti gli utenti continua come prima; per passare disinstalla e reinstalla una volta (vedi manuale, Aggiornamenti).
+• Radio Icom con il cavo USB (porta COM): altoparlanti e microfono del PC, tramite la scheda audio USB della radio (riga «Audio USB dalla radio»). Sulla radio: MOD Input = USB. Non provato con una radio vera.
+• FT-991A su questo PC: «Menu audio auto» (di base spento) imposta da solo l'audio USB nel menu della radio e alla fine rimette com'erano le voci cambiate. Sulle Icom il menu non viene toccato.

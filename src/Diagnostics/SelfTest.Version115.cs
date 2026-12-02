@@ -1,5 +1,7 @@
 using System.IO;
 using System.Windows.Threading;
+using DualRigControl.Audio;
+using DualRigControl.Remote;
 using DualRigControl.Civ;
 using DualRigControl.Common;
 using DualRigControl.Geo;
@@ -186,6 +188,56 @@ public static partial class SelfTest
         main.Remove(yaesu);
         Check(renamed && rotorA.Rotor.RadioIds.Count == 0 && first.RadioLinks.Count == 1 && !first.RadioLinks.Any(l => l.Id == yaesuId),
             "rinominando una radio il nome si aggiorna; togliendola, l'associazione sparisce");
+    }
+
+    /// <summary>FT-991A su questo PC: con «Menu audio auto» il programma imposta l'audio USB nel menu e alla fine lo rimette com'era.</summary>
+    private static async Task TestLocalAutoAudio(Dispatcher dispatcher)
+    {
+        Report.AppendLine("FT-991A su questo PC: menu audio automatico");
+        Check(!new YaesuSettings().AutoUsbAudio, "di base il menu della radio non viene toccato");
+        foreach (var auto in new[] { false, true })
+        {
+            var settings = new AppSettings { Devices = new() };
+            var device = DeviceCatalog.Create(DeviceKind.Ft991a, settings.Devices);
+            device.Yaesu!.Link = LinkKind.Demo;
+            device.Yaesu.AutoUsbAudio = auto;
+            var radio = new SimulatedFt991();
+            radio.SetSsbAudio(0, 0, 0);
+            using var model = new YaesuViewModel(device, settings, dispatcher) { AudioEnabled = false, DemoRadio = () => radio };
+            await model.ConnectAsync();
+            var changed = await Until(() => radio.MenuItem(106) == "1" && radio.MenuItem(109) == "1", auto ? 10000 : 2500);
+            var during = (radio.MenuItem(106), radio.MenuItem(109));
+            model.Disconnect();
+            var back = radio.MenuItem(106) == "0" && radio.MenuItem(109) == "0";
+            Check(changed == auto && back, auto
+                ? $"con «Menu audio auto» il menu passa all'audio USB ({during.Item1}/{during.Item2}) e scollegandosi torna com'era"
+                : "con «Menu audio auto» spento il menu della radio non cambia");
+        }
+    }
+
+    /// <summary>Radio Icom con il cavo USB: altoparlanti e microfono del PC si usano anche con la porta COM.</summary>
+    private static void TestUsbRadioAudio(Dispatcher dispatcher)
+    {
+        Report.AppendLine("Radio Icom con il cavo USB: audio del PC");
+        var app = new AppSettings { Devices = new() };
+        RadioViewModel Make(string port) => new(RadioProfile.Ic9700(),new RadioSettings { Port = port }, app, dispatcher) { AudioEnabled = false };
+        using var demo = Make("");
+        using var cable = Make("COM9");
+        using var lan = Make(RadioViewModel.LanPort);
+        using var remote = Make(RadioViewModel.RemotePort);
+        Check(!demo.HasPcmAudio && !demo.IsComSelected && cable.HasPcmAudio && cable.IsComSelected && !cable.HasNetworkAudio &&
+              lan.HasPcmAudio && !lan.IsComSelected && remote.HasPcmAudio && !remote.IsComSelected,
+            "l'audio del PC si usa con il cavo USB, la rete e la stazione remota, non nel simulatore");
+        cable.FromRadioLevel = 500;
+        cable.ToRadioLevel = -5;
+        var radioSettings = new RadioSettings();
+        Check(cable.FromRadioLevel == 200 && cable.ToRadioLevel == 0 && radioSettings.FromRadioLevel == 100 && radioSettings.ToRadioLevel == 50 &&
+              radioSettings.UsbAudioInput == "" && radioSettings.UsbAudioOutput == "" && !cable.IsUsbAudioOpen,
+            "livelli dell'audio USB limitati e di base 100 e 50; senza prove di apparati veri l'audio non si apre da solo");
+        var none = UsbRadioAudio.Start(null, new AudioDevice("x", 0), 100, 50, out var problem);
+        var noOutput = UsbRadioAudio.Start(new AudioDevice("x", 0), null, 100, 50, out var problem2);
+        Check(none == null && noOutput == null && problem.Contains("due schede", StringComparison.Ordinal) && problem2.Length > 0,
+            "senza le due schede audio USB della radio l'audio non parte e lo dice");
     }
 
     private static void TestInstallScope()

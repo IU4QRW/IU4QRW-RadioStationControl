@@ -59,6 +59,11 @@ public sealed class RadioSettings : IStationAddress
     public bool AutoMuteUnselected { get; set; }
     /// <summary>Chiudendo il programma la radio viene spenta (di base no).</summary>
     public bool PowerOffOnExit { get; set; }
+    /// <summary>Le schede audio USB della radio (collegata con il cavo USB): da dove arriva l'audio ricevuto e dove va la voce.</summary>
+    public string UsbAudioInput { get; set; } = "";
+    public string UsbAudioOutput { get; set; } = "";
+    public int FromRadioLevel { get; set; } = 100;
+    public int ToRadioLevel { get; set; } = 50;
     public int BaudRate { get; set; } = 115200;
     public int Address { get; set; }
     /// <summary>Modello per cui valgono queste impostazioni: se cambia, l'indirizzo torna quello previsto.</summary>
@@ -164,6 +169,11 @@ public sealed class YaesuSettings : ILinkSettings, IStationAddress
     public string RadioOutput { get; set; } = "";
     public int FromRadioLevel { get; set; } = 100;
     public int ToRadioLevel { get; set; } = 50;
+    /// <summary>
+    /// Con la radio su questo PC: collegandosi il programma imposta da solo, nel menu della radio, l'ingresso e la porta
+    /// audio USB per il modo in uso, e scollegandosi (o chiudendo) rimette com'erano le voci che ha cambiato. Di base no.
+    /// </summary>
+    public bool AutoUsbAudio { get; set; }
     // Stazione remota.
     public string Host { get; set; } = "";
     public int Port { get; set; } = Remote.RemoteProtocol.DefaultPort;

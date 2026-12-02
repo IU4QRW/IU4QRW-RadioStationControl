@@ -170,7 +170,10 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
         Raise(nameof(IsRemoteSelected));
         Raise(nameof(IsSerialSelected));
         Raise(nameof(HasNetworkAudio));
-        if (HasNetworkAudio && AudioEnabled && AudioOutputs.Count == 0) RefreshAudioDevices();
+        Raise(nameof(IsComSelected));
+        Raise(nameof(HasPcmAudio));
+        if (HasPcmAudio && AudioEnabled && AudioOutputs.Count == 0) RefreshAudioDevices();
+        if (IsComSelected && AudioEnabled && RadioInputs.Count == 0) RefreshRadioAudio();
     }
 
     public bool IsDemo
@@ -243,6 +246,8 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
         AttachClient(client, transport.Description);
         client.NextPoll = NextPoll;
         client.Post(new byte[] { 0x19, 0x00 });
+        // Con il cavo USB la radio ha la sua scheda audio: altoparlanti e microfono del PC come in rete.
+        StartUsbAudio();
     }
 
     private void AttachClient(CivClient client, string description)

@@ -1,1 +1,2 @@
-• "Only for me" installation by default (no administrator): the remote station updates itself, even with nobody at the screen. Those who already have the all-users installation continue as before; to switch, uninstall and reinstall once (see the manual, Updates).
+• Icom radios over USB (COM port): PC speakers and microphone, through the radio's USB sound device ("USB audio from the radio" row). On the radio: MOD Input = USB. Not tested with a real radio.
+• FT-991A on this PC: "Auto audio menu" (off by default) sets the radio's USB audio in its menu by itself and puts back the items it changed at the end. Icom menus are not touched.

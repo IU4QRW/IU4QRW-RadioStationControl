@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>Manuale utente — versione 1.19.0 beta · <a href="manual-en.html">English</a></p>
+<p>Manuale utente — versione 1.20.0 beta · <a href="manual-en.html">English</a></p>
 
 <nav>
 <strong>Indice</strong>
@@ -93,7 +93,9 @@
 
 <h2 id="icom">5. Radio Icom</h2>
 <h3>Con il cavo USB</h3>
+<p><em>Impostazioni della radio</em>: sulle Icom il programma <strong>non cambia</strong> il menu (le voci CI-V del menu sono diverse per ogni modello e non le ho potute verificare): le impostazioni qui sotto vanno fatte a mano. Il tasto <strong>?</strong> le ricorda. Sulla FT-991A invece il menu audio si può far gestire al programma (vedi «Menu audio auto»).</p>
 <p>Sulla radio: <em>CI-V USB Port</em> = <em>Unlink from [REMOTE]</em>, <em>CI-V USB Baud Rate</em> = 115200, <em>CI-V Transceive</em> = ON, <em>USB SEND/Keying</em> = OFF. Nel programma premi <strong>Rileva</strong>, oppure scegli la porta COM e premi <strong>Collega</strong>. Il tasto <strong>?</strong> ricorda le impostazioni.</p>
+<p><strong>Audio del PC con il cavo USB</strong>: la radio mostra a Windows una scheda audio («USB Audio CODEC»). Nella riga <strong>Audio USB dalla radio</strong> scegli la scheda in ingresso (ciò che la radio riceve) e quella in uscita (la voce verso la radio), poi collega: la radio si ascolta dall'altoparlante scelto in alto, e trasmettendo da qui (PTT del programma o VOX) la voce del microfono del PC va alla radio. Sulla radio, <em>MENU → SET → Connectors → MOD Input</em>: <em>DATA OFF MOD</em> = USB (per i modi dati, <em>DATA MOD</em> = USB); regola i livelli con i cursori e con <em>USB AF Output Level</em> e <em>USB MOD Level</em> della radio (controlla i nomi nel suo manuale). Con due radio o più apparati USB le schede si chiamano tutte «USB Audio CODEC» con un numero: scegli quella giusta una volta, il programma la ricorda. Non provato con una radio vera.</p>
 <h3>In rete (cavo LAN)</h3>
 <ol>
 <li>Radio, MENU → SET → Network: indirizzo IP fisso, <em>Network Control</em> ON, crea <em>Network User1</em> con nome e password. Annota le tre porte (di solito 50001, 50002, 50003).</li>
@@ -109,6 +111,7 @@
 <ul>
 <li><strong>Accendi / Spegni</strong>: la radio deve essere alimentata. Spegni chiede conferma e prima torna in ricezione.</li>
 <li><strong>Audio automatico</strong> (stazione remota, casella «Audio del PC automatico»): mentre la base è collegata, la stazione imposta nel menu della radio l'ingresso audio USB per il modo in uso, e quando ti scolleghi lo rimette com'era. Se il PC della stazione si spegne all'improvviso il menu può restare sull'USB: usa «Torna al microfono della radio».</li>
+<li><strong>Menu audio auto</strong> (radio sul tuo PC, nella riga «Audio USB dalla radio»; di base spento): collegandoti il programma imposta da solo nel menu della radio l'ingresso e la porta audio USB per il modo in uso, e scollegandoti, spegnendo la radio o chiudendo il programma rimette com'erano le voci che ha cambiato. Vale dal collegamento successivo. Con la stazione remota lo fa la stazione (casella «Audio del PC automatico»).</li>
 <li>Con la radio sul tuo PC: scheda <strong>TX</strong>, sezione <strong>AUDIO DAL PC</strong>, pulsanti «Usa l'audio USB nella radio» e «Torna al microfono della radio».</li>
 <li><strong>PTT</strong>: se il menu della radio dice RTS o DTR, il programma usa la porta «Standard»; altrimenti il comando CAT.</li>
 <li><strong>Prova modulazione</strong>: 4 s di silenzio e 4 s di tono; ascolta con un'altra radio. Ronzio nel silenzio: nasce nella radio o nel PC. Tono pulito: controlla il microfono. Nessun tono: la radio non sta usando l'audio USB.</li>
@@ -227,6 +230,11 @@
 
 <h2 id="note">15. Note di rilascio</h2>
 <p>Tutte le versioni sono <strong>beta</strong> finché non vengono dichiarate stabili.</p>
+<h3>1.20.0 beta</h3>
+<ul>
+<li><strong>Radio Icom con il cavo USB (porta COM)</strong>: ora si ascolta dagli altoparlanti e si trasmette con il microfono del PC, usando la scheda audio USB della radio (riga «Audio USB dalla radio»). Prima l'audio del PC valeva solo in rete e con la stazione remota.</li>
+<li><strong>FT-991A su questo PC</strong>: nuova opzione <strong>Menu audio auto</strong> (di base spenta): il programma imposta da solo l'audio USB nel menu della radio e alla fine rimette com'erano le voci cambiate.</li>
+</ul>
 <h3>1.19.0 beta</h3>
 <ul>
 <li><strong>Installazione solo per l'utente</strong> (di base): senza amministratore, nella cartella dell'utente. Così anche la <strong>stazione remota si aggiorna da sola, senza nessuno davanti allo schermo</strong>. «Programma» dice come è installata la tua copia. Le installazioni già fatte per tutti gli utenti continuano ad aggiornarsi come prima (con il consenso di Windows); per passare alla nuova modalità basta disinstallare e reinstallare una volta, come spiegato nella sezione Aggiornamenti.</li>

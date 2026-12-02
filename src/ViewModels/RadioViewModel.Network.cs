@@ -559,6 +559,8 @@ public sealed partial class RadioViewModel
     {
         _sendMicrophone = false;
         _audioLink = null;
+        _usb?.Dispose();
+        _usb = null;
         _appPtt = false;
         _appVox = false;
         _microphoneTest = false;
@@ -583,8 +585,8 @@ public sealed partial class RadioViewModel
     /// </summary>
     private void UpdateMicrophone()
     {
-        // Il VOX vale solo in rete diretta: da una stazione remota non si può accendere.
-        var send = _audioLink != null && ((IsTransmitting && _appPtt) || (_lan != null && _appVox && Vox.IsOn));
+        // Il VOX vale solo con la radio su questa rete o su questo PC (cavo USB): da una stazione remota non si può accendere.
+        var send = _audioLink != null && ((IsTransmitting && _appPtt) || ((_lan != null || _usb != null) && _appVox && Vox.IsOn));
         _sendMicrophone = send;
         if (_audio == null) return;
         var audio = _audio;

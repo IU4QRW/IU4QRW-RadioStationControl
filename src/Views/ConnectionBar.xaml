@@ -54,22 +54,38 @@
                            TextTrimming="CharacterEllipsis" HorizontalAlignment="Right"/>
             </DockPanel>
 
-            <!-- Audio del PC: sempre qui; si usa con la radio in rete o in una stazione remota. -->
+            <!-- Audio del PC: sempre qui; si usa con la radio in rete, in una stazione remota o con il cavo USB. -->
             <DockPanel Margin="20,6,0,0">
-                <Border DockPanel.Dock="Left" Background="Transparent" ToolTip="{l:T 'L\'audio del PC si usa con «Rete (cavo LAN)» e con la stazione remota'}">
-                    <v:AudioBar IsEnabled="{Binding HasNetworkAudio, Mode=OneWay}"/>
+                <Border DockPanel.Dock="Left" Background="Transparent" ToolTip="{l:T 'L\'audio del PC si usa con il cavo USB (porta COM), con «Rete (cavo LAN)» e con la stazione remota'}">
+                    <v:AudioBar IsEnabled="{Binding HasPcmAudio, Mode=OneWay}"/>
                 </Border>
-                <TextBlock Text="{l:T 'Audio del PC: solo in rete o con la stazione remota'}" Margin="14,0,0,0"
+                <TextBlock Text="{l:T 'Audio del PC: non nel simulatore'}" Margin="14,0,0,0"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding HasNetworkAudio}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                <DataTrigger Binding="{Binding HasPcmAudio}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
             </DockPanel>
+
+            <!-- Con il cavo USB: la scheda audio «USB Audio CODEC» della radio (da dove arriva l'audio ricevuto e dove va la voce). -->
+            <WrapPanel Margin="20,6,0,0" Visibility="{Binding IsComSelected, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                <TextBlock Text="{l:T 'Audio USB dalla radio'}" Style="{StaticResource Caption}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                <ComboBox Width="190" ItemsSource="{Binding RadioInputs}" SelectedItem="{Binding RadioInput}" DropDownOpened="RadioAudioOpened"
+                          AutomationProperties.Name="{l:T 'Audio dalla radio'}"
+                          ToolTip="{l:T 'La scheda audio USB della radio (di solito «USB Audio CODEC»): da qui arriva ciò che la radio riceve'}"/>
+                <Slider Width="72" Maximum="200" Value="{Binding FromRadioLevel}" Margin="6,0,12,0" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Livello dalla radio'}" ToolTip="{l:T 'Livello dalla radio'}"/>
+                <TextBlock Text="{l:T 'verso la radio'}" Style="{StaticResource Caption}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                <ComboBox Width="190" ItemsSource="{Binding RadioOutputs}" SelectedItem="{Binding RadioOutput}" DropDownOpened="RadioAudioOpened"
+                          AutomationProperties.Name="{l:T 'Audio verso la radio'}"
+                          ToolTip="{l:T 'La scheda audio USB della radio: la voce del microfono del PC va alla radio da qui, solo mentre trasmetti (sulla radio: MOD Input = USB)'}"/>
+                <Slider Width="72" Maximum="100" Value="{Binding ToRadioLevel}" Margin="6,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Livello verso la radio'}" ToolTip="{l:T 'Livello verso la radio'}"/>
+                <TextBlock Text="{Binding AudioStatus, Mode=OneWay}" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center"
+                           Foreground="{StaticResource WarnBrush}" TextTrimming="CharacterEllipsis" MaxWidth="360" ToolTip="{Binding AudioStatus, Mode=OneWay}"/>
+            </WrapPanel>
 
             <!-- Stazione remota: dove si trova la radio collegata via USB a un altro PC. -->
             <v:StationPicker DataContext="{Binding Station}" Margin="20,6,0,0"

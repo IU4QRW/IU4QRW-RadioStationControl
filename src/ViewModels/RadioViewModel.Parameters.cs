@@ -155,7 +155,7 @@ public sealed partial class RadioViewModel
         {
             if (!Vox.IsOn) _appVox = false;
             UpdateMicrophone();
-            if (Vox.IsOn && !_appVox && _lan != null)
+            if (Vox.IsOn && !_appVox && (_lan != null || _usb != null))
                 Status = L.T("Il VOX è acceso sulla radio, ma il microfono del PC no: spegni e riaccendi il VOX da qui per usarlo.");
         };
         VoxGain = Level(L.T("Sensibilità VOX"), 0x16, 128);

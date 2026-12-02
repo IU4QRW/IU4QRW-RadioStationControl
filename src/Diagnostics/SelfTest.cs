@@ -157,6 +157,10 @@ public static partial class SelfTest
 
             TestInstallScope();
 
+            TestUsbRadioAudio(dispatcher);
+
+            await TestLocalAutoAudio(dispatcher);
+
             TestAlignment(dispatcher);
 
             TestLanguages(dispatcher);

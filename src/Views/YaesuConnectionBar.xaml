@@ -74,6 +74,8 @@
                 <ComboBox Width="190" ItemsSource="{Binding RadioOutputs}" SelectedItem="{Binding RadioOutput}" DropDownOpened="RadioAudioOpened"
                           IsEnabled="{Binding IsClosed, Mode=OneWay}" AutomationProperties.Name="{l:T 'Audio verso la radio'}"/>
                 <Slider Width="72" Maximum="100" Value="{Binding ToRadioLevel}" Margin="6,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Livello verso la radio'}" ToolTip="{l:T 'Livello verso la radio'}"/>
+                <ToggleButton Content="{l:T 'Menu audio auto'}" IsChecked="{Binding AutoUsbAudio}" Margin="14,0,0,0" MinWidth="0" Padding="9,0" Height="30"
+                              ToolTip="{l:T 'Collegandoti il programma imposta da solo nel menu della radio l\'ingresso e la porta audio USB per il modo in uso, e scollegandoti o chiudendo rimette com\'erano le voci cambiate. Vale dal prossimo collegamento'}"/>
             </WrapPanel>
 
             <!-- Rotori associati a questa radio: puntamento senza cambiare scheda (solo se ce n'è almeno uno). -->
