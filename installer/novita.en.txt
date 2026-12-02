@@ -1,2 +1,2 @@
-• Rotator: "Associated radios" (one or more per rotator, and several rotators per radio). On the tab of each associated radio a small pointing control appears (◀ 10°, 10° ▶, degrees + Go, STOP), without changing tabs.
-• Also, since 1.17: "Power off on close" for radios and the other news not yet published. Compatible with 1.14 and later.
+• The pointing widget of associated radios also points by locator (or latitude and longitude): locator field, "Point" (or Enter) and "Long" for the long path.
+• Compatible with 1.14 and later.

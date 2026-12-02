@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>Manuale utente — versione 1.18.0 beta · <a href="manual-en.html">English</a></p>
+<p>Manuale utente — versione 1.18.1 beta · <a href="manual-en.html">English</a></p>
 
 <nav>
 <strong>Indice</strong>
@@ -172,7 +172,7 @@
 <h2 id="rotore">10. Rotore</h2>
 <img src="img/it/rotore.png" alt="Rotore con la mappa azimutale">
 <p><strong>Vai</strong> a una direzione (clic sulla mappa per sceglierla, doppio clic per andarci), <strong>Antiorario / Orario</strong> girano solo finché tieni premuto (non in rete), <strong>STOP ROTORE</strong>, direzioni preferite modificabili. <strong>Parcheggia</strong> va alla posizione salvata solo quando lo premi, oppure alla chiusura del programma se attivi <strong>Parcheggia alla chiusura</strong> (di base spento; serve la posizione di parcheggio). Il programma aspetta che il rotore arrivi. Fine corsa e zone vietate vanno configurati nel controller.</p>
-<p><strong>Radio associate</strong>: in «Radio associate» (colonna di sinistra) spunta le radio che usano questo rotore. Nella loro scheda compare un piccolo widget (direzione, ◀ 10°, 10° ▶, gradi + Vai, STOP) per puntare senza cambiare scheda. Se togli o rinomini una radio, l'elenco si aggiorna.</p>
+<p><strong>Radio associate</strong>: in «Radio associate» (colonna di sinistra) spunta le radio che usano questo rotore. Nella loro scheda compare un piccolo widget (direzione, ◀ 10°, 10° ▶, gradi + Vai, locatore + Punta + Lungo, STOP) per puntare senza cambiare scheda. Se togli o rinomini una radio, l'elenco si aggiorna.</p>
 <p><strong>Punta un locatore</strong>: scrivi il locatore di chi vuoi chiamare (per esempio <code>JN61fv</code>, oppure latitudine e longitudine) e premi <strong>Punta</strong> (o Invio). Il programma calcola la direzione dalla posizione dell'antenna (scritta nella sezione Mappa) e manda il rotore; sotto il campo vedi direzione e distanza. <strong>Percorso lungo</strong> usa la direzione opposta.</p>
 <p><strong>Mappa</strong>: scrivi la posizione dell'antenna (locator, per esempio <code>JN61fv</code>, oppure latitudine e longitudine) e premi Invio. <strong>Mondo</strong>, <strong>Nazione</strong>, zoom con i pulsanti o la rotella. I confini (Natural Earth) servono a orientare l'antenna, non sono una carta ufficiale.</p>
 <p><strong>In rete</strong> (controller RemoteQTH, porta 88): il controller non chiede password, quindi chiunque nella stessa rete o VPN può muovere l'antenna; se la rete cade, lo STOP parte quando torna. Il movimento in rete e via USB non è stato ancora provato su un controller vero (solo la lettura in rete).</p>
@@ -226,6 +226,10 @@
 
 <h2 id="note">15. Note di rilascio</h2>
 <p>Tutte le versioni sono <strong>beta</strong> finché non vengono dichiarate stabili.</p>
+<h3>1.18.1 beta</h3>
+<ul>
+<li>Il widget di puntamento nella scheda delle radio associate punta anche <strong>con il locatore</strong> (o latitudine e longitudine): scrivi il locatore, premi <strong>Punta</strong> (o Invio); <strong>Lungo</strong> usa il percorso lungo.</li>
+</ul>
 <h3>1.18.0 beta</h3>
 <ul>
 <li><strong>Radio associate a un rotore</strong>: nella scheda Rotore, «Radio associate», spunta una o più radio (e un rotore può servire più radio, una radio più rotori). Nella scheda di ogni radio associata compare, sotto la barra di collegamento, un piccolo comando: nome del rotore, direzione, <strong>◀ 10°</strong> e <strong>10° ▶</strong>, un campo gradi con <strong>Vai</strong> e <strong>STOP</strong>, così si cambia il puntamento senza cambiare scheda.</li>

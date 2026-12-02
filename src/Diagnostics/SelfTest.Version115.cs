@@ -141,6 +141,18 @@ public static partial class SelfTest
         first.Nudge(-80);
         await Until(() => first.RotatorTarget == 350, 5000);
         Check(up && first.RotatorTarget == 350, $"il widget sposta il puntamento di qualche grado, anche oltre lo zero ({first.RotatorTarget})");
+        // Dal widget si punta anche con il locatore: da Roma a Vienna (circa 20°) e, con «Lungo», dalla parte opposta.
+        first.PositionText = "JN61fv";
+        first.LocatorTargetText = "48.2, 16.4";
+        first.GoToLocatorCommand.Execute(null);
+        await Until(() => first.RotatorTarget is > 5 and < 40, 5000);
+        var shortTarget = first.RotatorTarget;
+        first.LongPath = true;
+        first.GoToLocatorCommand.Execute(null);
+        await Until(() => first.RotatorTarget is > 185 and < 220, 5000);
+        Check(shortTarget is > 5 and < 40 && first.RotatorTarget is > 185 and < 220 && Math.Abs((shortTarget + 180) % 360 - first.RotatorTarget) <= 1,
+            $"il widget punta anche con il locatore, breve ({shortTarget}°) e lungo ({first.RotatorTarget}°)");
+        first.LongPath = false;
         first.StopRotor();
         main.StopAll();
 

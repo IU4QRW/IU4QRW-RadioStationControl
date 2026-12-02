@@ -1,2 +1,2 @@
-• Rotore: «Radio associate» (una o più per rotore, e più rotori per radio). Nella scheda di ogni radio associata compare un piccolo comando di puntamento (◀ 10°, 10° ▶, gradi + Vai, STOP), senza cambiare scheda.
-• In più, dalla 1.17: «Spegni a chiusura» per le radio e le altre novità non ancora pubblicate. Compatibile con la 1.14 e successive.
+• Il widget di puntamento delle radio associate punta anche con il locatore (o latitudine e longitudine): campo locatore, «Punta» (o Invio) e «Lungo» per il percorso lungo.
+• Compatibile con la 1.14 e successive.
