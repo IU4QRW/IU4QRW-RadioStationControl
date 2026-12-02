@@ -1,2 +1,2 @@
-• The pointing widget of associated radios also points by locator (or latitude and longitude): locator field, "Point" (or Enter) and "Long" for the long path.
-• Compatible with 1.14 and later.
+• Ultrabeam antenna: "Auto" button for connecting automatically at startup (on by default).
+• Pointing widget: the ◀ 10° button is no longer cut off at the bottom.

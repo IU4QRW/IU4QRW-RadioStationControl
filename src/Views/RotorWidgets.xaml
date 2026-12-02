@@ -16,7 +16,7 @@
                     <TextBlock Text="{Binding AzimuthText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="17" VerticalAlignment="Center"
                                MinWidth="46" Margin="0,0,8,0"/>
                     <StackPanel Orientation="Horizontal" IsEnabled="{Binding RotatorReady, Mode=OneWay}">
-                        <Button Content="◀ 10°" Command="{Binding NudgeCommand}" CommandParameter="-10" Style="{StaticResource Small}" MinWidth="0" Padding="7,0"
+                        <Button Content="◀ 10°" Command="{Binding NudgeCommand}" CommandParameter="-10" Style="{StaticResource Small}" MinWidth="0" Padding="7,0" Margin="0"
                                 ToolTip="{l:T 'Gira di 10° in senso antiorario'}"/>
                         <Button Content="10° ▶" Command="{Binding NudgeCommand}" CommandParameter="10" Style="{StaticResource Small}" MinWidth="0" Padding="7,0" Margin="4,0,0,0"
                                 ToolTip="{l:T 'Gira di 10° in senso orario'}"/>

@@ -153,6 +153,8 @@ public static partial class SelfTest
 
             await TestRotorAssociations(dispatcher);
 
+            await TestAntennaAutoConnect(dispatcher);
+
             TestAlignment(dispatcher);
 
             TestLanguages(dispatcher);

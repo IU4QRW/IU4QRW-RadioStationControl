@@ -36,6 +36,8 @@
                                       AutomationProperties.Name="{l:T 'Porta della centralina'}"
                                       ToolTip="{l:T 'La porta della centralina (19200 baud). Chiudi gli altri programmi che la usano: una porta serve un solo programma alla volta'}"/>
                             <Button Style="{StaticResource PrimaryButton}" Content="{Binding ConnectText, Mode=OneWay}" Command="{Binding ConnectCommand}" Width="80" Padding="0" Margin="10,0,0,0"/>
+                            <ToggleButton Content="{l:T 'Auto'}" IsChecked="{Binding AutoConnect}" ToolTip="{l:T 'Collega automaticamente all\'avvio'}"
+                                          Width="48" MinWidth="0" Padding="0" Margin="6,0,0,0"/>
                         </StackPanel>
                         <TextBlock Text="{Binding VersionText, Mode=OneWay}" Style="{StaticResource Caption}" Margin="14,0,0,0" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" HorizontalAlignment="Right"/>

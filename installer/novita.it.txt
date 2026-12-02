@@ -1,2 +1,2 @@
-• Il widget di puntamento delle radio associate punta anche con il locatore (o latitudine e longitudine): campo locatore, «Punta» (o Invio) e «Lungo» per il percorso lungo.
-• Compatibile con la 1.14 e successive.
+• Antenna Ultrabeam: pulsante «Auto» per il collegamento automatico all'avvio (acceso di base).
+• Widget di puntamento: il pulsante ◀ 10° non è più tagliato in basso.

@@ -93,6 +93,28 @@ public static partial class SelfTest
             $"alla chiusura le due radio ricevono il comando di spegnimento, senza chiedere (finito {finished}, FT-991A acceso {yaesu.IsOnline}, stato «{icom.Status}», {string.Join(" / ", texts.Distinct())})");
     }
 
+    /// <summary>«Auto» dell'antenna: la centralina si collega da sola all'avvio solo se il pulsante è acceso.</summary>
+    private static async Task TestAntennaAutoConnect(Dispatcher dispatcher)
+    {
+        Report.AppendLine("Antenna: collegamento automatico all'avvio («Auto»)");
+        Check(new AntennaSettings().AutoConnect, "di base la centralina si collega da sola, come prima");
+        foreach (var auto in new[] { false, true })
+        {
+            var settings = new AppSettings { Devices = new() };
+            var device = DeviceCatalog.Create(DeviceKind.Ultrabeam, settings.Devices);
+            device.Antenna!.Port = AntennaViewModel.Simulator;
+            device.Antenna.AutoConnect = auto;
+            settings.Devices.Add(device);
+            using var main = new MainViewModel(settings, dispatcher);
+            var antenna = (AntennaViewModel)main.Devices[0];
+            Check(antenna.AutoConnect == auto, $"il pulsante «Auto» mostra la scelta salvata ({auto})");
+            main.ConnectAtStartup();
+            var linked = await Until(() => antenna.IsLinked, auto ? 6000 : 1500);
+            Check(linked == auto, auto ? "con «Auto» acceso la centralina si collega all'avvio" : "con «Auto» spento non si collega da sola");
+            antenna.Disconnect();
+        }
+    }
+
     /// <summary>Rotori associati alle radio: nella scheda della radio compare il widget di puntamento.</summary>
     private static async Task TestRotorAssociations(Dispatcher dispatcher)
     {

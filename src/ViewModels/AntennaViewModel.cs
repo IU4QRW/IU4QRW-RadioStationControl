@@ -712,9 +712,20 @@ public sealed class AntennaViewModel : ObservableObject, IDeviceViewModel
         await MoveAsync(UltrabeamProtocol.CommandMove, UltrabeamProtocol.FrequencyData(kHz), L.F($"Vai alla frequenza di {radio.Name}: {Mhz(kHz)} MHz."));
     }
 
+    /// <summary>Collega la centralina da sola all'avvio (pulsante «Auto»).</summary>
+    public bool AutoConnect
+    {
+        get => Settings.AutoConnect;
+        set
+        {
+            Settings.AutoConnect = value;
+            Raise();
+        }
+    }
+
     public void ConnectAtStartup()
     {
-        if (Settings.Port != NotUsed) Connect();
+        if (Settings.Port != NotUsed && Settings.AutoConnect) Connect();
     }
 
     public void Dispose()

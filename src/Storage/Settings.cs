@@ -97,6 +97,8 @@ public sealed class AntennaSettings : IStationAddress
     public bool BlockTransmit { get; set; } = true;
     /// <summary>Chiudendo il programma ritira gli elementi (di base no: l'antenna non si muove da sola).</summary>
     public bool RetractOnExit { get; set; }
+    /// <summary>Collega la centralina da sola all'avvio del programma (come il pulsante «Auto» delle altre schede).</summary>
+    public bool AutoConnect { get; set; } = true;
 }
 
 /// <summary>Una direzione preferita del rotore.</summary>
