@@ -155,6 +155,8 @@ public static partial class SelfTest
 
             await TestAntennaAutoConnect(dispatcher);
 
+            TestInstallScope();
+
             TestAlignment(dispatcher);
 
             TestLanguages(dispatcher);

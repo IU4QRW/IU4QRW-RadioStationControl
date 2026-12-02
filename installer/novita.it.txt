@@ -1,2 +1,1 @@
-• Antenna Ultrabeam: pulsante «Auto» per il collegamento automatico all'avvio (acceso di base).
-• Widget di puntamento: il pulsante ◀ 10° non è più tagliato in basso.
+• Installazione «solo per me» di base (senza amministratore): la stazione remota si aggiorna da sola, anche senza nessuno davanti allo schermo. Chi ha già l'installazione per tutti gli utenti continua come prima; per passare disinstalla e reinstalla una volta (vedi manuale, Aggiornamenti).

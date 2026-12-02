@@ -32,8 +32,13 @@ DisableProgramGroupPage=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
-; In «Programmi» serve l'autorizzazione di amministratore.
-PrivilegesRequired=admin
+; Di base l'installazione è «solo per te» (cartella dell'utente, senza amministratore): così il programma si
+; aggiorna da solo, in silenzio, anche nella stazione remota senza nessuno davanti allo schermo. Chi lo vuole per
+; tutti gli utenti può sceglierlo all'avvio dell'installer (finestra «Solo per me / Per tutti gli utenti», o
+; /ALLUSERS dalla riga di comando): allora serve l'amministratore, anche per ogni aggiornamento. Un'installazione
+; già fatta per tutti gli utenti si aggiorna com'era (UsePreviousPrivileges, di base attivo).
+PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=commandline dialog
 
 OutputDir=output
 OutputBaseFilename=IU4QRW-RadioStationControl-{#AppVersion}-Setup
@@ -100,10 +105,10 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app
 ; La stazione remota è lo stesso programma, aperto con l'opzione --stazione.
 Name: "{group}\{cm:StazioneRemota}"; Filename: "{app}\{#AppExe}"; Parameters: "--stazione"; WorkingDir: "{app}"
 Name: "{group}\{cm:Manuale}"; Filename: "{app}\manuale\{cm:FileManuale}"
-Name: "{commonstartup}\IU4QRW Stazione remota"; Filename: "{app}\{#AppExe}"; Parameters: "--stazione --ridotta"; WorkingDir: "{app}"; Tasks: avviostazione
+Name: "{autostartup}\IU4QRW Stazione remota"; Filename: "{app}\{#AppExe}"; Parameters: "--stazione --ridotta"; WorkingDir: "{app}"; Tasks: avviostazione
 
 [Run]
-; «Avvia il programma» alla fine: parte con l'utente normale, non come amministratore.
+; «Avvia il programma» alla fine: parte con l'utente normale, anche se l'installazione è per tutti gli utenti.
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 ; Aggiornamento chiesto dal programma (/RIAVVIA=…): lo riapre com'era, con l'utente normale.
 Filename: "{app}\{#AppExe}"; Parameters: "{param:RIAVVIA|}"; WorkingDir: "{app}"; Flags: nowait runasoriginaluser; Check: DaRiaprire

@@ -1,2 +1,1 @@
-• Ultrabeam antenna: "Auto" button for connecting automatically at startup (on by default).
-• Pointing widget: the ◀ 10° button is no longer cut off at the bottom.
+• "Only for me" installation by default (no administrator): the remote station updates itself, even with nobody at the screen. Those who already have the all-users installation continue as before; to switch, uninstall and reinstall once (see the manual, Updates).

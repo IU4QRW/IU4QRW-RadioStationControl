@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows.Threading;
 using DualRigControl.Civ;
 using DualRigControl.Common;
@@ -185,6 +186,25 @@ public static partial class SelfTest
         main.Remove(yaesu);
         Check(renamed && rotorA.Rotor.RadioIds.Count == 0 && first.RadioLinks.Count == 1 && !first.RadioLinks.Any(l => l.Id == yaesuId),
             "rinominando una radio il nome si aggiorna; togliendola, l'associazione sparisce");
+    }
+
+    private static void TestInstallScope()
+    {
+        Report.AppendLine("Installazione solo per l'utente o per tutti");
+        var programs = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        Check(Update.UpdateInstaller.ScopeOf(Path.Combine(programs, "IU4QRW Radio station Control") + "\\") == Update.InstallScope.AllUsers &&
+              Update.UpdateInstaller.ScopeOf(Path.Combine(local, "Programs", "IU4QRW Radio station Control")) == Update.InstallScope.CurrentUser &&
+              Update.UpdateInstaller.ScopeOf(@"D:\progetti\prova\bin") == Update.InstallScope.Unknown &&
+              Update.UpdateInstaller.ScopeOf(programs + "Altro") == Update.InstallScope.Unknown &&
+              Update.UpdateInstaller.ScopeOf(null) == Update.InstallScope.Unknown && Update.UpdateInstaller.ScopeOf("") == Update.InstallScope.Unknown,
+            "dalla cartella si capisce se il programma è installato per tutti gli utenti, solo per l'utente, o altrove");
+        using var program = new ProgramViewModel(new Preferences { UpdateRepository = TestRepository }) { Scope = Update.InstallScope.CurrentUser };
+        var user = program.ScopeText.Contains("non chiede il consenso", StringComparison.Ordinal);
+        program.Scope = Update.InstallScope.AllUsers;
+        var all = program.ScopeText.Contains("Solo per me", StringComparison.Ordinal);
+        program.Scope = Update.InstallScope.Unknown;
+        Check(user && all && program.ScopeText == "", "«Programma» dice se l'aggiornamento chiede il consenso di Windows, secondo dove è installato");
     }
 
     private static void TestVersion115(Dispatcher dispatcher)

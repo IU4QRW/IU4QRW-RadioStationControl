@@ -213,6 +213,17 @@ public sealed class ProgramViewModel : ObservableObject, IDisposable
     public string Notes => Available is { } m ? (IsEnglishNow && m.NotesEnglish.Length > 0 ? m.NotesEnglish : m.NotesItalian) : "";
     private bool IsEnglishNow => _startLanguage == "en";
 
+    /// <summary>Dove è installato questo programma (sostituibile nelle prove).</summary>
+    public InstallScope Scope { get; set; } = UpdateInstaller.ScopeOf(AppContext.BaseDirectory);
+
+    /// <summary>Che cosa aspettarsi dall'aggiornamento, secondo dove è installato il programma ("" se non si sa).</summary>
+    public string ScopeText => Scope switch
+    {
+        InstallScope.CurrentUser => L.T("Installato solo per il tuo utente: l'aggiornamento non chiede il consenso di Windows, quindi può avvenire anche senza nessuno davanti allo schermo."),
+        InstallScope.AllUsers => L.T("Installato per tutti gli utenti: l'aggiornamento chiede il consenso di Windows. Per aggiornare senza nessuno davanti allo schermo (stazione remota) disinstalla e reinstalla con l'installer scegliendo «Solo per me»."),
+        _ => "",
+    };
+
     /// <summary>Una scelta per «Cerca una versione nuova»: ogni quante ore (0 = solo all'avvio).</summary>
     public sealed record CheckIntervalChoice(int Hours, string Label);
 
@@ -311,8 +322,12 @@ public sealed class ProgramViewModel : ObservableObject, IDisposable
                 L.F($"Installare la versione {manifest.Version.ToString(3)}?\n\n") +
                 (release.IsBeta ? L.T("È una versione beta, non ancora verificata. ") : "") +
                 (IsStation
-                    ? L.T("La stazione si ferma durante l'aggiornamento. Windows chiede il consenso sullo schermo di questo PC: se non c'è nessuno davanti, serve il desktop remoto. ")
-                    : L.T("Il programma si chiude (le radio tornano in ricezione e i rotori si fermano). Windows chiede il consenso. ")) +
+                    ? Scope == InstallScope.CurrentUser
+                        ? L.T("La stazione si ferma durante l'aggiornamento e riparte da sola. ")
+                        : L.T("La stazione si ferma durante l'aggiornamento. Windows chiede il consenso sullo schermo di questo PC: se non c'è nessuno davanti, serve il desktop remoto. ")
+                    : Scope == InstallScope.CurrentUser
+                        ? L.T("Il programma si chiude (le radio tornano in ricezione e i rotori si fermano). ")
+                        : L.T("Il programma si chiude (le radio tornano in ricezione e i rotori si fermano). Windows chiede il consenso. ")) +
                 L.T("Poi il programma si riapre da solo. Aggiorna allo stesso modo anche l'altro PC."))) return false;
         IsBusy = true;
         try

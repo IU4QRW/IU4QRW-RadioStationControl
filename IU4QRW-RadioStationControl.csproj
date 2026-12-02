@@ -14,7 +14,7 @@
     <ApplicationIcon>src\Assets\app.ico</ApplicationIcon>
     <AssemblyTitle>IU4QRW Radio station Control</AssemblyTitle>
     <Product>IU4QRW Radio station Control</Product>
-    <Version>1.18.2</Version>
+    <Version>1.19.0</Version>
     <!-- La cartella di lavoro contiene anche altri file: vengono esclusi dalla compilazione. -->
     <DefaultItemExcludes>$(DefaultItemExcludes);capture\**;checks\**;reference\**;attachments\**;inbox\**;pinned\**;investigation.cany\**;shots\**;installer\**;download\**;documenti\**;versione-pubblica\**;firmware\**;strumenti\**;manuale\**;pulizia\**;repository-pubblico\**</DefaultItemExcludes>
   </PropertyGroup>

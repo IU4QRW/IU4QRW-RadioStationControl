@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>Manuale utente — versione 1.18.2 beta · <a href="manual-en.html">English</a></p>
+<p>Manuale utente — versione 1.19.0 beta · <a href="manual-en.html">English</a></p>
 
 <nav>
 <strong>Indice</strong>
@@ -47,7 +47,7 @@
 <h2 id="installazione">2. Installazione e primo avvio</h2>
 <ol>
 <li>Scarica <code>IU4QRW-RadioStationControl-…-Setup.exe</code> dalla pagina <strong>Releases</strong> del progetto su GitHub.</li>
-<li>Aprilo, scegli la lingua della procedura e segui le istruzioni. Serve l'autorizzazione di amministratore. L'installer non è firmato: Windows può mostrare l'avviso di SmartScreen («autore sconosciuto»).</li>
+<li>Aprilo, scegli la lingua della procedura e segui le istruzioni. Di base l'installazione è <strong>solo per il tuo utente</strong> (nella tua cartella, senza amministratore): così il programma si aggiorna da solo, in silenzio. Se la vuoi per tutti gli utenti, scegli «Per tutti gli utenti» quando l'installer lo chiede (serve l'amministratore, anche per ogni aggiornamento). L'installer non è firmato: Windows può mostrare l'avviso di SmartScreen («autore sconosciuto»).</li>
 <li>.NET è già incluso. Per l'USB delle radio Icom serve il driver USB di Icom; per le porte CAT virtuali il driver gratuito <strong>com0com</strong>.</li>
 </ol>
 <p>Al primo avvio il programma chiede come usare il PC:</p>
@@ -206,7 +206,8 @@
 <li>L'installazione parte solo quando nessuna radio trasmette (nella stazione remota: quando nessuno è collegato). Con l'installazione automatica, sulla base solo nei primi 10 minuti dall'avvio.</li>
 <li><strong>Windows chiede comunque il consenso</strong>: per una stazione remota senza nessuno davanti serve il desktop remoto.</li>
 <li><strong>Controlli periodici</strong>: la base controlla all'avvio; la stazione remota, che resta accesa, anche a intervalli scelti in «Programma» (di base <strong>ogni 6 ore</strong>; da 1 a 48 ore o solo all'avvio), se «Controlla se c'è una versione nuova» è attivo. In «Programma» vedi l'ora dell'ultimo controllo; la stazione annota ogni controllo nel suo registro.</li>
-<li><strong>Senza nessuno davanti alla stazione</strong>: scaricare e controllare si fa da soli, ma l'installer chiede il consenso di Windows (richiesta di amministratore) sullo schermo di quel PC. Senza qualcuno, o il desktop remoto, l'installazione non parte e la stazione resta com'era.</li>
+<li><strong>Senza nessuno davanti alla stazione</strong>: se il programma è installato <strong>solo per il tuo utente</strong> (di base dalla 1.19) l'aggiornamento si scarica, si controlla e si installa da solo, senza richieste di Windows, e la stazione riparte. Se invece è installato <strong>per tutti gli utenti</strong>, l'installer chiede il consenso di Windows sullo schermo di quel PC: senza qualcuno, o il desktop remoto, l'installazione non parte e la stazione resta com'era. In «Programma» una riga dice quale dei due casi è il tuo.</li>
+<li><strong>Passare all'installazione solo per l'utente</strong> (una volta, sulla stazione remota): disinstalla il programma da «App» di Windows (impostazioni e memorie restano in <code>%AppData%\DualRigControl</code>), poi esegui l'installer e scegli «Solo per me». Se Windows chiede il permesso per il firewall, consenti le reti private come la prima volta.</li>
 <li>Il programma controlla dimensione e impronta (SHA-256) del file scaricato. L'installer non è firmato.</li>
 </ul>
 <h3>Licenza</h3>
@@ -226,6 +227,10 @@
 
 <h2 id="note">15. Note di rilascio</h2>
 <p>Tutte le versioni sono <strong>beta</strong> finché non vengono dichiarate stabili.</p>
+<h3>1.19.0 beta</h3>
+<ul>
+<li><strong>Installazione solo per l'utente</strong> (di base): senza amministratore, nella cartella dell'utente. Così anche la <strong>stazione remota si aggiorna da sola, senza nessuno davanti allo schermo</strong>. «Programma» dice come è installata la tua copia. Le installazioni già fatte per tutti gli utenti continuano ad aggiornarsi come prima (con il consenso di Windows); per passare alla nuova modalità basta disinstallare e reinstallare una volta, come spiegato nella sezione Aggiornamenti.</li>
+</ul>
 <h3>1.18.2 beta</h3>
 <ul>
 <li><strong>Antenna Ultrabeam</strong>: pulsante <strong>Auto</strong> accanto a «Collega»: la centralina si collega da sola all'avvio (acceso di base, come prima); spegnilo per collegarla a mano.</li>

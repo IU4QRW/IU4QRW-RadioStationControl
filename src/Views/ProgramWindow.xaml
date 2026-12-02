@@ -65,7 +65,8 @@
                     </StackPanel>
                     <CheckBox Content="{l:T 'Anche le versioni beta (non ancora verificate)'}" IsChecked="{Binding IncludeBeta}" Foreground="{StaticResource TextBrush}" Margin="0,8,0,0"/>
                     <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
-                               Text="{l:T 'Si installa solo quando nessuna radio trasmette (la stazione remota: solo quando nessuno è collegato). Windows chiede comunque il consenso: sulla stazione remota serve qualcuno davanti allo schermo, o il desktop remoto, per rispondere «Sì».'}"/>
+                               Text="{l:T 'Si installa solo quando nessuna radio trasmette (la stazione remota: solo quando nessuno è collegato). Se il programma è installato per tutti gli utenti, Windows chiede il consenso: sulla stazione remota serve allora qualcuno davanti allo schermo, o il desktop remoto, per rispondere «Sì».'}"/>
+                    <TextBlock Text="{Binding ScopeText, Mode=OneWay}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                     <TextBlock Text="{l:T 'Archivio GitHub pubblico da cui scaricare (proprietario/nome)'}" Style="{StaticResource Caption}" Margin="0,10,0,3"/>
                     <TextBox Text="{Binding Repository, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T 'Archivio GitHub degli aggiornamenti'}"/>
                     <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
