@@ -59,6 +59,8 @@ public sealed class RadioSettings : IStationAddress
     public bool AutoMuteUnselected { get; set; }
     /// <summary>Chiudendo il programma la radio viene spenta (di base no).</summary>
     public bool PowerOffOnExit { get; set; }
+    /// <summary>Con il cavo USB: imposta da solo nel menu della radio l'audio USB e alla fine rimette le voci com'erano (di base no).</summary>
+    public bool AutoMenuAudio { get; set; }
     /// <summary>Le schede audio USB della radio (collegata con il cavo USB): da dove arriva l'audio ricevuto e dove va la voce.</summary>
     public string UsbAudioInput { get; set; } = "";
     public string UsbAudioOutput { get; set; } = "";

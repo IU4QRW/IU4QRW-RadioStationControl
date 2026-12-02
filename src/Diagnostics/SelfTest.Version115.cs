@@ -7,6 +7,7 @@ using DualRigControl.Common;
 using DualRigControl.Geo;
 using DualRigControl.Knob;
 using DualRigControl.Localization;
+using DualRigControl.Sim;
 using DualRigControl.Storage;
 using DualRigControl.ViewModels;
 
@@ -238,6 +239,120 @@ public static partial class SelfTest
         var noOutput = UsbRadioAudio.Start(new AudioDevice("x", 0), null, 100, 50, out var problem2);
         Check(none == null && noOutput == null && problem.Contains("due schede", StringComparison.Ordinal) && problem2.Length > 0,
             "senza le due schede audio USB della radio l'audio non parte e lo dice");
+    }
+
+    /// <summary>Radio Icom con il cavo USB: controllo e impostazione del menu audio, con il ripristino alla fine.</summary>
+    private static async Task TestIcomAudioMenu(Dispatcher dispatcher)
+    {
+        Report.AppendLine("Icom: menu audio USB via CI-V");
+        Check(IcomAudioMenu.For(RadioProfile.Ic7300Original()) != null && IcomAudioMenu.For(RadioProfile.Ic7300()) != null &&
+              IcomAudioMenu.For(RadioProfile.Ic9700()) != null && !new RadioSettings().AutoMenuAudio,
+            "il menu si controlla solo sui modelli con i codici dal manuale (IC-7300, IC-7300MK2 e IC-9700) e di base non si tocca");
+
+        // I codici dai manuali CI-V: IC-7300MK2 e IC-9700.
+        var mk2Items = IcomAudioMenu.For(RadioProfile.Ic7300())!.Items;
+        var nineItems = IcomAudioMenu.For(RadioProfile.Ic9700())!.Items;
+        Check(Same(mk2Items[0].Code, 0x1A, 0x05, 0x00, 0x84) && mk2Items[0].Wanted == 1 && Same(mk2Items[1].Code, 0x1A, 0x05, 0x00, 0x85) &&
+              Same(mk2Items[2].Code, 0x1A, 0x05, 0x00, 0x69) && Same(IcomAudioMenu.For(RadioProfile.Ic7300())!.LevelCode, 0x1A, 0x05, 0x00, 0x70) &&
+              Same(nineItems[0].Code, 0x1A, 0x05, 0x01, 0x15) && nineItems[0].Wanted == 3 && Same(nineItems[1].Code, 0x1A, 0x05, 0x01, 0x16) &&
+              Same(nineItems[2].Code, 0x1A, 0x05, 0x01, 0x05) && Same(IcomAudioMenu.For(RadioProfile.Ic9700())!.LevelCode, 0x1A, 0x05, 0x01, 0x06),
+            "codici del menu: MK2 00 84/00 85 (USB = 1), 00 69, 00 70; IC-9700 01 15/01 16 (USB = 3), 01 05, 01 06");
+
+        // I codici dal manuale dell'IC-7300 (prima versione): 00 66 e 00 67 (USB = 3), 00 59, 00 60.
+        var oldMenu = IcomAudioMenu.For(RadioProfile.Ic7300Original())!;
+        Check(Same(oldMenu.Items[0].Code, 0x1A, 0x05, 0x00, 0x66) && oldMenu.Items[0].Wanted == 3 && Same(oldMenu.Items[1].Code, 0x1A, 0x05, 0x00, 0x67) &&
+              Same(oldMenu.Items[2].Code, 0x1A, 0x05, 0x00, 0x59) && Same(oldMenu.LevelCode, 0x1A, 0x05, 0x00, 0x60),
+            "codici del menu IC-7300 (prima versione): 00 66/00 67 (USB = 3), 00 59, 00 60");
+
+        foreach (var profile in new[] { RadioProfile.Ic7300(), RadioProfile.Ic7300Original(), RadioProfile.Ic9700() })
+        {
+            var menu = IcomAudioMenu.For(profile)!;
+            var wanted = menu.Items[0].Wanted;
+            var first = menu.Items[0].Code;
+            var second = menu.Items[1].Code;
+            var select = menu.Items[2].Code;
+
+            // Controllo e basta: la radio non cambia e la persona viene avvisata.
+            using (var sim = new SimulatedRadio(profile))
+            using (var client = new CivClient(sim, profile.DefaultAddress))
+            {
+                client.Start();
+                var result = await menu.CheckAsync(client, false, () => false, () => true);
+                var summary = IcomAudioMenu.Summary(result, false);
+                Check(result.Answered && result.Wrong.Count == 2 && result.Changed.Count == 0 && !menu.HasSaved &&
+                      sim.MenuValue(first)![0] == 0 && sim.MenuValue(second)![0] == 0 &&
+                      summary.Contains("DATA OFF MOD = MIC", StringComparison.Ordinal) && summary.Contains("Menu audio auto", StringComparison.Ordinal),
+                    $"{profile.Name}: con «Menu audio auto» spento il programma legge, avvisa ({result.Wrong.Count} voci) e non scrive nulla");
+            }
+
+            // Impostazione automatica e ripristino.
+            using (var sim = new SimulatedRadio(profile))
+            using (var client = new CivClient(sim, profile.DefaultAddress))
+            {
+                client.Start();
+                sim.SetMenuValue(select, 1);   // uscita IF invece di AF
+                var result = await menu.CheckAsync(client, true, () => false, () => true);
+                var set = sim.MenuValue(first)![0] == wanted && sim.MenuValue(second)![0] == wanted && sim.MenuValue(select)![0] == 0;
+                Check(result.Answered && result.Changed.Count == 3 && result.Wrong.Count == 0 && result.Failed.Count == 0 && menu.Saved.Count == 3 && set &&
+                      IcomAudioMenu.Summary(result, true).Contains("tornerà com'era", StringComparison.Ordinal),
+                    $"{profile.Name}: con «Menu audio auto» imposta ingresso USB e uscita AF e ricorda i valori di prima");
+
+                // Una seconda lettura non cambia né dimentica nulla.
+                var again = await menu.CheckAsync(client, true, () => false, () => true);
+                Check(again.AllGood && menu.Saved.Count == 3, $"{profile.Name}: a voci già giuste non scrive e conserva i valori originali");
+
+                var count = menu.Restore(client);
+                client.Flush(2000);
+                Check(count == 3 && !menu.HasSaved && sim.MenuValue(first)![0] == 0 && sim.MenuValue(second)![0] == 0 && sim.MenuValue(select)![0] == 1,
+                    $"{profile.Name}: alla fine le tre voci tornano com'erano (MIC, MIC, IF)");
+            }
+
+            // Durante la trasmissione non si scrive.
+            using (var sim = new SimulatedRadio(profile))
+            using (var client = new CivClient(sim, profile.DefaultAddress))
+            {
+                client.Start();
+                menu.WaitWhileTransmittingMs = 200;
+                var result = await menu.CheckAsync(client, true, () => true, () => true);
+                Check(result.Changed.Count == 0 && !menu.HasSaved && sim.MenuValue(first)![0] == 0 && result.Wrong.Count == 2,
+                    $"{profile.Name}: mentre la radio trasmette il menu non viene toccato");
+                menu.WaitWhileTransmittingMs = 20_000;
+            }
+
+            // Livello di uscita a zero: avviso senza scrivere.
+            using (var sim = new SimulatedRadio(profile))
+            using (var client = new CivClient(sim, profile.DefaultAddress))
+            {
+                client.Start();
+                sim.SetMenuValue(menu.Items[0].Code, wanted);
+                sim.SetMenuValue(second, wanted);
+                sim.SetMenuValue(menu.LevelCode, 0x00, 0x00);
+                var result = await menu.CheckAsync(client, false, () => false, () => true);
+                Check(result.LevelZero && result.Wrong.Count == 0 && IcomAudioMenu.Summary(result, false).Contains("zero", StringComparison.Ordinal),
+                    $"{profile.Name}: con il livello di uscita USB a zero avvisa di alzarlo");
+            }
+        }
+
+        // La radio non conosce le voci (indirizzo giusto, codici di un altro modello): niente scritto, lo dice.
+        var wrongMenu = IcomAudioMenu.For(RadioProfile.Ic9700())!;
+        using (var sim = new SimulatedRadio(RadioProfile.Ic7300()))
+        using (var client = new CivClient(sim, RadioProfile.Ic7300().DefaultAddress))
+        {
+            client.Start();
+            var result = await wrongMenu.CheckAsync(client, true, () => false, () => true);
+            Check(!result.Answered && !wrongMenu.HasSaved && IcomAudioMenu.Summary(result, true).Contains("non letto", StringComparison.Ordinal),
+                "se la radio rifiuta le voci il programma non cambia nulla e lo dice");
+        }
+
+        // Nella finestra: solo con il cavo USB e un modello noto; la scelta si salva.
+        var app = new AppSettings { Devices = new() };
+        using var cable = new RadioViewModel(RadioProfile.Ic9700(), new RadioSettings { Port = "COM9" }, app, dispatcher) { AudioEnabled = false };
+        using var demo = new RadioViewModel(RadioProfile.Ic9700(), new RadioSettings { Port = "" }, app, dispatcher) { AudioEnabled = false };
+        using var lan = new RadioViewModel(RadioProfile.Ic9700(), new RadioSettings { Port = RadioViewModel.LanPort }, app, dispatcher) { AudioEnabled = false };
+        using var oldModel = new RadioViewModel(RadioProfile.Ic7300Original(), new RadioSettings { Port = "COM9" }, app, dispatcher) { AudioEnabled = false };
+        cable.AutoMenuAudio = true;
+        Check(cable.HasAudioMenu && !demo.HasAudioMenu && !lan.HasAudioMenu && oldModel.HasAudioMenu && cable.AutoMenuAudio && !demo.AutoMenuAudio,
+            "il pulsante «Menu audio auto» c'è solo con il cavo USB e un modello con i codici dal manuale; la scelta resta");
     }
 
     private static void TestInstallScope()

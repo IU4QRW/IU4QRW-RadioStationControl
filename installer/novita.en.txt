@@ -1,2 +1,3 @@
-• Icom radios over USB (COM port): PC speakers and microphone, through the radio's USB sound device ("USB audio from the radio" row). On the radio: MOD Input = USB. Not tested with a real radio.
-• FT-991A on this PC: "Auto audio menu" (off by default) sets the radio's USB audio in its menu by itself and puts back the items it changed at the end. Icom menus are not touched.
+• Icom radios over USB (COM port): PC speakers and microphone, through the radio's USB sound device ("USB audio from the radio" row). Not tested with a real radio.
+• IC-7300, IC-7300MK2 and IC-9700 over the USB cable: the program checks the radio menu's USB modulation input (MOD Input) and USB audio output ("AF") and warns you if something is wrong. With "Auto audio menu" (off by default) it sets them itself, changes nothing while you transmit, and when you disconnect or close it puts the changed items back as they were. Codes taken from the Icom CI-V manuals; not tested with a real radio. Each model uses the codes from its own manual.
+• FT-991A on this PC: "Auto audio menu" (off by default) sets the radio's USB audio in its menu by itself and puts back the items it changed at the end.

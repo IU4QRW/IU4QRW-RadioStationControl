@@ -159,6 +159,8 @@ public static partial class SelfTest
 
             TestUsbRadioAudio(dispatcher);
 
+            await TestIcomAudioMenu(dispatcher);
+
             await TestLocalAutoAudio(dispatcher);
 
             TestAlignment(dispatcher);

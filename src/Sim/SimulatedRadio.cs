@@ -77,6 +77,18 @@ public sealed class SimulatedRadio : ICivTransport
 
     public string Description => L.T("Simulatore (demo)");
 
+    /// <summary>Per le prove: il valore di una voce di menu (comando 1A 05 xx xx) o null se la radio non la conosce.</summary>
+    public byte[]? MenuValue(params byte[] code)
+    {
+        lock (_gate) return _values.TryGetValue(CivBcd.Hex(code), out var value) ? value.ToArray() : null;
+    }
+
+    /// <summary>Per le prove: cambia il valore di una voce di menu come se lo avesse fatto la persona sulla radio.</summary>
+    public void SetMenuValue(byte[] code, params byte[] value)
+    {
+        lock (_gate) _values[CivBcd.Hex(code)] = value;
+    }
+
     /// <summary>In rete la radio manda ogni passata dello scope in un solo messaggio.</summary>
     public bool SinglePacketScope { get; set; }
     public event Action<byte[]>? DataReceived;
@@ -115,6 +127,12 @@ public sealed class SimulatedRadio : ICivTransport
         Value("21 02", 0x00);
         // Timer di trasmissione della radio (1 = 3 minuti).
         Value(CivBcd.Hex(_profile.TimeOutTimerCommand), 0x01);
+        // Voci del menu audio USB di una radio non ancora impostata: ingresso MIC e uscita AF (codici dai manuali CI-V).
+        if (IcomAudioMenu.For(_profile) is { } audioMenu)
+        {
+            foreach (var item in audioMenu.Items) Value(CivBcd.Hex(item.Code), 0x00);
+            _values[CivBcd.Hex(audioMenu.LevelCode)] = CivBcd.EncodeLevel(128);
+        }
         Value("0C", CivBcd.EncodeOffset(600_000));
         Value("duplex", 0x10);
         Value("27 17 00", 0x00);

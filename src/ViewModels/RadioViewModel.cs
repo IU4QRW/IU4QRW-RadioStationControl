@@ -172,6 +172,7 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
         Raise(nameof(HasNetworkAudio));
         Raise(nameof(IsComSelected));
         Raise(nameof(HasPcmAudio));
+        Raise(nameof(HasAudioMenu));
         if (HasPcmAudio && AudioEnabled && AudioOutputs.Count == 0) RefreshAudioDevices();
         if (IsComSelected && AudioEnabled && RadioInputs.Count == 0) RefreshRadioAudio();
     }
@@ -300,6 +301,7 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
                 : L.F($"Collegata su {Settings.Port} a {Settings.BaudRate} baud.");
             Raise(nameof(BadgeText));
             InitialSync();
+            CheckAudioMenuOnce();
         }
         else
         {
@@ -343,8 +345,14 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
         if (client == null) return;
         CancelMemoryTask();
         if (IsTransmitting) client.Post(new byte[] { 0x1C, 0x00, 0x00 });
-        if (LinkState == LinkState.Online) client.Post(new byte[] { 0x27, 0x11, 0x00 });
-        client.Flush(400);
+        if (LinkState == LinkState.Online)
+        {
+            client.Post(new byte[] { 0x27, 0x11, 0x00 });
+            RestoreAudioMenu();
+        }
+        client.Flush(600);
+        _audioMenuChecked = false;
+        AudioMenuStatus = "";
         _client = null;
         StopAudio();
         client.Dispose();
@@ -454,6 +462,8 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
         var client = _client;
         if (client == null || LinkState != LinkState.Online) return false;
         SetTransmit(false);
+        // Prima il menu audio com'era, poi lo spegnimento: a radio spenta i comandi non arrivano.
+        RestoreAudioMenu();
         client.Post(new byte[] { 0x18, 0x00 });
         Status = L.T("Chiusura del programma: spegnimento della radio.");
         await Task.Run(() => client.Flush(1500));
