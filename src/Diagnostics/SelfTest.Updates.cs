@@ -146,6 +146,24 @@ public static partial class SelfTest
               same.State == UpdateState.UpToDate && newerThanStable.State == UpdateState.UpToDate,
             "senza beta si propone l'ultima stabile, e non si torna mai a una versione più vecchia");
 
+        // L'elenco delle release di GitHub può essere in ritardo: una release appena pubblicata si trova dalle etichette.
+        var lagging = new FakeGitHub();
+        lagging.Files[list] = ReleaseList(FakeRelease("1.13.0", true));
+        lagging.Files[UpdateService.TagsUri(TestRepository).ToString()] =
+            Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new object[] { new { name = "v2.0.0" }, new { name = "v1.13.0" }, new { name = "prova" } }));
+        lagging.Files[UpdateService.ReleaseByTagUri(TestRepository, "v2.0.0").ToString()] =
+            Encoding.UTF8.GetBytes(JsonSerializer.Serialize(FakeRelease("2.0.0", true)));
+        lagging.Files[manifestAddress] = Encoding.UTF8.GetBytes(good);
+        using var laggingService = new UpdateService(lagging);
+        var late = await laggingService.CheckAsync(TestRepository, new Version(1, 13, 0), true);
+        var lateStable = await laggingService.CheckAsync(TestRepository, new Version(1, 13, 0), false);
+        var lateNothing = await laggingService.CheckAsync(TestRepository, new Version(2, 0, 0), true);
+        lagging.Files.Remove(UpdateService.ReleaseByTagUri(TestRepository, "v2.0.0").ToString());
+        var lateBroken = await laggingService.CheckAsync(TestRepository, new Version(1, 13, 0), true);
+        Check(late is { State: UpdateState.Available, Release.Tag: "v2.0.0", Release.IsBeta: true } && lateStable.State == UpdateState.NoStable &&
+              lateNothing.State == UpdateState.UpToDate && lateBroken.State == UpdateState.UpToDate,
+            "se l'elenco delle release è in ritardo, la versione nuova si trova dalle etichette (e senza beta non si propone una beta)");
+
         github.Files[manifestAddress] = Encoding.UTF8.GetBytes(ManifestJson("2.0.1", installer));
         var wrongVersion = await service.CheckAsync(TestRepository, new Version(1, 0, 0), false);
         github.Files[manifestAddress] = new byte[UpdateManifest.MaxManifestBytes + 10];
@@ -296,6 +314,22 @@ public static partial class SelfTest
             program.Repository = "non valido";
             Check(cleared && seesBeta && github.Asked.Count == 0 && cleaned && program.Repository == "altro/archivio",
                 "con il controllo spento non si contatta nulla; l'archivio scritto male non si salva");
+
+            // Solo beta su GitHub: chi non ha mai scelto riceve comunque la beta; chi ha scelto «no» no.
+            var onlyBetas = new FakeGitHub();
+            onlyBetas.Files[list] = ReleaseList(FakeRelease("2.0.0", true), FakeRelease("1.13.0", true));
+            onlyBetas.Files[manifestAddress] = Encoding.UTF8.GetBytes(good);
+            var untouched = new Preferences { UpdateRepository = TestRepository };
+            using var betaOnly = new ProgramViewModel(untouched, new UpdateService(onlyBetas), new Version(1, 13, 0), folder);
+            var offered = await betaOnly.CheckAsync();
+            var untouchedStays = !betaOnly.IncludeBeta && !untouched.IncludeBetaChosen;
+            var declinedPreferences = new Preferences { UpdateRepository = TestRepository };
+            using var betaDeclined = new ProgramViewModel(declinedPreferences, new UpdateService(onlyBetas), new Version(1, 13, 0), folder);
+            betaDeclined.IncludeBeta = true;
+            betaDeclined.IncludeBeta = false;
+            var notOffered = await betaDeclined.CheckAsync();
+            Check(offered == UpdateState.Available && untouchedStays && declinedPreferences.IncludeBetaChosen && notOffered == UpdateState.NoStable,
+                "se su GitHub ci sono solo beta, chi non ha mai scelto riceve comunque la nuova versione; chi ha scelto di non riceverle no");
 
             var old = Preferences.Migrate(new Preferences
                 { InstallUpdatesAutomatically = true, UpdateRepository = "IU4QRW/IU4QRW-RadioStationControl-public" });

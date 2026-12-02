@@ -24,6 +24,8 @@ public sealed class Preferences
     public UpdateMode UpdateMode { get; set; } = UpdateMode.Notify;
     /// <summary>Anche le versioni beta. Di base spento: solo le versioni stabili (verificate).</summary>
     public bool IncludeBetaVersions { get; set; }
+    /// <summary>La persona ha scelto da sé se ricevere le beta. Finché no, e finché su GitHub non c'è nessuna versione stabile, le beta vengono proposte lo stesso.</summary>
+    public bool IncludeBetaChosen { get; set; }
     public string UpdateRepository { get; set; } = Update.UpdateService.DefaultRepository;
     /// <summary>Quando il programma ha cercato l'ultima volta una versione nuova (ora universale), per far vedere che i controlli periodici avvengono.</summary>
     public DateTime? LastUpdateCheckUtc { get; set; }

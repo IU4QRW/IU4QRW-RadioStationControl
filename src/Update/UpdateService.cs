@@ -60,6 +60,11 @@ public sealed class UpdateService : IDisposable
 
     public static Uri ListUri(string repository) => new($"https://api.github.com/repos/{repository}/releases?per_page=30");
 
+    /// <summary>L'elenco delle etichette (tag) dell'archivio: si aggiorna subito, a differenza dell'elenco delle release.</summary>
+    public static Uri TagsUri(string repository) => new($"https://api.github.com/repos/{repository}/tags?per_page=30");
+
+    public static Uri ReleaseByTagUri(string repository, string tag) => new($"https://api.github.com/repos/{repository}/releases/tags/{tag}");
+
     public static Uri DownloadUri(string repository, string tag, string file) =>
         new($"https://github.com/{repository}/releases/download/{tag}/{file}");
 
@@ -75,29 +80,82 @@ public sealed class UpdateService : IDisposable
             if (document.RootElement.ValueKind != JsonValueKind.Array) return null;
             var found = new List<ReleaseEntry>();
             foreach (var item in document.RootElement.EnumerateArray())
-            {
-                if (item.ValueKind != JsonValueKind.Object || Flag(item, "draft") != false) continue;
-                if (Flag(item, "prerelease") is not { } beta) continue;
-                if (!item.TryGetProperty("tag_name", out var tagValue) || tagValue.ValueKind != JsonValueKind.String) continue;
-                var tag = tagValue.GetString() ?? "";
-                var match = Regex.Match(tag, @"^v?(\d{1,4}\.\d{1,4}\.\d{1,4})$");
-                if (!match.Success || !Version.TryParse(match.Groups[1].Value, out var version)) continue;
-                if (!item.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) continue;
-                var names = assets.EnumerateArray()
-                    .Where(a => a.ValueKind == JsonValueKind.Object && a.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String)
-                    .Select(a => a.GetProperty("name").GetString()).ToHashSet(StringComparer.Ordinal);
-                if (names.Contains(UpdateManifest.ManifestName) && names.Contains(UpdateManifest.InstallerName(version)))
-                    found.Add(new ReleaseEntry(version, tag, beta));
-            }
+                if (ParseRelease(item) is { } entry) found.Add(entry);
             return found;
         }
         catch (JsonException)
         {
             return null;
         }
+    }
 
-        static bool? Flag(JsonElement item, string name) => item.TryGetProperty(name, out var value) &&
-            value.ValueKind is JsonValueKind.True or JsonValueKind.False ? value.GetBoolean() : null;
+    /// <summary>Una sola release (come la descrive GitHub), se è utilizzabile: null altrimenti o se il contenuto non è valido.</summary>
+    public static ReleaseEntry? ParseSingleRelease(string json)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            return ParseRelease(document.RootElement);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static ReleaseEntry? ParseRelease(JsonElement item)
+    {
+        if (item.ValueKind != JsonValueKind.Object || Flag(item, "draft") != false) return null;
+        if (Flag(item, "prerelease") is not { } beta) return null;
+        if (!item.TryGetProperty("tag_name", out var tagValue) || tagValue.ValueKind != JsonValueKind.String) return null;
+        var tag = tagValue.GetString() ?? "";
+        var match = Regex.Match(tag, @"^v?(\d{1,4}\.\d{1,4}\.\d{1,4})$");
+        if (!match.Success || !Version.TryParse(match.Groups[1].Value, out var version)) return null;
+        if (!item.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return null;
+        var names = assets.EnumerateArray()
+            .Where(a => a.ValueKind == JsonValueKind.Object && a.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String)
+            .Select(a => a.GetProperty("name").GetString()).ToHashSet(StringComparer.Ordinal);
+        return names.Contains(UpdateManifest.ManifestName) && names.Contains(UpdateManifest.InstallerName(version))
+            ? new ReleaseEntry(version, tag, beta)
+            : null;
+    }
+
+    private static bool? Flag(JsonElement item, string name) => item.TryGetProperty(name, out var value) &&
+        value.ValueKind is JsonValueKind.True or JsonValueKind.False ? value.GetBoolean() : null;
+
+    /// <summary>
+    /// L'elenco delle release di GitHub a volte non mostra per un po' (anche per ore) una release appena pubblicata, mentre
+    /// l'elenco delle etichette sì. Qui si cercano le etichette più nuove di quella installata che l'elenco non ha e si
+    /// chiede ognuna per conto suo. Qualsiasi problema è ignorato: resta l'elenco normale.
+    /// </summary>
+    private async Task<List<ReleaseEntry>> MissingFromListAsync(string repository, Version current, IReadOnlyList<ReleaseEntry> known, CancellationToken cancel)
+    {
+        var extra = new List<ReleaseEntry>();
+        try
+        {
+            using var tagsReply = await _http.GetAsync(TagsUri(repository), HttpCompletionOption.ResponseHeadersRead, cancel);
+            if (tagsReply.StatusCode != HttpStatusCode.OK || await ReadTextAsync(tagsReply, MaxListBytes, cancel) is not { } text) return extra;
+            using var document = JsonDocument.Parse(text);
+            if (document.RootElement.ValueKind != JsonValueKind.Array) return extra;
+            var candidates = new List<(Version Version, string Tag)>();
+            foreach (var item in document.RootElement.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("name", out var name) || name.ValueKind != JsonValueKind.String) continue;
+                var tag = name.GetString() ?? "";
+                var match = Regex.Match(tag, @"^v?(\d{1,4}\.\d{1,4}\.\d{1,4})$");
+                if (!match.Success || !Version.TryParse(match.Groups[1].Value, out var version)) continue;
+                if (version > Normalize(current) && known.All(k => k.Tag != tag)) candidates.Add((version, tag));
+            }
+            // Al massimo tre richieste, partendo dalle più nuove.
+            foreach (var (_, tag) in candidates.OrderByDescending(c => c.Version).Take(3))
+            {
+                using var reply = await _http.GetAsync(ReleaseByTagUri(repository, tag), HttpCompletionOption.ResponseHeadersRead, cancel);
+                if (reply.StatusCode != HttpStatusCode.OK || await ReadTextAsync(reply, MaxListBytes, cancel) is not { } single) continue;
+                if (ParseSingleRelease(single) is { } entry && entry.Tag == tag) extra.Add(entry);
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or JsonException or OperationCanceledException) { }
+        return extra;
     }
 
     public async Task<UpdateCheck> CheckAsync(string repository, Version current, bool includeBeta, CancellationToken cancel = default)
@@ -124,6 +182,12 @@ public sealed class UpdateService : IDisposable
                 return new UpdateCheck(UpdateState.Failed, Problem: L.T("L'elenco delle versioni di GitHub non è valido."));
             if (releases.Count == 0) return new UpdateCheck(UpdateState.NotPublished);
 
+            // Se l'elenco non ha nulla di più nuovo si controllano anche le etichette: l'elenco può essere in ritardo.
+            if (!releases.Any(r => (includeBeta || !r.IsBeta) && r.Version > Normalize(current)))
+            {
+                var extra = await MissingFromListAsync(repository, current, releases, limit.Token);
+                if (extra.Count > 0) releases = releases.Concat(extra).ToList();
+            }
             var mine = releases.FirstOrDefault(r => r.Version == Normalize(current));
             var installed = mine == null ? ReleaseChannel.Unknown : mine.IsBeta ? ReleaseChannel.Beta : ReleaseChannel.Stable;
             var best = releases.Where(r => includeBeta || !r.IsBeta).MaxBy(r => r.Version);

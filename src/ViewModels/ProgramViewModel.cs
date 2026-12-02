@@ -114,6 +114,7 @@ public sealed class ProgramViewModel : ObservableObject, IDisposable
         {
             if (_preferences.IncludeBetaVersions == value) return;
             _preferences.IncludeBetaVersions = value;
+            _preferences.IncludeBetaChosen = true;
             // Quello trovato prima non vale più: va cercato di nuovo.
             Available = null;
             Status = "";
@@ -285,6 +286,9 @@ public sealed class ProgramViewModel : ObservableObject, IDisposable
         try
         {
             var result = await _service.CheckAsync(Repository, _current, IncludeBeta, _closing.Token);
+            // Finché non esiste nessuna versione stabile, chi non ha scelto niente riceve comunque le beta: altrimenti non vedrebbe mai nulla.
+            if (result.State == UpdateState.NoStable && !IncludeBeta && !_preferences.IncludeBetaChosen)
+                result = await _service.CheckAsync(Repository, _current, true, _closing.Token);
             _release = result.State == UpdateState.Available ? result.Release : null;
             _installed = result.Installed;
             Raise(nameof(InstalledChannelText));
