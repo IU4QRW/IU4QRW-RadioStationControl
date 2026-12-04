@@ -555,7 +555,9 @@ public sealed partial class RadioViewModel
         _audio = new RadioAudio(sampleRate) { Volume = Settings.RxVolume / 100f, MicrophoneGain = Settings.MicGain / 100f };
         _audio.MicrophoneData += pcm =>
         {
-            if (_sendMicrophone) _audioLink?.SendRadioAudio(pcm);
+            if (!_sendMicrophone) return;
+            _audioLink?.SendRadioAudio(pcm);
+            RecordMicrophone(pcm, sampleRate);
         };
         _audio.MicrophoneLevel += level => _dispatcher.BeginInvoke(() => MicrophoneLevel = level);
     }
@@ -567,17 +569,42 @@ public sealed partial class RadioViewModel
         if (_audio == null || _audioRate != transport.AudioSampleRate) CreateAudio(transport.AudioSampleRate);
         var audio = _audio!;
         TryAudio(() => audio.StartPlayback(_audioOutput?.Number ?? -1), L.T("Altoparlante non disponibile"));
+        var rate = transport.AudioSampleRate;
         transport.RadioAudioReceived += pcm =>
         {
             if (!AudioSilenced) audio.Play(pcm);
+            if (ReferenceEquals(_audioLink, transport)) RecordFromRadio(pcm, rate);
         };
         UpdateMicrophone();
     }
+
+    /// <summary>
+    /// Registrazione dell'audio che arriva dalla radio: non dipende dal muto né dall'auto-muto. In trasmissione con il
+    /// microfono del PC si registra quello (vedi <see cref="RecordMicrophone"/>); con il microfono della radio si
+    /// registra ciò che la radio manda (c'è la voce solo se la radio la riporta, per esempio col monitor).
+    /// </summary>
+    public void RecordFromRadio(byte[] pcm, int sampleRate)
+    {
+        var transmitting = IsTransmitting;
+        if (transmitting && _sendMicrophone) return;
+        Recording.Recorder.Feed(pcm, sampleRate, transmitting ? null : _squelchOpen, RecordLabel);
+    }
+
+    /// <summary>La voce del microfono del PC mandata in aria va nella stessa registrazione della ricezione.</summary>
+    public void RecordMicrophone(byte[] pcm, int sampleRate)
+    {
+        if (IsTransmitting) Recording.Recorder.Feed(pcm, sampleRate, null, RecordLabel);
+    }
+
+    /// <summary>Per il nome dei file registrati: scheda, frequenza e modo.</summary>
+    private string RecordLabel() => $"{TabName} {FrequencyText} {ModeName}";
 
     private void StopAudio()
     {
         _sendMicrophone = false;
         _audioLink = null;
+        Recording.Recorder.Stop();
+        _squelchOpen = null;
         _usb?.Dispose();
         _usb = null;
         _appPtt = false;

@@ -40,6 +40,8 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
         if (!profile.HasLan && settings.Port == LanPort) settings.Port = "";
         _app = app;
         _dispatcher = dispatcher;
+        Recording = new RecordingControl(() => settings.RecordAuto, v => settings.RecordAuto = v,
+            () => settings.RecordThreshold, v => settings.RecordThreshold = v, dispatcher);
         if (settings.Model != profile.Name)
         {
             // Impostazioni salvate per un altro modello (es. il vecchio IC-7300): l'indirizzo cambia.
@@ -59,6 +61,11 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
         ResetToDefaults();
     }
 
+    /// <summary>Registrazione automatica dell'audio ricevuto.</summary>
+    public RecordingControl Recording { get; }
+    /// <summary>Lo squelch della radio detto da lei (15 01): null finché non si sa.</summary>
+    private bool? _squelchOpen;
+    public bool? SquelchOpen => _squelchOpen;
     public RadioProfile Profile { get; }
     public RadioSettings Settings { get; }
     public DeviceSettings Device { get; }
@@ -491,6 +498,7 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
     {
         Cat.StopAllCatPorts();
         Disconnect();
+        Recording.Dispose();
         SaveMemories();
     }
 }

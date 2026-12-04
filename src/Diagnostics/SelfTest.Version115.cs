@@ -375,6 +375,157 @@ public static partial class SelfTest
             "audio: di base altoparlante e microfono del PC; «Audio radio» passa a quelli della radio (Icom e FT-991A) e la scelta si salva");
     }
 
+    /// <summary>Registrazione automatica dell'audio ricevuto: parte con il segnale, si ferma col silenzio.</summary>
+    private static async Task TestRxRecorder(Dispatcher dispatcher)
+    {
+        Report.AppendLine("Registrazione automatica dell'audio");
+        const int rate = 8000;
+        static byte[] Block(double amplitude)
+        {
+            var pcm = new byte[320];   // 20 ms
+            for (var i = 0; i < 160; i++)
+            {
+                var s = (short)(amplitude * 32767 * Math.Sin(2 * Math.PI * 700 * i / rate));
+                pcm[2 * i] = (byte)s;
+                pcm[2 * i + 1] = (byte)(s >> 8);
+            }
+            return pcm;
+        }
+        var tone = Block(0.3);
+        var quiet = Block(0);
+        var folder = Path.Combine(Path.GetTempPath(), "iu4qrw-registrazioni-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            using var recorder = new RxRecorder(() => folder);
+            void Feed(byte[] block, double seconds, bool? squelch = null)
+            {
+                for (var i = 0; i < (int)Math.Round(seconds / 0.02); i++) recorder.Feed(block, rate, squelch, () => "IC/9700 145.500 FM");
+            }
+            // Chiusi i file diventano MP3 (e il WAV provvisorio se ne va).
+            int Count(string pattern) => Directory.Exists(folder) ? Directory.GetFiles(folder, pattern).Length : 0;
+            int Files()
+            {
+                recorder.Conversions.Wait(20_000);
+                return Count("*.mp3") + (recorder.IsRecording ? Count("*.wav") : 0);
+            }
+            double Seconds(string path)
+            {
+                using var reader = new NAudio.Wave.MediaFoundationReader(path);
+                return reader.TotalTime.TotalSeconds;
+            }
+            Feed(tone, 2);
+            var offWritesNothing = Files() == 0;
+            recorder.Enabled = true;
+            Feed(quiet, 3);
+            Feed(tone, 0.1);
+            Feed(quiet, 1);
+            Feed(tone, 2, squelch: false);
+            Check(offWritesNothing && Files() == 0 && !recorder.IsRecording,
+                "spenta non scrive; accesa ignora il silenzio, i colpi brevi e ciò che arriva a squelch chiuso");
+
+            Feed(quiet, 2);
+            Feed(tone, 2, squelch: true);
+            var during = recorder.IsRecording;
+            Feed(quiet, 2);
+            var stillOpen = recorder.IsRecording;
+            Feed(quiet, 1.5);
+            var closed = !recorder.IsRecording;
+            var one = Files() == 1 && Count("*.wav") == 0;
+            var name = Path.GetFileName(recorder.LastFile);
+            var length = name.EndsWith(".mp3", StringComparison.Ordinal) ? Seconds(recorder.LastFile) : 0;
+            Check(during && stillOpen && closed && one && length is > 5.7 and < 6.5 && recorder.Warning == "" &&
+                  name.Contains("IC_9700_145.500_FM", StringComparison.Ordinal),
+                $"col segnale parte (tenendo il secondo prima), si ferma dopo 3 s di silenzio e resta un MP3 ({length:0.0} s, {name}) {recorder.Warning}");
+
+            Feed(tone, 1);
+            var again = recorder.IsRecording && Files() == 2;
+            recorder.Enabled = false;
+            var stopped = Files() == 2 && Count("*.wav") == 0 && recorder.LastFile.EndsWith(".mp3", StringComparison.Ordinal);
+            Check(again && !recorder.IsRecording && stopped && Seconds(recorder.LastFile) > 0.9,
+                "spegnendo la registrazione il file in corso si chiude ed è un MP3 leggibile");
+
+            recorder.Enabled = true;
+            recorder.Threshold = 100;
+            Feed(tone, 2);
+            Check(!recorder.IsRecording && Files() == 2 && RxRecorder.ThresholdDb(0) == -70 && RxRecorder.ThresholdDb(100) == -10,
+                "con la soglia alta un segnale debole non fa partire la registrazione");
+
+            // Più radio insieme, anche con lo stesso nome e nello stesso secondo: un file per ognuna.
+            using var left = new RxRecorder(() => folder) { Enabled = true };
+            using var right = new RxRecorder(() => folder) { Enabled = true };
+            // 150 blocchi: 3 s a 8000 Hz e 0,5 s a 48000 Hz (più dei 0,3 s richiesti).
+            for (var i = 0; i < 150; i++)
+            {
+                left.Feed(tone, rate, null, () => "Radio");
+                right.Feed(tone, 48000, null, () => "Radio");
+            }
+            var apart = left.IsRecording && right.IsRecording && left.LastFile != right.LastFile;
+            left.Stop();
+            right.Stop();
+            left.Conversions.Wait(20_000);
+            right.Conversions.Wait(20_000);
+            Check(apart && File.Exists(left.LastFile) && File.Exists(right.LastFile) && left.LastFile.EndsWith(".mp3", StringComparison.Ordinal) &&
+                  right.LastFile.EndsWith(".mp3", StringComparison.Ordinal) && left.LastFile != right.LastFile &&
+                  RxRecorder.FileRate(8000) == 32000 && RxRecorder.FileRate(48000) == 48000,
+                "con più radio ognuna ha il suo file MP3, anche se partono insieme");
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
+
+        var app = new AppSettings { Devices = new() };
+        var icomSettings = new RadioSettings();
+        using var icom = new RadioViewModel(RadioProfile.Ic9700(), icomSettings, app, dispatcher) { AudioEnabled = false };
+        var yaesuDevice = DeviceCatalog.Create(DeviceKind.Ft991a, app.Devices);
+        using var yaesu = new YaesuViewModel(yaesuDevice, app, dispatcher) { AudioEnabled = false };
+        var byDefault = !icom.Recording.IsEnabled && !yaesu.Recording.IsEnabled && icom.Recording.Threshold == 30;
+        icom.Recording.IsEnabled = true;
+        icom.Recording.Threshold = 45;
+        yaesu.Recording.IsEnabled = true;
+        var saved = icomSettings.RecordAuto && icomSettings.RecordThreshold == 45 && yaesuDevice.Yaesu!.RecordAuto &&
+                    icom.Recording.Status.Contains("segnale", StringComparison.Ordinal);
+        icom.Recording.IsEnabled = false;
+        yaesu.Recording.IsEnabled = false;
+        Check(byDefault && saved && RxRecorder.DefaultFolder.EndsWith("Registrazioni", StringComparison.Ordinal),
+            "registrazione di base spenta; scelta e soglia si salvano per ogni radio; i file vanno in Documenti");
+
+        // Con l'auto-muto e la scheda non aperta si registra lo stesso; in trasmissione si registra il microfono del PC.
+        var radioFolder = Path.Combine(Path.GetTempPath(), "iu4qrw-registrazioni-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            using var radio = new RadioViewModel(RadioProfile.Ic9700(), new RadioSettings { Port = "" }, app, dispatcher) { AudioEnabled = false };
+            radio.Recording.Folder = radioFolder;
+            radio.AutoMuteUnselected = true;
+            radio.IsTabSelected = false;
+            radio.RxMuted = true;
+            radio.Recording.IsEnabled = true;
+            for (var i = 0; i < 40; i++) radio.RecordFromRadio(tone, rate);
+            var mutedStillRecords = radio.Recording.IsRecording;
+            radio.RecordMicrophone(tone, rate);
+            radio.Recording.IsEnabled = false;
+            await radio.Recording.Recorder.Conversions;
+
+            radio.Connect();
+            var online = await Until(() => radio.IsOnline, 8000);
+            radio.SetTransmit(true);
+            var onAir = await Until(() => radio.IsTransmitting, 4000);
+            radio.Recording.IsEnabled = true;
+            for (var i = 0; i < 40; i++) radio.RecordMicrophone(tone, rate);
+            var transmitRecords = radio.Recording.IsRecording;
+            radio.SetTransmit(false);
+            radio.Recording.IsEnabled = false;
+            await radio.Recording.Recorder.Conversions;
+            radio.Disconnect();
+            Check(mutedStillRecords && online && onAir && transmitRecords && Directory.GetFiles(radioFolder, "*.mp3").Length == 2,
+                "con muto e auto-muto si registra lo stesso; la voce trasmessa dal microfono del PC finisce nella registrazione");
+        }
+        finally
+        {
+            if (Directory.Exists(radioFolder)) Directory.Delete(radioFolder, true);
+        }
+    }
+
     private static void TestInstallScope()
     {
         Report.AppendLine("Installazione solo per l'utente o per tutti");

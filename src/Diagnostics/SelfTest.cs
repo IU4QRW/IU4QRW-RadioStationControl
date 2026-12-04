@@ -163,6 +163,8 @@ public static partial class SelfTest
 
             TestRadioAudioChoice(dispatcher);
 
+            await TestRxRecorder(dispatcher);
+
             await TestLocalAutoAudio(dispatcher);
 
             TestAlignment(dispatcher);

@@ -688,6 +688,10 @@ public sealed partial class RadioViewModel
             case 0x1A when b[1] == 0x06 && b.Length >= 3:
                 ApplyRadioMode(_mode, b.Length > 3 && b[2] != 0 ? b[3] : null, b[2] != 0);
                 return;
+            case 0x15 when b[1] == 0x01 && b.Length == 3:
+                // Stato dello squelch: 0 chiuso, 1 aperto.
+                _squelchOpen = b[2] != 0;
+                return;
             case 0x15 when b[1] == 0x07 && b.Length >= 3:
                 IsOverload = b[2] != 0;
                 return;

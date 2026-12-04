@@ -1,0 +1,17 @@
+<UserControl x:Class="DualRigControl.Views.RecordBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization">
+    <!-- Registrazione automatica dell'audio ricevuto, uguale in tutte le schede radio. -->
+    <StackPanel Orientation="Horizontal" Height="30">
+        <ToggleButton Content="{l:T 'Registra'}" IsChecked="{Binding Recording.IsEnabled}" Width="72" MinWidth="0" Padding="0" Margin="0,0,6,0"
+                      ToolTip="{l:T 'Registra da solo sul PC, in MP3, l\'audio ricevuto quando c\'è segnale (squelch aperto e livello sopra la soglia) e la voce trasmessa. Un file per ogni passaggio e per ogni radio, nella cartella Documenti; anche con Muto o Auto-muto'}"/>
+        <TextBlock Text="{l:T 'Soglia'}" Style="{StaticResource Caption}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+        <Slider Width="70" Minimum="0" Maximum="100" Value="{Binding Recording.Threshold}" VerticalAlignment="Center" Margin="0,0,6,0"
+                AutomationProperties.Name="{l:T 'Soglia di registrazione'}" ToolTip="{l:T 'Quanto forte deve essere l\'audio per registrare: a sinistra registra anche i segnali deboli, a destra solo quelli forti'}"/>
+        <Button Content="{l:T 'Cartella'}" Command="{Binding Recording.OpenFolderCommand}" MinWidth="0" Height="30" Padding="9,0"
+                ToolTip="{l:T 'Apre la cartella delle registrazioni'}"/>
+        <TextBlock Text="{Binding Recording.Status, Mode=OneWay}" Style="{StaticResource Caption}" Margin="10,0,0,0" VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" MaxWidth="320" ToolTip="{Binding Recording.Status, Mode=OneWay}"/>
+    </StackPanel>
+</UserControl>

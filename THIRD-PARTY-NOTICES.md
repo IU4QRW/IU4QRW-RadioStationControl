@@ -15,7 +15,7 @@ are in the `licenze` folder, installed with the program.*
 | File Windows di .NET: `PresentationNative_cor3.dll`, `wpfgfx_cor3.dll`, `vcruntime140_cor3.dll` — © Microsoft | Microsoft .NET Library License | `licenze/Microsoft-NET-Library-License.txt` |
 | `D3DCompiler_47_cor3.dll` — © Microsoft | Windows SDK License | <https://learn.microsoft.com/legal/windows-sdk/license> |
 | System.IO.Ports 10.0.0 — © Microsoft Corporation | MIT | sotto / below |
-| NAudio.Core e NAudio.WinMM 2.2.1 — © Mark Heath 2023 | MIT | sotto / below |
+| NAudio.Core, NAudio.WinMM e NAudio.Wasapi 2.2.1 — © Mark Heath 2023 | MIT | sotto / below |
 
 I file di Microsoft elencati sopra si possono usare solo alle condizioni di Microsoft: non vanno modificati né
 distribuiti da soli. *The Microsoft files listed above may only be used under Microsoft's terms: they must not be

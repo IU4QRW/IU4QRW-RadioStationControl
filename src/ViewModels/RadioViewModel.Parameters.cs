@@ -239,6 +239,7 @@ public sealed partial class RadioViewModel
     };
 
     private static readonly byte[] SMeterRead = { 0x15, 0x02 };
+    private static readonly byte[] SquelchRead = { 0x15, 0x01 };
 
     private static readonly byte[][] MediumPoll =
     {
@@ -271,6 +272,8 @@ public sealed partial class RadioViewModel
                 var slow = _slowPoll;
                 return slow.Length == 0 ? SMeterRead : slow[_slowIndex++ % slow.Length];
             default:
+                // Registrando si chiede anche lo stato dello squelch, per fermarsi quando la radio chiude.
+                if (!_pollTransmitting && Recording.Recorder.Enabled && tick % 8 == 2) return SquelchRead;
                 return _pollTransmitting ? TxMeters[_meterIndex++ % TxMeters.Length] : SMeterRead;
         }
     }

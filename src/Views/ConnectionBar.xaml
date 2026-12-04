@@ -71,6 +71,8 @@
                 </TextBlock>
             </DockPanel>
 
+            <v:RecordBar Margin="20,6,0,0" IsEnabled="{Binding HasPcmAudio, Mode=OneWay}"/>
+
             <!-- Con il cavo USB: la scheda audio «USB Audio CODEC» della radio (da dove arriva l'audio ricevuto e dove va la voce). -->
             <WrapPanel Margin="20,6,0,0" Visibility="{Binding IsComSelected, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
                 <TextBlock Text="{l:T 'Audio USB dalla radio'}" Style="{StaticResource Caption}" Margin="0,0,6,0" VerticalAlignment="Center"/>

@@ -1,1 +1,1 @@
-• Seconda manopola: supporto del CrowPanel 1.46" di Elecrow (finestra Manopola → «La mia manopola»; firmware 1.6.0, anche per il 1.28"). Non provata con la manopola vera.
+• Registrazione automatica in MP3 (pulsante «Registra» su ogni radio): parte con il segnale, un file per ogni radio anche con Muto o Auto-muto, registra anche la voce trasmessa con il microfono del PC. File in Documenti.

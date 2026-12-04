@@ -85,7 +85,9 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
         : base(device, device.Yaesu!, app, dispatcher)
     {
         _yaesu = device.Yaesu!;
-        Cat = new CatPortManager(this, _yaesu.CatPorts, () => _yaesu.CatAllowPtt, value => _yaesu.CatAllowPtt = value)
+        Recording = new RecordingControl(() => _yaesu.RecordAuto, v => _yaesu.RecordAuto = v,
+            () => _yaesu.RecordThreshold, v => _yaesu.RecordThreshold = v, dispatcher);
+        Cat =new CatPortManager(this, _yaesu.CatPorts, () => _yaesu.CatAllowPtt, value => _yaesu.CatAllowPtt = value)
         {
             Confirm = (title, message) => Confirm(title, message),
         };
@@ -252,6 +254,7 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
         Raise(nameof(MicrophoneTest));
         _audio?.Dispose();
         _audio = null;
+        Recording.Recorder.Stop();
         MicrophoneLevel = 0;
         ForgetPanel();
     }
@@ -757,6 +760,9 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
         set => _tabSelected = value;
     }
 
+    /// <summary>Registrazione automatica dell'audio ricevuto.</summary>
+    public RecordingControl Recording { get; }
+
     /// <summary>I rotori associati a questa radio: sotto la barra di collegamento compare un widget per ognuno.</summary>
     public RotorAssociations Rotors { get; } = new();
 
@@ -798,7 +804,12 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
         audio.MicrophoneData += pcm =>
         {
             // Durante la «Prova modulazione» al posto della voce va il tono.
-            if (_sendMicrophone && !_toneActive) Link?.SendAudio(pcm);
+            if (_sendMicrophone && !_toneActive)
+            {
+                Link?.SendAudio(pcm);
+                // La voce mandata in aria va nella stessa registrazione della ricezione.
+                if (IsTransmitting) Recording.Recorder.Feed(pcm, MuLaw.SampleRate, null, () => $"{TabName} {FrequencyText}");
+            }
         };
         audio.MicrophoneLevel += level => Dispatcher.BeginInvoke(() => MicrophoneLevel = level);
         _audio = audio;
@@ -815,6 +826,9 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
     protected override void OnAudio(byte[] pcm)
     {
         if (!_yaesu.RxMuted && !_yaesu.UseRadioAudio && !(_yaesu.AutoMuteUnselected && !_tabSelected)) _audio?.Play(pcm);
+        // Registrazione automatica: non dipende dal muto né dall'auto-muto. In trasmissione con il microfono del PC si
+        // registra quello; con il microfono della radio si registra ciò che la radio manda.
+        if (!(IsTransmitting && _sendMicrophone)) Recording.Recorder.Feed(pcm, MuLaw.SampleRate, null, () => $"{TabName} {FrequencyText}");
         ReceiveAudio?.Invoke(pcm);
     }
 

@@ -1,1 +1,1 @@
-• Second knob: support for Elecrow's CrowPanel 1.46" (Knob window → "My knob"; firmware 1.6.0, also for the 1.28"). Not tested with the real knob.
+• Automatic MP3 recording ("Record" button on every radio): starts with the signal, one file per radio also with Mute or Auto-mute, also records the voice transmitted with the PC microphone. Files in Documents.
