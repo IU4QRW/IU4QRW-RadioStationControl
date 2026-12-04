@@ -92,6 +92,7 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
             Confirm = (title, message) => Confirm(title, message),
         };
         _memoryFile = $"memorie-{device.DataKey}.json";
+        CreateDigital();
         // I cursori e la sintonia mandano al massimo un comando ogni 60 ms: l'ultimo valore vince.
         _flush = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromMilliseconds(60) };
         _flush.Tick += (_, _) => Flush();
@@ -246,6 +247,7 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
         _flush.Stop();
         _pending.Clear();
         _pttRequested = false;
+        _programAudio = false;
         Cat.PttOwner = null;
         _sendMicrophone = false;
         StopToneTest();
@@ -548,7 +550,11 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
             return;
         }
         _pttRequested = transmit;
-        if (!transmit) Cat.PttOwner = null;
+        if (!transmit)
+        {
+            Cat.PttOwner = null;
+            _programAudio = false;
+        }
         _pttSeen = false;
         _pttAskedAt = Environment.TickCount64;
         Link?.Send("ptt", value: transmit ? 1 : 0);
@@ -649,8 +655,15 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
     public override IEnumerable<string> ComPorts =>
         base.ComPorts.Concat(Cat.CatPorts.SelectMany(c => new[] { c.Settings.Port, c.Settings.ProgramPort }).Where(p => p.Length > 0));
 
+    public override void ConnectAtStartup()
+    {
+        Digital.Resume();
+        base.ConnectAtStartup();
+    }
+
     public override void Dispose()
     {
+        Digital.Dispose();
         Cat.StopAllCatPorts();
         base.Dispose();
     }
@@ -828,13 +841,15 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
         if (!_yaesu.RxMuted && !_yaesu.UseRadioAudio && !(_yaesu.AutoMuteUnselected && !_tabSelected)) _audio?.Play(pcm);
         // Registrazione automatica: non dipende dal muto né dall'auto-muto. In trasmissione con il microfono del PC si
         // registra quello; con il microfono della radio si registra ciò che la radio manda.
-        if (!(IsTransmitting && _sendMicrophone)) Recording.Recorder.Feed(pcm, MuLaw.SampleRate, null, () => $"{TabName} {FrequencyText}");
+        if (!(IsTransmitting && (_sendMicrophone || _programAudio))) Recording.Recorder.Feed(pcm, MuLaw.SampleRate, null, () => $"{TabName} {FrequencyText}");
         ReceiveAudio?.Invoke(pcm);
+        ProgramRxAudio?.Invoke(pcm, MuLaw.SampleRate);
     }
 
     private void UpdateMicrophone()
     {
-        var send = !_yaesu.UseRadioAudio && Link != null && _pttRequested;
+        // Con l'audio di un programma TCI il microfono del PC resta chiuso.
+        var send = !_yaesu.UseRadioAudio && !_programAudio && Link != null && _pttRequested;
         _sendMicrophone = send;
         if (!send) StopToneTest();
         TrackTransmitAudio(send);

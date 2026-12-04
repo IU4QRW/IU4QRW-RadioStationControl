@@ -1,1 +1,1 @@
-• Registrazione automatica in MP3 (pulsante «Registra» su ogni radio): parte con il segnale, un file per ogni radio anche con Muto o Auto-muto, registra anche la voce trasmessa con il microfono del PC. File in Documenti.
+• Modi digitali: pulsante che sceglie da solo i cavi VB-CABLE A+B; nuovo server TCI per JTDX e MSHV (senza cavi né porte COM); guida passo per passo nel manuale e in PDF. TCI e cavi non ancora provati con programmi veri.

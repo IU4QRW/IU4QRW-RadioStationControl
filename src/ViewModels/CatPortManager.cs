@@ -137,6 +137,9 @@ public sealed class CatPortManager : ObservableObject
     /// <summary>Vero se ora un programma esterno può mandare in trasmissione.</summary>
     public bool MayKey => CatAllowPtt && !IsCatPttSuspended;
 
+    /// <summary>Altri collegamenti di programmi esterni oltre alle porte COM (il server TCI).</summary>
+    public Func<bool> OtherLinks { get; set; } = () => false;
+
     /// <summary>Un programma ha appena trasmesso.</summary>
     public void NoteKeyed() => _keyedAt = Environment.TickCount64;
 
@@ -146,7 +149,7 @@ public sealed class CatPortManager : ObservableObject
     /// </summary>
     public bool Suspend()
     {
-        if (Environment.TickCount64 - _keyedAt >= CatSuspendWindowMs || CatPorts.All(p => !p.IsActive)) return false;
+        if (Environment.TickCount64 - _keyedAt >= CatSuspendWindowMs || (CatPorts.All(p => !p.IsActive) && !OtherLinks())) return false;
         IsCatPttSuspended = true;
         PttOwner = null;
         return true;

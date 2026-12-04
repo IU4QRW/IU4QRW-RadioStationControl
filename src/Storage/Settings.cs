@@ -62,6 +62,8 @@ public sealed class RadioSettings : IStationAddress
     /// <summary>Registrazione automatica dell'audio ricevuto quando c'è segnale (di base no) e la sua soglia (0-100).</summary>
     public bool RecordAuto { get; set; }
     public int RecordThreshold { get; set; } = 30;
+    /// <summary>Modi digitali: cavi virtuali e server TCI (di base spenti).</summary>
+    public Digital.DigitalSettings Digital { get; set; } = new();
     /// <summary>Chiudendo il programma la radio viene spenta (di base no).</summary>
     public bool PowerOffOnExit { get; set; }
     /// <summary>Con il cavo USB: imposta da solo nel menu della radio l'audio USB e alla fine rimette le voci com'erano (di base no).</summary>
@@ -199,6 +201,8 @@ public sealed class YaesuSettings : ILinkSettings, IStationAddress
     /// <summary>Registrazione automatica dell'audio ricevuto quando c'è segnale (di base no) e la sua soglia (0-100).</summary>
     public bool RecordAuto { get; set; }
     public int RecordThreshold { get; set; } = 30;
+    /// <summary>Modi digitali: cavi virtuali e server TCI (di base spenti).</summary>
+    public Digital.DigitalSettings Digital { get; set; } = new();
     /// <summary>Chiudendo il programma la radio viene spenta (di base no).</summary>
     public bool PowerOffOnExit { get; set; }
     /// <summary>Passo di sintonia in Hz.</summary>

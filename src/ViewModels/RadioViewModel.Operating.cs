@@ -515,6 +515,7 @@ public sealed partial class RadioViewModel
             _txTimer?.Stop();
             TxClock = "";
             _appPtt = false;
+            _programAudio = false;
             Cat.PttOwner = null;
             ClearTxMeters();
         }

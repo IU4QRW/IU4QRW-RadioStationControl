@@ -57,6 +57,7 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
         CreateMemories();
         CreateCommands();
         CreateCat();
+        CreateDigital();
         RefreshPorts();
         ResetToDefaults();
     }
@@ -93,6 +94,7 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
 
     public void ConnectAtStartup()
     {
+        Digital.Resume();
         if (Settings.AutoConnect) Connect();
     }
 
@@ -496,6 +498,7 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
 
     public void Dispose()
     {
+        Digital.Dispose();
         Cat.StopAllCatPorts();
         Disconnect();
         Recording.Dispose();

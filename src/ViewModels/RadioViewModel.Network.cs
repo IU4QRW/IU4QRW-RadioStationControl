@@ -573,7 +573,9 @@ public sealed partial class RadioViewModel
         transport.RadioAudioReceived += pcm =>
         {
             if (!AudioSilenced) audio.Play(pcm);
-            if (ReferenceEquals(_audioLink, transport)) RecordFromRadio(pcm, rate);
+            if (!ReferenceEquals(_audioLink, transport)) return;
+            RecordFromRadio(pcm, rate);
+            ProgramRxAudio?.Invoke(pcm, rate);
         };
         UpdateMicrophone();
     }
@@ -586,7 +588,7 @@ public sealed partial class RadioViewModel
     public void RecordFromRadio(byte[] pcm, int sampleRate)
     {
         var transmitting = IsTransmitting;
-        if (transmitting && _sendMicrophone) return;
+        if (transmitting && (_sendMicrophone || _programAudio)) return;
         Recording.Recorder.Feed(pcm, sampleRate, transmitting ? null : _squelchOpen, RecordLabel);
     }
 
@@ -632,7 +634,8 @@ public sealed partial class RadioViewModel
     private void UpdateMicrophone()
     {
         // Il VOX vale solo con la radio su questa rete o su questo PC (cavo USB): da una stazione remota non si può accendere.
-        var send = !Settings.UseRadioAudio && _audioLink != null && ((IsTransmitting && _appPtt) || ((_lan != null || _usb != null) && _appVox && Vox.IsOn));
+        // Con l'audio di un programma TCI il microfono del PC resta chiuso.
+        var send = !Settings.UseRadioAudio && !_programAudio && _audioLink != null && ((IsTransmitting && _appPtt) || ((_lan != null || _usb != null) && _appVox && Vox.IsOn));
         _sendMicrophone = send;
         if (_audio == null) return;
         var audio = _audio;

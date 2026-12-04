@@ -17,3 +17,21 @@ th { background:var(--tenue); }
 code, kbd { background:var(--tenue); border:1px solid var(--linea); border-radius:4px; padding:0 5px; font-size:13px; }
 @media print { nav { display:none; } body { background:#fff; color:#000; } }
 @media (max-width:600px) { nav ol { columns:1; } }
+/* La guida ai modi digitali dentro il manuale. */
+.guida h4 { font-size:15px; margin:16px 0 4px; }
+.guida .box { border-radius:6px; padding:8px 12px; margin:10px 0; background:var(--tenue); }
+.guida .warn { border-left:4px solid #e09000; }
+.guida .ok { border-left:4px solid #2e9e52; }
+.guida .info { border-left:4px solid #2f6fb5; }
+.guida .check { list-style:none; padding-left:0; }
+.guida .check li::before { content:"\2610  "; }
+.guida .flow { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px; font-size:13px; text-align:center; }
+.guida .flow div { flex:1; min-width:120px; border:1px solid var(--linea); border-radius:6px; padding:6px; }
+.guida .flow span { align-self:center; }
+.guida figure { margin:10px 0; }
+.guida figcaption { font-size:13px; opacity:.75; }
+.guida .shot { position:relative; }
+.guida .shot img { width:100%; display:block; }
+.guida .n { position:absolute; width:20px; height:20px; border-radius:50%; background:#e0371f; color:#fff; font-weight:700; font-size:12px; line-height:20px; text-align:center; transform:translate(-50%,-50%); }
+.guida b.k { background:var(--tenue); border:1px solid var(--linea); border-radius:4px; padding:0 4px; }
+.guida .small { font-size:13px; opacity:.75; }

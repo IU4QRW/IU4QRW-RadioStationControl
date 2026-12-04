@@ -1,0 +1,18 @@
+<UserControl x:Class="DualRigControl.Views.DigitalBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization">
+    <!-- Modi digitali, uguale in tutte le schede radio: cavi virtuali e server TCI. -->
+    <StackPanel Orientation="Horizontal" Height="30">
+        <ToggleButton Content="{l:T 'Modi digitali'}" IsChecked="{Binding Digital.IsDigital}" MinWidth="0" Padding="9,0" Margin="0,0,6,0"
+                      ToolTip="{l:T 'Con VB-CABLE A+B: sceglie da solo CABLE-A come altoparlante e CABLE-B come microfono, toglie Muto, Auto-muto e Audio radio. Spegnendolo rimette com\'era'}"/>
+        <ToggleButton Content="TCI" IsChecked="{Binding Digital.IsTci}" Width="46" MinWidth="0" Padding="0" Margin="0,0,4,0"
+                      ToolTip="{l:T 'Server TCI per JTDX, MSHV e simili: comandi e audio senza cavi virtuali né porte COM. Solo programmi di questo PC; la trasmissione segue «PTT dai programmi» e STOP TX'}"/>
+        <TextBox Width="52" Padding="3,3" MaxLength="5" Text="{Binding Digital.TciPortText, UpdateSourceTrigger=LostFocus}" Margin="0,0,6,0"
+                 AutomationProperties.Name="{l:T 'Porta TCI'}" ToolTip="{l:T 'La porta TCI da scrivere nel programma digitale (con localhost)'}"/>
+        <Button Content="{l:T 'Guida'}" Command="{Binding Digital.OpenGuideCommand}" MinWidth="0" Height="30" Padding="9,0"
+                ToolTip="{l:T 'Apre la guida passo per passo (PDF) per i modi digitali'}"/>
+        <TextBlock Text="{Binding Digital.Status, Mode=OneWay}" Style="{StaticResource Caption}" Margin="10,0,0,0" VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" MaxWidth="420" ToolTip="{Binding Digital.Status, Mode=OneWay}"/>
+    </StackPanel>
+</UserControl>

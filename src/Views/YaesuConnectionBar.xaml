@@ -60,7 +60,10 @@
                            Visibility="{Binding CanPowerOn, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"/>
             </DockPanel>
 
-            <v:RecordBar Margin="20,6,0,0"/>
+            <WrapPanel Margin="20,6,0,0">
+                <v:RecordBar Margin="0,0,24,0"/>
+                <v:DigitalBar/>
+            </WrapPanel>
 
             <!-- Stazione remota: dove si trova la radio collegata via USB a un altro PC. -->
             <v:StationPicker DataContext="{Binding Station}" Margin="20,6,0,0"

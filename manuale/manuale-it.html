@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>Manuale utente — versione 1.23.0 beta · <a href="manual-en.html">English</a></p>
+<p>Manuale utente — versione 1.24.0 beta · <a href="manual-en.html">English</a></p>
 
 <nav>
 <strong>Indice</strong>
@@ -22,6 +22,7 @@
 <li><a href="#ft991a">Yaesu FT-991A</a></li>
 <li><a href="#memorie">Memorie</a></li>
 <li><a href="#cat">Porte CAT per altri programmi</a></li>
+<li><a href="#digitali">Modi digitali</a></li>
 <li><a href="#stazione">Stazione remota</a></li>
 <li><a href="#rotore">Rotore</a></li>
 <li><a href="#antenna">Antenna Ultrabeam</a></li>
@@ -134,8 +135,257 @@
 <li>Nel programma esterno scegli quella COM: per le Icom radio IC-9700 o IC-7300; per la FT-991A «Yaesu FT-991»; PTT tramite CAT.</li>
 </ol>
 <p>Per i modi digitali con radio in rete o remota servono due cavi audio virtuali: scegline uno come altoparlante e uno come microfono della scheda, e gli stessi (invertiti) nel programma digitale. <strong>PTT dai programmi</strong> permette o vieta la trasmissione comandata dall'esterno. Non sono ancora state provate porte virtuali vere né programmi veri.</p>
+<p>Per i modi digitali (pulsante <strong>Modi digitali</strong>, VB-CABLE A+B, WSJT-X, e TCI per JTDX e MSHV) vedi il capitolo <a href="#digitali">Modi digitali</a>.</p>
 
-<h2 id="stazione">9. Stazione remota</h2>
+<h2 id="digitali">9. Modi digitali (WSJT-X, JTDX, MSHV)</h2>
+<p>La stessa guida, da stampare, &egrave; in <a href="Guida-WSJT-X-VB-CABLE.pdf">Guida-WSJT-X-VB-CABLE.pdf</a> nella cartella del manuale (la apre anche il pulsante <strong>Guida</strong> sotto l'audio di ogni radio).</p>
+<div class="guida">
+<div class="box ok"><b>Quale strada scegliere?</b><br>
+• <b>WSJT-X</b>: serve VB-CABLE A+B (audio) e com0com (comandi): seguite le parti da 1 a 11.<br>
+• <b>JTDX, MSHV</b> o un altro programma con il supporto <b>TCI</b>: niente cavi né porte COM: andate alla parte <b>12</b>.</div>
+
+<div class="box info">
+<b>Cosa otterrete:</b> WSJT-X gira sul vostro PC (la <i>base</i>) e usa la radio che sta nella <i>stazione remota</i>: sente quello che la radio riceve, cambia frequenza e la manda in trasmissione.<br>
+<b>Quanto serve:</b> circa mezz'ora, una volta sola. Seguite i passi <b>nell'ordine</b> e spuntate le caselle.
+</div>
+
+<div class="box warn">
+Questa configurazione <b>non è stata ancora provata dall'autore del programma con cavi virtuali e radio veri</b>. Le prime trasmissioni fatele con un <b>carico fittizio</b> oppure con la <b>potenza al minimo</b>, guardando la radio.
+</div>
+
+<h3>0. Come viaggia l'audio (leggetelo, evita tutti gli errori)</h3>
+<p>I «cavi virtuali» sono cavi finti dentro il PC: quello che entra da un capo (<b>Input</b>) esce dall'altro (<b>Output</b>). Ne servono <b>due</b>: il cavo <b>A</b> per ricevere, il cavo <b>B</b> per trasmettere.</p>
+<p><b>Ricezione (cavo A)</b></p>
+<div class="flow"><div>Radio nella stazione remota</div><span>➜</span><div>Il nostro programma<br><b>Altoparlante = CABLE-A Input</b></div><span>➜</span><div>Cavo A</div><span>➜</span><div>WSJT-X<br><b>Input = CABLE-A Output</b></div></div>
+<p><b>Trasmissione (cavo B)</b></p>
+<div class="flow"><div>WSJT-X<br><b>Output = CABLE-B Input</b></div><span>➜</span><div>Cavo B</div><span>➜</span><div>Il nostro programma<br><b>Mic = CABLE-B Output</b></div><span>➜</span><div>Radio nella stazione remota</div></div>
+<div class="box ok"><b>Regola da ricordare:</b> nel nostro programma si scelgono <b>A Input</b> e <b>B Output</b>. In WSJT-X si scelgono quelli «al contrario»: <b>A Output</b> e <b>B Input</b>.</div>
+
+<h3>1. Cosa vi serve (prima di cominciare)</h3>
+<ul class="check">
+<li>Il programma <b>IU4QRW Radio station Control</b> installato sul PC base, e la stazione remota già funzionante: nella scheda della radio premete <b class="k">Collega</b> e sentite la radio dagli altoparlanti. <b>Se non funziona questo, fermatevi qui e sistematelo prima.</b></li>
+<li>La <b>VPN</b> attiva (come sempre).</li>
+<li>Nella stazione remota il vostro utente ha <b>Accesso completo</b> e per quella radio è acceso <b>Consenti di trasmettere</b> (altrimenti si può solo ascoltare).</li>
+<li><b>WSJT-X</b> installato sul PC base (scaricatelo dal sito ufficiale del progetto WSJT-X).</li>
+<li>Una password di amministratore del PC (per installare i due driver).</li>
+</ul>
+
+<h3>2. Installare VB-CABLE A+B</h3>
+<p>VB-CABLE A+B sono due cavi virtuali di <b>VB-Audio</b>. Sono «donationware»: si scaricano dal loro negozio scegliendo l'importo della donazione. (Il VB-CABLE gratuito da solo non basta: dà <b>un</b> solo cavo, e qui ne servono due.)</p>
+<h4>2.1 Scaricare</h4>
+<ol>
+<li>Aprite il browser e andate su <code>https://vb-audio.com/Cable/</code>. Cercate <b>VB-CABLE A+B</b> (pulsante per ottenerlo): si apre il negozio <code>shop.vb-audio.com</code>.</li>
+<li>Scegliete l'importo, completate la donazione. Riceverete un <b>collegamento per scaricare</b> un file ZIP (lo ritrovate anche in <i>My Download</i> nel vostro account del negozio). Conservatelo.</li>
+</ol>
+<h4>2.2 Estrarre il file (passo che molti saltano!)</h4>
+<ol>
+<li>Aprite la cartella <b>Download</b>.</li>
+<li>Clic con il tasto <b>destro</b> sul file ZIP → <b class="k">Estrai tutto…</b> → <b class="k">Estrai</b>.</li>
+<li>Se dentro trovate altri due ZIP (uno per il cavo <b>A</b> e uno per il cavo <b>B</b>), estraete anche quelli allo stesso modo.</li>
+</ol>
+<div class="box warn">Non lanciate mai il programma di installazione <b>da dentro lo ZIP</b>: non funziona. Deve essere in una cartella estratta.</div>
+<h4>2.3 Installare</h4>
+<ol>
+<li>Chiudete il nostro programma, WSJT-X e tutto ciò che usa l'audio.</li>
+<li>Nella cartella estratta c'è il programma di installazione. A seconda del pacchetto è uno solo per tutti e due i cavi (<code>VBCABLE_AB_PackSetup.exe</code>) oppure uno per il cavo A e uno per il cavo B (nelle due cartelle, il file <code>…Setup_x64.exe</code> per Windows a 64 bit).</li>
+<li>Clic con il tasto <b>destro</b> sul file → <b class="k">Esegui come amministratore</b> → alla domanda di Windows rispondete <b class="k">Sì</b>.</li>
+<li>Premete <b class="k">Install Driver</b> e aspettate il messaggio di completamento.</li>
+<li>Se avete due installatori separati, ripetete per l'altro cavo.</li>
+<li><b>Riavviate il PC</b> (obbligatorio, anche se sembra già tutto a posto).</li>
+</ol>
+<h4>2.4 Controllare che ci siano</h4>
+<ol>
+<li>Premete i tasti <b class="k">Windows + R</b>, scrivete <code>mmsys.cpl</code> e premete Invio: si apre la finestra <b>Audio</b> classica.</li>
+<li>Scheda <b>Riproduzione</b>: devono comparire <b>CABLE-A Input</b> e <b>CABLE-B Input</b>.</li>
+<li>Scheda <b>Registrazione</b>: devono comparire <b>CABLE-A Output</b> e <b>CABLE-B Output</b>.</li>
+</ol>
+<p class="small">I nomi completi sono del tipo «CABLE-A Input (VB-Audio Cable A)» e possono variare un poco secondo la versione. In alcuni elenchi Windows li taglia a circa 31 caratteri: contano le parole <b>CABLE-A / CABLE-B</b> e <b>Input / Output</b>. Se non compaiono: riavviate di nuovo; poi ripetete 2.3 «come amministratore».</p>
+
+<h3>3. Sistemare Windows (importantissimo)</h3>
+<p class="small">Il pulsante «Modi digitali» del programma (parte 4) vi avvisa se un cavo è rimasto predefinito.</p>
+<p>Dopo l'installazione Windows a volte sceglie un cavo virtuale come uscita o microfono normale del PC: non sentireste più nulla e, peggio, i suoni di Windows potrebbero finire <b>in aria</b>.</p>
+<h4>3.1 Rimettere i dispositivi normali come predefiniti</h4>
+<ol>
+<li>Aprite di nuovo <code>mmsys.cpl</code> (Windows + R).</li>
+<li>Scheda <b>Riproduzione</b>: clic destro sui vostri <b>altoparlanti o cuffie veri</b> → <b class="k">Imposta come dispositivo predefinito</b>, e di nuovo → <b class="k">Imposta come dispositivo di comunicazione predefinito</b>.</li>
+<li>Scheda <b>Registrazione</b>: stessa cosa sul vostro <b>microfono vero</b>.</li>
+</ol>
+<div class="box warn">Nessun «CABLE» deve avere la spunta verde di predefinito.</div>
+<h4>3.2 Formato audio dei quattro dispositivi CABLE</h4>
+<p>Per <b>ognuno</b> dei quattro (A Input, B Input in Riproduzione; A Output, B Output in Registrazione): clic destro → <b class="k">Proprietà</b> → scheda <b class="k">Avanzate</b> → <b>Formato predefinito</b>: <b>16 bit, 48000 Hz</b> → OK.</p>
+<h4>3.3 Volumi</h4>
+<p>Nelle Proprietà di ognuno, scheda <b class="k">Livelli</b>: volume a <b>100</b>, non silenziato.</p>
+
+<h3>4. Il nostro programma: scegliere i due cavi</h3>
+<h4>Il modo veloce: il pulsante «Modi digitali»</h4>
+<ol>
+<li>Aprite il programma e la <b>scheda della radio</b> collegata alla stazione remota. Premete <b class="k">Collega</b>.</li>
+<li>Nella terza riga in alto premete <b class="k">Modi digitali</b>. Il programma sceglie da solo CABLE-A e CABLE-B, toglie Muto, Auto-muto e Audio radio e mette il microfono a 100.</li>
+<li>Leggete la scritta accanto: se avvisa che un <b>cavo è predefinito in Windows</b>, rifate il passo 3.1. Se dice che non trova i cavi, rivedete la parte 2.</li>
+<li>Finiti i modi digitali, premete di nuovo <b class="k">Modi digitali</b>: tornano le vostre casse e il vostro microfono.</li>
+</ol>
+<figure><div class="shot" style="width: 60mm"><img src="img/it/wsjtx-digitali.png" alt="Pulsanti Modi digitali e TCI"></div><figcaption>I pulsanti nella terza riga (il pulsante <b>Guida</b> apre questo documento).</figcaption></figure>
+<p>Se preferite fare a mano, o per controllare, ecco cosa deve risultare nella <b>seconda riga</b>, quella dell'audio:</p>
+<figure>
+<div class="shot" style="padding-top: 7mm">
+<img src="img/it/wsjtx-audio.png" alt="Riga dell'audio del programma">
+<span class="n" style="left: 44.3%; top: 3mm">1</span>
+<span class="n" style="left: 58%; top: 3mm">2</span>
+<span class="n" style="left: 75%; top: 3mm">3</span>
+<span class="n" style="left: 88.5%; top: 3mm">4</span>
+<span class="n" style="left: 11%; top: 3mm">5</span>
+</div>
+<figcaption>La riga dell'audio (nella figura il programma è in dimostrazione e le voci sono spente; collegati alla stazione si accendono).</figcaption>
+</figure>
+<table>
+<tr><th>N.</th><th>Cosa</th><th>Impostate</th></tr>
+<tr><td>1</td><td>Altoparlante</td><td><b>CABLE-A Input</b></td></tr>
+<tr><td>2</td><td>Volume di ascolto</td><td>circa a metà o poco oltre (si regola al passo 8)</td></tr>
+<tr><td>3</td><td>Mic</td><td><b>CABLE-B Output</b></td></tr>
+<tr><td>4</td><td>Guadagno del microfono</td><td><b>100</b> (il centro: invariato)</td></tr>
+<tr><td>5</td><td>Muto, Auto-muto, Audio radio</td><td><b>tutti spenti</b> (con Auto-muto, cambiando scheda WSJT-X non riceverebbe più; con Audio radio non passerebbe nulla)</td></tr>
+</table>
+<div class="box info">Se aprite l'elenco e i cavi non ci sono: chiudete e riaprite il programma (l'elenco si legge all'apertura).</div>
+<h4>Facoltativo: ascoltare anche dalle vostre casse</h4>
+<p>Ora l'audio della radio va nel cavo A, non nelle casse. Per sentirlo anche voi: <code>mmsys.cpl</code> → <b>Registrazione</b> → <b>CABLE-A Output</b> → <b class="k">Proprietà</b> → scheda <b class="k">Ascolta</b> → spuntate <b>Ascolta il dispositivo</b> → in «Riproduci tramite questo dispositivo» scegliete le vostre casse → OK.</p>
+
+<h3>5. Porta CAT: frequenza e PTT</h3>
+<p>WSJT-X comanda la radio attraverso una <b>porta COM virtuale</b> creata dal programma.</p>
+<h4>5.1 Installare com0com (una volta sola)</h4>
+<ol>
+<li>Scaricate <b>com0com</b> dal suo progetto su SourceForge (<code>sourceforge.net/projects/com0com</code>): scegliete la versione <b>firmata</b> («signed») per Windows a 64 bit.</li>
+<li>Estraete lo ZIP, eseguite il programma di installazione come amministratore e lasciate le scelte proposte. Se Windows chiede di fidarsi del driver, accettate. Riavviate se richiesto.</li>
+</ol>
+<h4>5.2 Creare la porta nel programma</h4>
+<ol>
+<li>Nella scheda della radio, in basso, aprite la linguetta <b class="k">Porte CAT ausiliarie</b>.</li>
+<li>Nella riga 1 scrivete come descrizione <code>WSJT-X</code>, lasciate il numero COM proposto (per esempio <b>COM31</b>; <b>annotatelo qui: COM ____</b>), velocità <b>38400</b>, <b class="k">Eco</b> acceso.</li>
+<li>Premete <b class="k">Attiva</b> e rispondete <b>Sì</b> alla richiesta di Windows. Deve diventare <b>Attiva ✓</b> e a destra dirà quale porta scegliere nel programma esterno.</li>
+<li>Controllate che <b class="k">PTT dai programmi</b> sia <b>acceso</b>.</li>
+</ol>
+<figure><div class="shot"><img src="img/it/wsjtx-cat.png" alt="Porte CAT ausiliarie"></div><figcaption>La linguetta «Porte CAT ausiliarie».</figcaption></figure>
+
+<h3>6. La radio (nella stazione remota)</h3>
+<ol>
+<li>Modo: <b>USB</b> con <b>DATA</b> acceso (nella riga MODO del programma si deve leggere <b>USB-D</b>). Sulla FT-991A: <b>DATA-U</b>.</li>
+<li>Compressore (<b>COMP</b>) spento. VOX spento.</li>
+<li>Nel <b>menu della radio</b>, l'ingresso di modulazione nei modi dati deve essere quello da cui arriva l'audio:</li>
+</ol>
+<table>
+<tr><th>Radio e collegamento</th><th>Impostazione</th></tr>
+<tr><td>IC-9700 / IC-7300MK2 / IC-7300 collegata alla stazione con il <b>cavo USB</b></td><td>MENU → SET → Connectors → MOD Input → <b>DATA MOD = USB</b></td></tr>
+<tr><td>IC-9700 / IC-7300MK2 raggiunta <b>in rete (LAN)</b></td><td>MENU → SET → Connectors → MOD Input → <b>DATA MOD = LAN</b></td></tr>
+<tr><td>FT-991A nella stazione</td><td>Sul PC remoto, finestra della stazione: casella <b>Audio del PC automatico</b> accesa (imposta il menu da sé)</td></tr>
+</table>
+<p class="small">Su alcune versioni del firmware i nomi del menu possono cambiare leggermente: controllate sul manuale della radio.</p>
+
+<h3>7. WSJT-X</h3>
+<p>Lasciate il nostro programma <b>aperto e collegato</b>. Avviate WSJT-X e aprite <b class="k">File → Settings</b> (tasto F2).</p>
+<h4>7.1 Scheda General</h4>
+<p>Scrivete il vostro nominativo e il locatore.</p>
+<h4>7.2 Scheda Radio</h4>
+<table>
+<tr><th>Voce</th><th>Scegliete</th></tr>
+<tr><td>Rig</td><td><b>Icom IC-9700</b> per la IC-9700 · <b>Icom IC-7300</b> per IC-7300 e IC-7300MK2 · <b>Yaesu FT-991</b> per la FT-991A</td></tr>
+<tr><td>Serial Port</td><td>la COM annotata al passo 5.2 (per esempio <b>COM31</b>)</td></tr>
+<tr><td>Baud Rate</td><td><b>38400</b></td></tr>
+<tr><td>Data Bits / Stop Bits</td><td><b>Default</b></td></tr>
+<tr><td>Handshake</td><td><b>None</b></td></tr>
+<tr><td>PTT Method</td><td><b>CAT</b></td></tr>
+<tr><td>Mode</td><td><b>Data/Pkt</b></td></tr>
+<tr><td>Split Operation</td><td><b>Fake It</b></td></tr>
+</table>
+<ol>
+<li>Premete <b class="k">Test CAT</b>: il pulsante deve diventare <b>verde</b>.</li>
+<li>Con carico fittizio o potenza minima, premete <b class="k">Test PTT</b>: la radio va in trasmissione (nel programma si accende il TX). Premetelo di nuovo per smettere.</li>
+</ol>
+<h4>7.3 Scheda Audio</h4>
+<table>
+<tr><th>Voce</th><th>Scegliete</th></tr>
+<tr><td>Soundcard · <b>Input</b></td><td><b>CABLE-A Output</b> · <b>Mono</b></td></tr>
+<tr><td>Soundcard · <b>Output</b></td><td><b>CABLE-B Input</b> · <b>Mono</b></td></tr>
+</table>
+<p>Premete <b class="k">OK</b>.</p>
+
+<h3>8. Regolare i livelli</h3>
+<h4>Ricezione</h4>
+<ol>
+<li>In WSJT-X, in basso a sinistra, c'è la barra del livello in dB.</li>
+<li>Con la radio su una frequenza tranquilla (solo fruscio) portatela circa a <b>30 dB</b> muovendo il <b>volume di ascolto</b> del nostro programma (n. 2 della figura).</li>
+<li>La cascata di WSJT-X deve mostrare righe e segnali, non essere tutta nera né tutta rossa.</li>
+</ol>
+<h4>Trasmissione (carico fittizio o poca potenza)</h4>
+<ol>
+<li>In WSJT-X, in basso a destra, il cursore <b>Pwr</b> regola quanto audio va alla radio: partite a circa metà.</li>
+<li>Premete <b class="k">Tune</b> in WSJT-X.</li>
+<li>Nel nostro programma guardate lo strumento <b>ALC</b>: deve muoversi <b>pochissimo o nulla</b>. Se sale, abbassate il cursore Pwr di WSJT-X. Se la potenza in uscita è zero o quasi, alzatelo.</li>
+<li>La potenza RF vera si regola con il cursore <b>Potenza RF</b> del programma.</li>
+<li>Premete ancora <b class="k">Tune</b> per smettere.</li>
+</ol>
+
+<h3>9. La prima prova vera</h3>
+<ul class="check">
+<li>L'orologio del PC è preciso (FT8 e FT4 richiedono l'ora giusta: sincronizzate l'ora di Windows).</li>
+<li>La frequenza scelta in WSJT-X compare anche nel nostro programma.</li>
+<li>Si decodificano stazioni.</li>
+<li>Antenna giusta e pronta; ROS basso.</li>
+<li>Premete <b class="k">Enable Tx</b> solo dopo i controlli. Per fermare tutto subito: <b>STOP TX</b> nel programma (o il tasto <b>Esc</b> con il programma in primo piano).</li>
+</ul>
+<div class="box warn">Dopo uno <b>STOP TX</b> il PTT dei programmi esterni resta <b>sospeso</b>: nella linguetta «Porte CAT ausiliarie» premete <b class="k">Riattiva PTT</b>.</div>
+
+<h3>10. Se qualcosa non va</h3>
+<table>
+<tr><th>Problema</th><th>Controllate</th></tr>
+<tr><td>WSJT-X non riceve nulla (barra a zero)</td><td>Programma collegato? Altoparlante = CABLE-A <b>Input</b>? In WSJT-X Input = CABLE-A <b>Output</b>? Muto, Auto-muto, Audio radio spenti? Volume di ascolto non a zero?</td></tr>
+<tr><td>Va in trasmissione ma esce poca o nessuna potenza</td><td>Mic = CABLE-B <b>Output</b>? In WSJT-X Output = CABLE-B <b>Input</b>? Cursore Pwr di WSJT-X? <b>DATA MOD</b> della radio (passo 6)? Radio in USB-D?</td></tr>
+<tr><td>Test CAT rosso / errore di collegamento</td><td>Il programma è aperto e la radio collegata? La porta è «Attiva ✓»? In WSJT-X è la stessa COM? Un altro programma sta già usando quella COM?</td></tr>
+<tr><td>Il PTT non parte</td><td><b>PTT dai programmi</b> acceso? Serve <b>Riattiva PTT</b> dopo uno STOP? In stazione avete l'accesso completo e «Consenti di trasmettere»? Antenna in movimento (il programma blocca la TX)?</td></tr>
+<tr><td>Si sentono i suoni di Windows in trasmissione</td><td>Un CABLE è rimasto predefinito: rifate il passo 3.1.</td></tr>
+<tr><td>Segnale distorto, ALC alto</td><td>Abbassate il Pwr di WSJT-X; COMP spento.</td></tr>
+<tr><td>I CABLE non compaiono</td><td>Riavviate; reinstallate come amministratore (passo 2.3).</td></tr>
+</table>
+<p>Il pulsante <b class="k">Prova</b> accanto al microfono mostra il livello che arriva dal cavo B quando WSJT-X sta producendo audio, senza trasmettere.</p>
+
+<h3>11. Tornare a parlare normalmente</h3>
+<p>Premete di nuovo <b class="k">Modi digitali</b> (o scegliete a mano le vostre casse e il vostro microfono). Quando tornate ai modi digitali basta ripremerlo. Se la radio è in fonia, rimettete il modo senza DATA.</p>
+
+<h3>12. JTDX, MSHV e altri programmi con TCI</h3>
+<p><b>TCI</b> (Transceiver Control Interface, specifica pubblica di Expert Electronics) porta comandi e audio su un unico collegamento dentro il PC: <b>non servono VB-CABLE né com0com</b>. WSJT-X nella versione normale non lo usa.</p>
+<div class="box warn">Il server TCI del programma è stato provato solo con un programma finto che segue la specifica, <b>non ancora con JTDX o MSHV veri</b>. Prime trasmissioni con carico fittizio o potenza minima.</div>
+<h4>12.1 Nel nostro programma</h4>
+<ol>
+<li>Scheda della radio collegata → terza riga: premete <b class="k">TCI</b>. Accanto c'è il <b>numero di porta</b> (di base: IC-9700 <b>40001</b>, IC-7300 e MK2 <b>40002</b>, FT-991A <b>40003</b>); annotatelo: <b>porta ______</b>.</li>
+<li>Per poter trasmettere, in basso in <b class="k">Porte CAT ausiliarie</b> deve essere acceso <b class="k">PTT dai programmi</b> (vale anche per TCI).</li>
+<li>La radio in <b>USB-D</b> (il programma digitale può impostarlo da sé con il modo DIGU) e il menu <b>DATA MOD</b> come nella parte 6.</li>
+<li><b>Non</b> premete «Modi digitali»: serve solo per i cavi virtuali. Lasciate l'altoparlante normale, così sentite anche voi.</li>
+</ol>
+<h4>12.2 Nel programma digitale (JTDX, MSHV…)</h4>
+<ol>
+<li>Nelle impostazioni della radio scegliete il collegamento <b>TCI</b> (nei programmi che lo offrono la voce si chiama di solito «TCI», per esempio «TCI Cli»).</li>
+<li>Come indirizzo del server scrivete <code>localhost:40002</code> (con la <b>vostra</b> porta del passo 12.1).</li>
+<li>Attivate l'<b>audio via TCI</b> (in genere una casella tipo «TCI audio»): ricezione e trasmissione.</li>
+<li>PTT: <b>CAT/TCI</b>.</li>
+<li>Collegate: nel nostro programma la scritta dice <b>«TCI: 1 programma collegato»</b> e la frequenza segue il programma digitale.</li>
+</ol>
+<p class="small">I nomi esatti delle voci cambiano secondo la versione del programma digitale.</p>
+<h4>Sicurezza di TCI</h4>
+<ul>
+<li>Il server ascolta <b>solo su questo PC</b>: non è raggiungibile dalla rete, e le pagine web del browser vengono rifiutate.</li>
+<li><b>STOP TX</b> ferma la trasmissione e blocca il PTT dei programmi finché premete <b class="k">Riattiva PTT</b>.</li>
+<li>Se il programma digitale si chiude o si scollega, la radio torna in ricezione. Valgono il tempo massimo e il blocco con l'antenna in movimento.</li>
+</ul>
+<h4>Se non si collega</h4>
+<table>
+<tr><th>Problema</th><th>Controllate</th></tr>
+<tr><td>Il programma digitale non trova il server</td><td>Il pulsante TCI è acceso? Stessa porta? Provate <code>127.0.0.1</code> al posto di localhost.</td></tr>
+<tr><td>«La porta è già usata»</td><td>Scrivete un altro numero (per esempio 40010) nel nostro programma e nel programma digitale.</td></tr>
+<tr><td>Non trasmette</td><td>«PTT dai programmi» acceso? Riattiva PTT dopo uno STOP? Accesso completo e «Consenti di trasmettere» nella stazione?</td></tr>
+<tr><td>Trasmette senza audio</td><td>Audio via TCI attivato nel programma digitale? DATA MOD della radio (parte 6)?</td></tr>
+</table>
+
+<p class="small">Nomi e prodotti citati appartengono ai rispettivi proprietari. VB-CABLE è di VB-Audio Software; com0com e WSJT-X sono progetti indipendenti: per condizioni d'uso e licenze fanno fede i loro siti.</p>
+</div>
+<h2 id="stazione">10. Stazione remota</h2>
 <img src="img/it/stazione.png" alt="Finestra della stazione remota in modalità demo">
 <h3>Sul PC remoto</h3>
 <ol>
@@ -174,7 +424,7 @@
 <li>Se il PC remoto si blocca mentre trasmette, resta solo il tempo massimo della radio: attivalo.</li>
 </ul>
 
-<h2 id="rotore">10. Rotore</h2>
+<h2 id="rotore">11. Rotore</h2>
 <img src="img/it/rotore.png" alt="Rotore con la mappa azimutale">
 <p><strong>Vai</strong> a una direzione (clic sulla mappa per sceglierla, doppio clic per andarci), <strong>Antiorario / Orario</strong> girano solo finché tieni premuto (non in rete), <strong>STOP ROTORE</strong>, direzioni preferite modificabili. <strong>Parcheggia</strong> va alla posizione salvata solo quando lo premi, oppure alla chiusura del programma se attivi <strong>Parcheggia alla chiusura</strong> (di base spento; serve la posizione di parcheggio). Il programma aspetta che il rotore arrivi. Fine corsa e zone vietate vanno configurati nel controller.</p>
 <p><strong>Radio associate</strong>: in «Radio associate» (colonna di sinistra) spunta le radio che usano questo rotore. Nella loro scheda compare un piccolo widget (direzione, ◀ 10°, 10° ▶, gradi + Vai, locatore + Punta + Lungo, STOP) per puntare senza cambiare scheda. Se togli o rinomini una radio, l'elenco si aggiorna.</p>
@@ -182,7 +432,7 @@
 <p><strong>Mappa</strong>: scrivi la posizione dell'antenna (locator, per esempio <code>JN61fv</code>, oppure latitudine e longitudine) e premi Invio. <strong>Mondo</strong>, <strong>Nazione</strong>, zoom con i pulsanti o la rotella. I confini (Natural Earth) servono a orientare l'antenna, non sono una carta ufficiale.</p>
 <p><strong>In rete</strong> (controller RemoteQTH, porta 88): il controller non chiede password, quindi chiunque nella stessa rete o VPN può muovere l'antenna; se la rete cade, lo STOP parte quando torna. Il movimento in rete e via USB non è stato ancora provato su un controller vero (solo la lettura in rete).</p>
 
-<h2 id="antenna">11. Antenna Ultrabeam (RCU-06)</h2>
+<h2 id="antenna">12. Antenna Ultrabeam (RCU-06)</h2>
 <img src="img/it/antenna.png" alt="Scheda Antenna in modalità demo">
 <ol>
 <li>Chiudi gli altri programmi che usano la porta della centralina.</li>
@@ -192,14 +442,14 @@
 </ol>
 <p>L'antenna non si muove mentre la radio trasmette né fuori dal campo impostato. <strong>Non è ancora stata provata con la centralina vera</strong>: la prima volta sta' davanti all'antenna, con «Segui» spento.</p>
 
-<h2 id="manopola">12. Manopola CrowPanel (facoltativa)</h2>
+<h2 id="manopola">13. Manopola CrowPanel (facoltativa)</h2>
 <img class="piccola" src="img/it/manopola.png" alt="Finestra della manopola">
 <p><strong>Manopole supportate</strong>: due modelli, scelti in <strong>La mia manopola</strong> (una manopola con il firmware 1.6.0 o successivo dichiara da sola il proprio modello): <em>CrowPanel 1.28"</em> (qui sotto) e <em>CrowPanel 1.46" HMI ESP32 Rotary Display</em> di Elecrow (ESP32-S3R8, schermo rotondo IPS 360×360 ST77961, tocco CST816T, otto LED RGB; stessi collegamenti del 1.28", firmware compilato per lo schermo più grande; <strong>non provata con la manopola vera</strong>: se la sintonia non va bene usa «Registra la manopola»). Il primo modello: Elecrow <em>CrowPanel 1.28" HMI ESP32 Rotary Display</em> (microcontrollore ESP32-S3, schermo rotondo 240×240 GC9A01, tocco CST816D, encoder EC3501 C15H30P3 con pulsante). La finestra Manopola riporta la descrizione dei modelli; il programma è predisposto per aggiungerne altri (serve il loro firmware, che parla lo stesso protocollo). Uno scatto fisico = un passo di sintonia; mezzo scatto non cambia nulla.</p>
 <img class="piccola" src="img/it/manopola-foto.png" alt="Foto della manopola CrowPanel in trasmissione">
 <p><em>La manopola Elecrow in funzione (foto): lo schermo rotondo mostra la radio comandata (IC-9700), il modo (USB), la frequenza, il passo di sintonia (5 kHz) e, in trasmissione, la potenza (PO) e il ROS; lo sfondo diventa rosso e i LED alla base si accendono in rosso. In ricezione al posto di PO e ROS compare l'S-meter. Girando la manopola si sintonizza, premendola si trasmette, e tenendo il dito sullo schermo si cambia il passo.</em></p>
 <p>Il CrowPanel diventa manopola VFO e pulsante PTT. Premi <strong>Manopola</strong>, attivala e premi <strong>Installa il firmware</strong> (la prima volta salva una copia del firmware di fabbrica). Girando si sintonizza; premendo si trasmette e si torna in ricezione; tenendo il dito sullo schermo circa un secondo e alzandolo quando compare «ALZA IL DITO» cambi il passo (sinistra più fine, destra più grande). Lo schermo della manopola è in italiano. Rotazione, tocco e PTT con una radio vera sono ancora da provare.</p>
 
-<h2 id="programma">13. Lingua, aggiornamenti, licenza</h2>
+<h2 id="programma">14. Lingua, aggiornamenti, licenza</h2>
 <img class="piccola" src="img/it/programma.png" alt="Finestra Programma">
 <h3>Lingua</h3>
 <p>Italiano (di base) o inglese; si applica riaprendo il programma. I nomi scritti da te non vengono tradotti.</p>
@@ -218,7 +468,7 @@
 <h3>Licenza</h3>
 <p>IU4QRW Radio station Control © 2026 IU4QRW. Software libero con licenza <strong>GNU GPL 3.0</strong>, senza garanzie. <strong>Esclusione di responsabilità:</strong> il programma è fornito «così com'è»; nei limiti consentiti dalla legge gli autori non rispondono di danni (a radio, antenne, rotori, computer, cose o persone), di trasmissioni o movimenti non voluti, di interferenze o di perdite di dati. Chi lo usa è l'unico responsabile della propria stazione: licenza di radioamatore e norme su bande, potenza e identificazione, accessi di terzi alla stazione remota, sicurezza di antenne e rotori. STOP, tempi massimi e arresti automatici non sostituiscono il controllo diretto. Vale il testo della GPL 3.0 (sezioni 15 e 16), riassunto in LICENZA.md. Il sorgente di ogni versione è su GitHub. I componenti di terzi hanno le loro licenze (pulsante «Componenti di terzi»). Icom, Yaesu, Ultrabeam e gli altri nomi sono marchi dei rispettivi proprietari; il progetto non è affiliato a loro.</p>
 
-<h2 id="problemi">14. Problemi frequenti</h2>
+<h2 id="problemi">15. Problemi frequenti</h2>
 <table>
 <tr><th>Problema</th><th>Che cosa controllare</th></tr>
 <tr><td>La porta COM è occupata</td><td>Chiudi gli altri programmi che la usano.</td></tr>
@@ -230,9 +480,9 @@
 </table>
 <p>Le impostazioni e le memorie stanno in <code>%AppData%\DualRigControl</code> e restano anche dopo la disinstallazione.</p>
 
-<h2 id="note">15. Note di rilascio</h2>
+<h2 id="note">16. Note di rilascio</h2>
 <p>Tutte le versioni sono <strong>beta</strong> finché non vengono dichiarate stabili.</p>
-<h3>1.23.0 beta</h3><ul><li><strong>Registrazione automatica</strong> dell'audio in MP3 (pulsante <strong>Registra</strong> su ogni radio): parte con il segnale e si ferma col silenzio, un file per ogni radio, anche con Muto o Auto-muto; registra anche la voce trasmessa con il microfono del PC. File in Documenti.</li></ul><h3>1.22.0 beta</h3><ul><li><strong>Seconda manopola</strong>: supporto del <strong>CrowPanel 1.46" HMI ESP32 Rotary Display</strong> di Elecrow. Nella finestra Manopola, «La mia manopola» sceglie il modello e il programma carica il firmware giusto (versione <strong>1.6.0</strong>, anche per il 1.28"); la manopola con il firmware 1.6.0 dice da sola che modello è. Non provata con la manopola vera.</li></ul><h3>1.21.0 beta</h3><ul><li><strong>Audio radio</strong> (nella riga dell'audio, su ogni radio): scegli se usare altoparlante e microfono del PC (di base) o quelli della radio.</li><li><strong>Manopola</strong>: il firmware <strong>1.5.0</strong> mostra i propri testi (schermata d'attesa, «alza il dito», TX, PO/ROS o PWR/SWR) nella lingua scelta nel programma, italiano o inglese; la lingua resta in memoria nella manopola. Aggiornamento: <strong>Manopola → Aggiorna il firmware</strong>.</li><li><strong>Schede</strong>: un dispositivo scollegato mostra sempre <strong>SCOLLEGATA</strong> (o SCOLLEGATO), prima di «spenta» o «pronta».</li></ul><h3>1.20.1 beta</h3><ul><li><strong>Aggiornamenti</strong>: la nuova versione ora viene trovata anche quando l'elenco delle release di GitHub è in ritardo (capita dopo una pubblicazione), e chi non ha mai toccato «Anche le versioni beta» riceve comunque le beta finché su GitHub non c'è nessuna versione stabile. Prima, con le impostazioni di base, il programma poteva dire «Non c'è ancora una versione stabile» e non proporre nulla. Su una copia più vecchia basta spuntare una volta «Anche le versioni beta» (ⓘ Programma) o installare a mano questa versione.</li></ul><h3>1.20.0 beta</h3>
+<h3>1.24.0 beta</h3><ul><li><strong>Modi digitali</strong> (terza riga di ogni radio): con VB-CABLE A+B sceglie da solo i cavi e toglie muto, auto-muto e audio radio; spegnendolo rimette com'era.</li><li><strong>TCI</strong>: server per JTDX, MSHV e simili, comandi e audio senza cavi virtuali né porte COM; solo su questo PC, con le stesse protezioni della trasmissione.</li><li><strong>Guida</strong> ai modi digitali nel manuale (capitolo 9) e in PDF.</li></ul><h3>1.23.0 beta</h3><ul><li><strong>Registrazione automatica</strong> dell'audio in MP3 (pulsante <strong>Registra</strong> su ogni radio): parte con il segnale e si ferma col silenzio, un file per ogni radio, anche con Muto o Auto-muto; registra anche la voce trasmessa con il microfono del PC. File in Documenti.</li></ul><h3>1.22.0 beta</h3><ul><li><strong>Seconda manopola</strong>: supporto del <strong>CrowPanel 1.46" HMI ESP32 Rotary Display</strong> di Elecrow. Nella finestra Manopola, «La mia manopola» sceglie il modello e il programma carica il firmware giusto (versione <strong>1.6.0</strong>, anche per il 1.28"); la manopola con il firmware 1.6.0 dice da sola che modello è. Non provata con la manopola vera.</li></ul><h3>1.21.0 beta</h3><ul><li><strong>Audio radio</strong> (nella riga dell'audio, su ogni radio): scegli se usare altoparlante e microfono del PC (di base) o quelli della radio.</li><li><strong>Manopola</strong>: il firmware <strong>1.5.0</strong> mostra i propri testi (schermata d'attesa, «alza il dito», TX, PO/ROS o PWR/SWR) nella lingua scelta nel programma, italiano o inglese; la lingua resta in memoria nella manopola. Aggiornamento: <strong>Manopola → Aggiorna il firmware</strong>.</li><li><strong>Schede</strong>: un dispositivo scollegato mostra sempre <strong>SCOLLEGATA</strong> (o SCOLLEGATO), prima di «spenta» o «pronta».</li></ul><h3>1.20.1 beta</h3><ul><li><strong>Aggiornamenti</strong>: la nuova versione ora viene trovata anche quando l'elenco delle release di GitHub è in ritardo (capita dopo una pubblicazione), e chi non ha mai toccato «Anche le versioni beta» riceve comunque le beta finché su GitHub non c'è nessuna versione stabile. Prima, con le impostazioni di base, il programma poteva dire «Non c'è ancora una versione stabile» e non proporre nulla. Su una copia più vecchia basta spuntare una volta «Anche le versioni beta» (ⓘ Programma) o installare a mano questa versione.</li></ul><h3>1.20.0 beta</h3>
 <ul>
 <li><strong>Radio Icom con il cavo USB (porta COM)</strong>: ora si ascolta dagli altoparlanti e si trasmette con il microfono del PC, usando la scheda audio USB della radio (riga «Audio USB dalla radio»). Prima l'audio del PC valeva solo in rete e con la stazione remota.</li>
 <li><strong>IC-7300, IC-7300MK2 e IC-9700 con il cavo USB</strong>: il programma controlla nel menu della radio l'ingresso di modulazione USB e l'uscita audio USB «AF» e avvisa se qualcosa non va; con <strong>Menu audio auto</strong> (di base spento) le imposta da solo e alla fine rimette le voci com'erano. Codici dai manuali CI-V Icom; non provato con una radio vera.</li><li><strong>FT-991A su questo PC</strong>: nuova opzione <strong>Menu audio auto</strong> (di base spenta): il programma imposta da solo l'audio USB nel menu della radio e alla fine rimette com'erano le voci cambiate.</li>

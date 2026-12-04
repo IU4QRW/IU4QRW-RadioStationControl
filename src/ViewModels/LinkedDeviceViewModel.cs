@@ -340,7 +340,7 @@ public abstract class LinkedDeviceViewModel : ObservableObject, IDeviceViewModel
     public virtual void ToggleTransmit() { }
     public virtual void TuneSteps(int steps) { }
 
-    public void ConnectAtStartup()
+    public virtual void ConnectAtStartup()
     {
         if (_settings.AutoConnect) _ = ConnectAsync();
     }

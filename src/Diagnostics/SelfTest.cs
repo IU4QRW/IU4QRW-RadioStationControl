@@ -165,6 +165,8 @@ public static partial class SelfTest
 
             await TestRxRecorder(dispatcher);
 
+            await TestDigitalModes(dispatcher);
+
             await TestLocalAutoAudio(dispatcher);
 
             TestAlignment(dispatcher);
@@ -769,8 +771,9 @@ public static partial class SelfTest
         Check(session.RadioName == "IC-9700", "nome dichiarato dalla radio");
         await Until(() => record.Any(l => l.Contains("7. La radio risponde")), 2000);
         radio9700.ConsoleLog.CollectionChanged -= Collect;
-        Check(record.Any(l => l.Contains("[annuncio]")) && record.Any(l => l.Contains("6. Apertura")) && record.Any(l => l.Contains("7. La radio risponde")),
-            "registro di rete: annuncio spontaneo ignorato, tutti i passaggi annotati");
+        var logged = record.Any(l => l.Contains("[annuncio]")) && record.Any(l => l.Contains("6. Apertura")) && record.Any(l => l.Contains("7. La radio risponde"));
+        Check(logged, "registro di rete: annuncio spontaneo ignorato, tutti i passaggi annotati" +
+                      (logged ? "" : " [" + string.Join(" | ", record.Take(30)) + "]"));
         Check(record.All(l => !l.Contains("Segreta") && !l.Contains("operatore")), "registro di rete senza utente né password");
 
         await Until(() => scopes.Count == 2 && audio.GetValueOrDefault(radio9700) > 20_000, 6000);
