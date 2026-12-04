@@ -1,1 +1,1 @@
-• Modi digitali: pulsante che sceglie da solo i cavi VB-CABLE A+B; nuovo server TCI per JTDX e MSHV (senza cavi né porte COM); guida passo per passo nel manuale e in PDF. TCI e cavi non ancora provati con programmi veri.
+• FT-991A, «ACCORDA»: avvia l'accordatore una volta sola, mostra ROS e ALC mentre accorda e lascia TUNER acceso. Da provare sulla radio vera.

@@ -519,11 +519,17 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
 
     private void StartTune()
     {
+        if (!IsOnline)
+        {
+            Status = L.T("Non posso accordare: la scheda non è collegata o la radio non risponde.");
+            return;
+        }
         if (TransmitBlock() is { } reason)
         {
             Status = reason;
             return;
         }
+        Status = L.T("Accordatura avviata: la radio trasmette per pochi secondi.");
         Link?.Send("tune");
     }
 

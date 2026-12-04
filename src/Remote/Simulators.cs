@@ -110,6 +110,16 @@ public sealed class SimulatedFt991 : ITextLink
     /// <summary>La radio trasmette una memoria CW o vocale (nella radio vera la ferma «PB00» o il break-in).</summary>
     public bool SendingMessage => Environment.TickCount64 < Math.Max(_cwUntil, _voiceUntil);
     public bool Silent { get; set; }
+    /// <summary>Per le prove: la radio rifiuta l'accordatura («?»).</summary>
+    public bool RefuseTune { get; set; }
+    /// <summary>Durata finta dell'accordatura; la radio risulta in trasmissione.</summary>
+    private const int TuneMs = 2000;
+    private long _tuneUntil;
+    public bool Tuning => Environment.TickCount64 < _tuneUntil;
+    /// <summary>Per le prove: una radio che dopo «AC002» lascia l'accordatore spento.</summary>
+    public bool DropsTuner { get; set; }
+    /// <summary>Per le prove: quante letture sono arrivate.</summary>
+    public int ReadCount { get; private set; }
     /// <summary>Per le prove: l'apparato dichiara di essere un altro modello.</summary>
     public string Identity { get; set; } = YaesuCat.Identity;
     /// <summary>Per le prove: una radio che rifiuta «MT» (memorie con il nome) e risponde solo a «MR».</summary>
@@ -172,6 +182,7 @@ public sealed class SimulatedFt991 : ITextLink
                 }
                 if (command == "PS") Reply("PS1");
                 else if (!Read(command)) Change(command);
+                else ReadCount++;
             }
         }
     }
@@ -192,7 +203,7 @@ public sealed class SimulatedFt991 : ITextLink
             case "ID": Reply("ID" + Identity); return true;
             case "FA": Reply("FA" + Nine(_a)); return true;
             case "FB": Reply("FB" + Nine(_b)); return true;
-            case "TX": Reply("TX" + (Transmitting ? "1" : SendingMessage || KeyedByLine ? "2" : "0")); return true;
+            case "TX": Reply("TX" + (Transmitting ? "1" : SendingMessage || KeyedByLine || Tuning ? "2" : "0")); return true;
             case "SM0": Reply("SM0" + (90 + _random.Next(30)).ToString("D3")); return true;
             case "IF":
             {
@@ -204,7 +215,7 @@ public sealed class SimulatedFt991 : ITextLink
         }
         if (command.Length == 3 && command.StartsWith("RM", StringComparison.Ordinal))
         {
-            var transmitting = Transmitting || SendingMessage || KeyedByLine;
+            var transmitting = Transmitting || SendingMessage || KeyedByLine || Tuning;
             Reply(command + (transmitting ? command[2] == '6' ? "030" : "140" : "000"));
             return true;
         }
@@ -261,7 +272,16 @@ public sealed class SimulatedFt991 : ITextLink
             case "RC": _clarifier = 0; return;
             case "RT0" or "RT1": _rit = command[2] == '1'; return;
             case "XT0" or "XT1": _xit = command[2] == '1'; return;
-            case "AC002": _values["AC"] = "001"; return;
+            // «Tuning Start / Tuning Stop»: un secondo invio mentre accorda ferma.
+            case "AC002":
+                if (RefuseTune) Reply("?");
+                else if (Tuning) _tuneUntil = 0;
+                else
+                {
+                    _tuneUntil = Environment.TickCount64 + TuneMs;
+                    _values["AC"] = DropsTuner ? "000" : "001";
+                }
+                return;
             case "PB00": _voiceUntil = 0; return;
             case "QI" or "QR" or "QS" or "ZI" or "SC0" or "SC1" or "SC2" or "AI0": return;
         }

@@ -306,9 +306,20 @@ public sealed partial class RadioController : IDisposable
             {
                 // A un apparato che non è una FT-991A non si manda nulla.
                 if (!_identified) continue;
+                if (command == YaesuCat.StartTune)
+                {
+                    Tune();
+                    continue;
+                }
                 Write(command);
                 Thread.Sleep(15);
                 RefreshAfter(command);
+                continue;
+            }
+            // Appena avviata l'accordatura la radio non viene interrogata: passano solo PTT e comandi propri.
+            if (_tuneUntil != 0 && Environment.TickCount64 < _quietUntil)
+            {
+                _wake.WaitOne(10);
                 continue;
             }
             if (_program.TryDequeue(out var request))
@@ -320,6 +331,12 @@ public sealed partial class RadioController : IDisposable
             if (Volatile.Read(ref _powerRequest) != 0)
             {
                 ApplyPower();
+                continue;
+            }
+            // Mentre accorda si leggono solo trasmissione e strumenti (vedi RadioController.Tune.cs).
+            if (_tuneUntil != 0)
+            {
+                TuneStep();
                 continue;
             }
             if (Volatile.Read(ref _audioChange) != 0)

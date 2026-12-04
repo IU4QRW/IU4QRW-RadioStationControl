@@ -1,1 +1,1 @@
-• Digital modes: a button that picks the VB-CABLE A+B cables by itself; new TCI server for JTDX and MSHV (no cables, no COM ports); step-by-step guide in the manual and as PDF. TCI and cables not yet tested with real programs.
+• FT-991A, tune button: starts the tuner only once, shows SWR and ALC while tuning and leaves TUNER on. To be tried on a real radio.

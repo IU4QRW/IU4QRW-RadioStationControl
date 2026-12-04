@@ -216,6 +216,55 @@ public static partial class SelfTest
         }
     }
 
+    /// <summary>FT-991A collegata al PC: «ACCORDA» avvia l'accordatore una volta sola, mostra gli strumenti e lascia acceso TUNER.</summary>
+    private static async Task TestYaesuTune(Dispatcher dispatcher)
+    {
+        Report.AppendLine("FT-991A su questo PC: accordatore");
+        var settings = new AppSettings { Devices = new() };
+        var device = DeviceCatalog.Create(DeviceKind.Ft991a, settings.Devices);
+        device.Yaesu!.Link = LinkKind.Demo;
+        var radio = new SimulatedFt991();
+        using var model = new YaesuViewModel(device, settings, dispatcher) { AudioEnabled = false, DemoRadio = () => radio };
+        await model.ConnectAsync();
+        var online = await Until(() => model.IsOnline, 8000);
+        bool Received(string command) { lock (radio.Received) return radio.Received.Contains(command); }
+        int IndexOf(string command) { lock (radio.Received) return radio.Received.LastIndexOf(command); }
+
+        model.TuneCommand.Execute(null);
+        var started = await Until(() => Received("AC002;"), 4000);
+        var order = IndexOf("AC001;") >= 0 && IndexOf("AC001;") < IndexOf("AC002;");
+        // Un secondo clic subito dopo non deve fermare l'accordatura.
+        model.TuneCommand.Execute(null);
+        var meters = await Until(() => model.IsTransmitting && model.Swr > 0 && model.Alc > 0 && model.Controls.Tuner.IsOn, 3000);
+        var once = radio.Tuning;
+        lock (radio.Received) once &= radio.Received.Count(c => c == "AC002;") == 1;
+        var finished = await Until(() => !radio.Tuning && !model.IsTransmitting && model.Swr == 0 && model.Controls.Tuner.IsOn, 6000);
+        Check(online && started && order && model.Status.Contains("Accordatura avviata", StringComparison.Ordinal),
+            "«ACCORDA»: inserisce l'accordatore (AC001) e lo avvia (AC002)");
+        Check(once, "un doppio clic non ferma l'accordatura appena avviata");
+        Check(meters && finished && model.IsOnline,
+            "mentre accorda si vedono ROS e ALC, alla fine TUNER resta acceso e le letture riprendono");
+
+        radio.DropsTuner = true;
+        await Task.Delay(1100);
+        model.TuneCommand.Execute(null);
+        var restored = await Until(() => model.Status.Contains("reinserito", StringComparison.Ordinal) &&
+                                         radio.Value("AC") == "001" && model.Controls.Tuner.IsOn, 8000);
+        Check(restored, "se la radio lascia spento l'accordatore viene reinserito, e la scheda lo dice");
+        Check(File.Exists(RadioController.TuneLogPath) || Store.ReadOnly,
+            "le risposte della radio all'accordatura restano scritte in un file");
+
+        radio.DropsTuner = false;
+        radio.RefuseTune = true;
+        await Task.Delay(1100);
+        model.TuneCommand.Execute(null);
+        var told = await Until(() => model.Status.Contains("rifiutato", StringComparison.Ordinal), 4000);
+        Check(told, "se la radio rifiuta l'accordatura («?») la scheda lo dice");
+        model.Disconnect();
+        model.TuneCommand.Execute(null);
+        Check(model.Status.Contains("Non posso accordare", StringComparison.Ordinal), "da scollegata «ACCORDA» dice perché non fa nulla");
+    }
+
     /// <summary>Radio Icom con il cavo USB: altoparlanti e microfono del PC si usano anche con la porta COM.</summary>
     private static void TestUsbRadioAudio(Dispatcher dispatcher)
     {

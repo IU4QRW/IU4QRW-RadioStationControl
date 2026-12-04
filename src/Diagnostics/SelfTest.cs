@@ -169,6 +169,8 @@ public static partial class SelfTest
 
             await TestLocalAutoAudio(dispatcher);
 
+            await TestYaesuTune(dispatcher);
+
             TestAlignment(dispatcher);
 
             TestLanguages(dispatcher);
