@@ -126,6 +126,8 @@ public sealed class SimulatedFt991 : ITextLink
     public bool NoMemoryNames { get; set; }
     /// <summary>Per le prove: i canali ai quali la radio non risponde affatto.</summary>
     public Func<int, bool>? SilentChannels { get; set; }
+    /// <summary>Come la radio vera: nella risposta di un canale scrive «001» al posto del numero chiesto.</summary>
+    public bool AnswersAsChannelOne { get; set; } = true;
 
     public string Value(string key)
     {
@@ -233,7 +235,10 @@ public sealed class SimulatedFt991 : ITextLink
             // Un canale vuoto è rifiutato, come fa la radio. «MR» è lo stesso contenuto senza il nome.
             var named = command[1] == 'T';
             if (_memories.TryGetValue(channel, out var stored) && !(named && NoMemoryNames))
-                Reply(named ? stored.Command().TrimEnd(';') : "MR" + stored.Command().Substring(2, 25));
+            {
+                var answered = AnswersAsChannelOne ? stored with { Number = 1 } : stored;
+                Reply(named ? answered.Command().TrimEnd(';') : "MR" + answered.Command().Substring(2, 25));
+            }
             else Reply("?");
             return true;
         }

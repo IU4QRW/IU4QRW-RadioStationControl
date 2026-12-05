@@ -334,6 +334,18 @@ public static partial class SelfTest
         radio.SilentChannels = null;
         Check(Store.ReadOnly || File.Exists(YaesuViewModel.MemoryLogPath), "le risposte della radio alla lettura restano scritte in un file");
 
+        // Le risposte della radio vera portano sempre «001»: ogni canale resta al suo posto, con il suo contenuto.
+        await model.ReadRadioMemoriesAsync();
+        var asOne = model.RadioMemories.Where(m => m.HasData).Select(m => $"{m.Number} {m.Tag} {m.Channel!.Number}").ToList();
+        radio.AnswersAsChannelOne = false;
+        await model.ReadRadioMemoriesAsync();
+        var asAsked = model.RadioMemories.Where(m => m.HasData).Select(m => $"{m.Number} {m.Tag} {m.Channel!.Number}").ToList();
+        radio.AnswersAsChannelOne = true;
+        var real = YaesuChannel.Parse("MT001431225000+0000104020010PONTE UHF   ;");
+        Check(asOne.Count == 6 && asOne.SequenceEqual(asAsked) && model.RadioMemories[99].HasData &&
+              real is { FrequencyHz: 431_225_000, Mode: '4', ToneMode: '2', Shift: '1', Tag: "PONTE UHF" },
+            "la radio che risponde sempre «001» (come quella vera) viene letta canale per canale");
+
         // Le memorie sul PC portano con sé squelch, filtri, shift e le altre impostazioni.
         model.ModeCommand.Execute(model.Modes.First(m => m.Label == "USB"));
         model.SetFrequency(14_200_000);
@@ -419,8 +431,9 @@ public static partial class SelfTest
         var denied = new List<string>();
         foreach (var command in new[] { "BI1;", "VX1;", "KY6;", "PB01;" }) denied.Add(await program.Ask(command));
         var channelReply = await program.Ask("MT002;");
+        // Il programma riceve la risposta com'è: la radio (vera o simulata) vi scrive «001».
         Check(denied.All(r => r == "?;") && radio.Value("BI") == "0" && radio.Value("VX") == "0" && !radio.SendingMessage &&
-              channelReply.StartsWith("MT002014200000", StringComparison.Ordinal),
+              channelReply.StartsWith("MT001014200000", StringComparison.Ordinal),
             "un programma legge le memorie ma non accende VOX, break-in, CW o voce");
 
         c.Vox.IsOn = true;

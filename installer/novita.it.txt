@@ -1,2 +1,1 @@
-• Memorie sul PC (tutte le radio): salvano anche squelch, filtri, shift, potenza e le altre impostazioni.
-• FT-991A: la lettura dei canali della radio non si ferma più dopo il primo; copia sul PC con toni, ripetitore e clarifier. Aggiornare anche la stazione remota. Da provare sulla radio vera.
+• FT-991A: corretta la lettura delle memorie della radio (frequenza, nome, toni e ripetitore di ogni canale). Aggiornare base e stazione remota.

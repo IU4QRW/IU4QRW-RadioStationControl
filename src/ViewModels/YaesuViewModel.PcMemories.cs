@@ -231,8 +231,13 @@ public sealed partial class YaesuViewModel
     /// <summary>Ciò che un canale della radio dice di sé: clarifier e, in FM, tipo di tono e ripetitore.</summary>
     private static Dictionary<string, int> ChannelSettings(YaesuChannel channel)
     {
-        var result = new Dictionary<string, int> { ["RT"] = channel.RxClarifier ? 1 : 0, ["XT"] = channel.TxClarifier ? 1 : 0 };
-        if (channel.RxClarifier || channel.TxClarifier) result[YaesuMemorySettings.Clarifier] = channel.ClarifierHz;
+        // Clarifier a zero: come spento.
+        var shifted = channel.ClarifierHz != 0;
+        var result = new Dictionary<string, int>
+        {
+            ["RT"] = shifted && channel.RxClarifier ? 1 : 0, ["XT"] = shifted && channel.TxClarifier ? 1 : 0,
+        };
+        if (shifted && (channel.RxClarifier || channel.TxClarifier)) result[YaesuMemorySettings.Clarifier] = channel.ClarifierHz;
         if (YaesuCat.IsFm(channel.Mode))
         {
             result["CT0"] = Math.Clamp(channel.ToneMode - '0', 0, 4);

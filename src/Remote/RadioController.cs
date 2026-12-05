@@ -224,9 +224,10 @@ public sealed partial class RadioController : IDisposable
     private string? Query(string request, out bool refused)
     {
         refused = false;
+        // La FT-991A vera risponde ai canali di memoria scrivendo «001» al posto del numero chiesto (visto nel
+        // registro di una lettura): per «MT» e «MR» vale la prima risposta dello stesso comando.
         var channel = request.Length == 5 && Starts(request, "MT", "MR");
-        // Una risposta di memoria con un altro numero si passa comunque a chi legge, che la annota.
-        string? other = null;
+        var expected = channel ? request[..2] : request;
         try
         {
             _link.Discard();
@@ -249,17 +250,13 @@ public sealed partial class RadioController : IDisposable
                     refused = true;
                     return null;
                 }
-                if (!reply.StartsWith(request, StringComparison.Ordinal))
-                {
-                    if (channel && reply.StartsWith(request[..2], StringComparison.Ordinal)) other = reply;
-                    continue;
-                }
+                if (!reply.StartsWith(expected, StringComparison.Ordinal)) continue;
                 Interlocked.Exchange(ref _lastReply, Environment.TickCount64);
                 return reply;
             }
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException) { }
-        return other;
+        return null;
     }
 
     private int? Number(string request, int digits) =>

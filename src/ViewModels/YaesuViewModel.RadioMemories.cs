@@ -34,7 +34,9 @@ public sealed class YaesuRadioMemory : ObservableObject
     {
         _channel.ToneMode switch { '1' => "TSQL", '2' => "TONE", '3' => "DCS", '4' => L.T("DCS out"), _ => "" },
         _channel.Shift switch { '1' => "+", '2' => "−", _ => "" },
-        _channel.RxClarifier || _channel.TxClarifier ? "CLAR " + _channel.ClarifierHz.ToString("+0;-0;0", CultureInfo.CurrentCulture) : "",
+        // A zero hertz il clarifier non cambia nulla (la radio vera lo segna acceso su ogni canale): non si mostra.
+        (_channel.RxClarifier || _channel.TxClarifier) && _channel.ClarifierHz != 0
+            ? "CLAR " + _channel.ClarifierHz.ToString("+0;-0", CultureInfo.CurrentCulture) : "",
     }.Where(t => t.Length > 0));
 
     public void Show(YaesuChannel? channel, string problem = "")
@@ -239,8 +241,10 @@ public sealed partial class YaesuViewModel
             }
         }
         if (!Told(reply)) return refused ? new ChannelRead(true, Empty: true) : new ChannelRead(false);
+        // Il numero scritto nella risposta non conta: la FT-991A vera mette «001» per ogni canale, con frequenza e
+        // nome di quello chiesto. Vale il numero che si è chiesto.
         var channel = YaesuChannel.Parse(reply!);
-        return new ChannelRead(true, channel?.Number == number ? channel : null, WithoutName: withoutName);
+        return new ChannelRead(true, channel == null ? null : channel with { Number = number }, WithoutName: withoutName);
     }
 
     /// <summary>La radio passa in memoria su quel canale.</summary>
