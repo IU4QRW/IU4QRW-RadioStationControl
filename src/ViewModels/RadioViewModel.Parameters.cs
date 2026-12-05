@@ -28,9 +28,9 @@ public sealed partial class RadioViewModel
     public ToggleParam ManualNotch { get; private set; } = null!;
     public LevelParam NotchPosition { get; private set; } = null!;
     public ChoiceParam NotchWidth { get; private set; } = null!;
-    public ToggleParam IpPlus { get; private set; } = null!;
+    public ToggleParam? IpPlus { get; private set; }
     public ToggleParam TwinPeakFilter { get; private set; } = null!;
-    public ChoiceParam AudioPeakFilter { get; private set; } = null!;
+    public ChoiceParam? AudioPeakFilter { get; private set; }
     public ChoiceParam RadioTimeOut { get; private set; } = null!;
     public ToggleParam? Afc { get; private set; }
     public ToggleParam DialLock { get; private set; } = null!;
@@ -126,11 +126,12 @@ public sealed partial class RadioViewModel
         ManualNotch = Toggle(L.T("Notch man."), 0x16, 0x48);
         NotchPosition = Level(L.T("Posizione notch"), 0x0D, 128, Centered);
         NotchWidth = Choice(L.T("Larghezza notch"), new byte[] { 0x16, 0x57 }, new Option("WIDE", 0), new Option("MID", 1), new Option("NAR", 2));
-        IpPlus = Toggle("IP+", Profile.IpPlusCommand);
+        if (Profile.IpPlusCommand.Length > 0) IpPlus = Toggle("IP+", Profile.IpPlusCommand);
         TwinPeakFilter = Toggle(L.T("Twin peak (RTTY)"), 0x16, 0x4F);
-        AudioPeakFilter = Choice("APF (CW)", new byte[] { 0x16, 0x32 },
-            new Option("OFF", 0), new Option("WIDE", 1), new Option("MID", 2), new Option("NAR", 3));
-        if (Profile.IsVhfUhf) Afc = Toggle("AFC", 0x16, 0x4A);
+        if (Profile.HasAudioPeakFilter)
+            AudioPeakFilter = Choice("APF (CW)", new byte[] { 0x16, 0x32 },
+                new Option("OFF", 0), new Option("WIDE", 1), new Option("MID", 2), new Option("NAR", 3));
+        if (Profile.HasAfc) Afc = Toggle("AFC", 0x16, 0x4A);
         DialLock = Toggle(L.T("Blocco sintonia"), 0x16, 0x50);
         // Valori: 0 spento, poi 3, 5, 10, 20 e 30 minuti.
         RadioTimeOut = Choice(L.T("Timer TX della radio (minuti)"), Profile.TimeOutTimerCommand,

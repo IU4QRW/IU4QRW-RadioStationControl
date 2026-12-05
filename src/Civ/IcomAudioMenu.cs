@@ -4,7 +4,7 @@ namespace DualRigControl.Civ;
 
 /// <summary>
 /// Una voce del menu della radio (comando CI-V 1A 05) che serve all'audio USB.
-/// I codici e i valori vengono dai manuali CI-V Icom dell'IC-7300MK2 e dell'IC-9700.
+/// I codici e i valori vengono dai manuali CI-V Icom dell'IC-7300, IC-7300MK2, IC-9700 e IC-705.
 /// </summary>
 public sealed record AudioMenuItem(string Name, byte[] Code, byte Wanted, byte[] Accepted, string[] Values)
 {
@@ -56,6 +56,16 @@ public sealed class IcomAudioMenu
     private static readonly byte[] Mk2Level = { 0x1A, 0x05, 0x00, 0x70 };
     private static readonly byte[] Ic9700Level = { 0x1A, 0x05, 0x01, 0x06 };
 
+    /// <summary>IC-705: 1A 05 01 18 e 01 19 (0 MIC, 1 USB, 2 MIC+USB, 3 WLAN), 01 09 uscita AF/IF, 01 10 livello.</summary>
+    private static readonly AudioMenuItem[] Ic705 =
+    {
+        new("MOD Input > DATA OFF MOD", new byte[] { 0x1A, 0x05, 0x01, 0x18 }, 1, new byte[] { 1, 2 }, new[] { "MIC", "USB", "MIC,USB", "WLAN" }),
+        new("MOD Input > DATA MOD", new byte[] { 0x1A, 0x05, 0x01, 0x19 }, 1, new byte[] { 1, 2 }, new[] { "MIC", "USB", "MIC,USB", "WLAN" }),
+        new("USB AF/IF Output > Output Select", new byte[] { 0x1A, 0x05, 0x01, 0x09 }, 0, new byte[] { 0 }, AfIf),
+    };
+
+    private static readonly byte[] Ic705Level = { 0x1A, 0x05, 0x01, 0x10 };
+
     private readonly AudioMenuItem[] _items;
     private readonly byte[] _levelCode;
     private readonly List<(AudioMenuItem Item, byte Original)> _saved = new();
@@ -72,6 +82,7 @@ public sealed class IcomAudioMenu
         "ic7300" => new IcomAudioMenu(Mk2, Mk2Level),
         "ic7300old" => new IcomAudioMenu(Ic7300Old, Ic7300OldLevel),
         "ic9700" => new IcomAudioMenu(Ic9700, Ic9700Level),
+        "ic705" => new IcomAudioMenu(Ic705, Ic705Level),
         _ => null,
     };
 

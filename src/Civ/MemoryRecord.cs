@@ -8,6 +8,7 @@ namespace DualRigControl.Civ;
 ///   IC-7300MK2 (45 byte): split | ricezione[14] | trasmissione[14] | nome[16]
 ///   IC-9700 (64 byte): split | freq[5] modo filtro dati duplex+tono dsql tono[3] tsql[3] dtcs[3]
 ///                      codice-DV offset[3] UR[8] R1[8] R2[8] | nome[16]
+///   IC-705 (111 byte): come il 9700 ma con un secondo blocco di 47 byte per la trasmissione.
 /// </summary>
 public sealed record MemoryRecord
 {
@@ -40,21 +41,29 @@ public sealed record MemoryRecord
     public string R1Call { get; init; } = "";
     public string R2Call { get; init; } = "";
     public string Name { get; init; } = "";
-    /// <summary>Blocco di trasmissione dell'IC-7300MK2 (usato con lo split); null = uguale alla ricezione.</summary>
+    /// <summary>Blocco di trasmissione (IC-7300 e IC-705, usato con lo split); null = uguale alla ricezione.</summary>
     public byte[]? TransmitBlock { get; init; }
 
     private const int SideLength7300 = 14;
+    private const int LongSideLength = 47;
     private const int CallLength = 8;
 
-    /// <summary>64 byte per l'IC-9700, 45 per l'IC-7300MK2.</summary>
+    /// <summary>64 byte per l'IC-9700, 45 per l'IC-7300MK2, 111 per l'IC-705.</summary>
     public static int DataLength(RadioProfile profile) =>
-        profile.IsVhfUhf ? 48 + profile.MemoryNameLength : 1 + 2 * SideLength7300 + profile.MemoryNameLength;
+        profile.LongMemory
+            ? 1 + LongSideLength * (profile.MemoryHasTransmitSide ? 2 : 1) + profile.MemoryNameLength
+            : 1 + 2 * SideLength7300 + profile.MemoryNameLength;
 
-    /// <summary>Indirizzo del canale: [gruppo] + numero canale in BCD.</summary>
+    /// <summary>Indirizzo del canale: [gruppo di 1 o 2 byte] + numero canale in BCD.</summary>
     public static byte[] Address(RadioProfile profile, int group, int channel)
     {
         var number = CivBcd.EncodeLevel(channel);
-        return profile.IsVhfUhf ? new[] { CivBcd.ToByte(group), number[0], number[1] } : number;
+        return profile.MemoryGroupBytes switch
+        {
+            1 => new[] { CivBcd.ToByte(group), number[0], number[1] },
+            2 => CivBcd.EncodeLevel(group).Concat(number).ToArray(),
+            _ => number,
+        };
     }
 
     private static string Text(ReadOnlySpan<byte> raw)
@@ -73,10 +82,15 @@ public sealed record MemoryRecord
     public static MemoryRecord? Parse(RadioProfile profile, ReadOnlySpan<byte> body)
     {
         // body: 1A 00 [gruppo] canale(2) dati…
-        var addressLength = profile.IsVhfUhf ? 3 : 2;
+        var addressLength = 2 + profile.MemoryGroupBytes;
         if (body.Length < 2 + addressLength + 1 || body[0] != 0x1A || body[1] != 0x00) return null;
         var address = body.Slice(2, addressLength);
-        var group = profile.IsVhfUhf ? CivBcd.FromByte(address[0]) : 0;
+        var group = profile.MemoryGroupBytes switch
+        {
+            1 => CivBcd.FromByte(address[0]),
+            2 => CivBcd.DecodeBigEndian(address[..2]),
+            _ => 0,
+        };
         var channel = CivBcd.DecodeBigEndian(address[^2..]);
         var data = body[(2 + addressLength)..];
 
@@ -98,7 +112,7 @@ public sealed record MemoryRecord
         if (!complete) return record;
 
         var name = Text(data[^profile.MemoryNameLength..]);
-        if (!profile.IsVhfUhf)
+        if (!profile.LongMemory)
         {
             return record with
             {
@@ -126,6 +140,7 @@ public sealed record MemoryRecord
             UrCall = Text(data.Slice(24, CallLength)),
             R1Call = Text(data.Slice(32, CallLength)),
             R2Call = Text(data.Slice(40, CallLength)),
+            TransmitBlock = profile.MemoryHasTransmitSide ? data.Slice(1 + LongSideLength, LongSideLength).ToArray() : null,
             Name = name,
         };
     }
@@ -137,7 +152,7 @@ public sealed record MemoryRecord
         side.AddRange(CivBcd.EncodeFrequency(FrequencyHz));
         side.Add(Mode);
         side.Add(Filter);
-        if (!profile.IsVhfUhf)
+        if (!profile.LongMemory)
         {
             side.Add((byte)(((DataValue & 0x0F) << 4) | (ToneType & 0x0F)));
             side.AddRange(CivBcd.EncodeTone(RepeaterTone));
@@ -160,8 +175,9 @@ public sealed record MemoryRecord
 
         var data = new List<byte> { SplitSelect };
         data.AddRange(side);
-        // Solo l'IC-7300MK2 ha un secondo blocco per la frequenza di trasmissione.
-        if (!profile.IsVhfUhf) data.AddRange(TransmitBlock is { Length: SideLength7300 } ? TransmitBlock : side);
+        // IC-7300 e IC-705 hanno un secondo blocco per la frequenza di trasmissione.
+        if (!profile.LongMemory || profile.MemoryHasTransmitSide)
+            data.AddRange(TransmitBlock != null && TransmitBlock.Length == side.Count ? TransmitBlock : side);
         data.AddRange(Fixed(Name, profile.MemoryNameLength));
         return data.ToArray();
     }

@@ -9,7 +9,8 @@ public sealed partial class RadioViewModel
         L.T("1. In una riga scrivi la descrizione che vuoi e scegli il numero COM che userà il programma.\n") +
         L.T("2. Premi «Attiva»: se la porta non esiste, l'app la crea (Windows chiede l'autorizzazione).\n") +
         L.T("   Con «Crea e attiva tutte» le crei in una volta sola.\n") +
-        L.T("3. Nel programma scegli quella COM, come radio «") + (Profile.HasDualReceiver ? "Icom IC-9700" : "Icom IC-7300") +
+        L.T("3. Nel programma scegli quella COM, come radio «") +
+        (Profile.HasDualReceiver ? "Icom IC-9700" : Profile.PortableSupply ? "Icom IC-705" : "Icom IC-7300") +
         L.T("», PTT tramite CAT.\n\n") +
         L.T("Ogni porta ha la sua velocità. Con le porte virtuali anche il programma può usarne una qualsiasi.\n") +
         L.T("Il programma può usare il proprio indirizzo CI-V consueto: l'app risponde da quello.\n") +
@@ -19,7 +20,21 @@ public sealed partial class RadioViewModel
         L.T("più aprirlo. Con la radio in rete, per i modi digitali usa un cavo audio virtuale come audio.\n") +
         L.T("STOP TX ferma anche il PTT dei programmi: si riattiva con il pulsante che compare.");
 
-    public string HelpText => UsbHelp + (Profile.HasLan ? NetworkHelp : L.T("\n\nQuesta radio si collega solo con il cavo USB."));
+    public string HelpText => UsbHelp +
+        (Profile.PortableSupply ? WlanHelp : Profile.HasLan ? NetworkHelp : L.T("\n\nQuesta radio si collega solo con il cavo USB."));
+
+    /// <summary>L'IC-705 va in rete via Wi-Fi; l'audio dalla rete si sceglie con «MOD Input = WLAN».</summary>
+    private static string WlanHelp => L.T(
+        "\n\nCOLLEGAMENTO IN RETE (Wi-Fi, audio sul PC) — sulla radio (i nomi delle voci possono differire):\n" +
+        "  • MENU → SET → WLAN Set: collegala alla rete di casa e attiva il controllo remoto («Network Control»);\n" +
+        "    crea un utente di rete con nome e password.\n" +
+        "  • Nel programma scrivi l'indirizzo della radio e le tre porte come sono nel menu.\n" +
+        "  • MENU → SET → Connectors → MOD Input: «DATA OFF MOD» = WLAN (e «DATA MOD» = WLAN per i digitali).\n" +
+        "    Con il cavo USB invece le due voci vanno su USB.\n" +
+        "  • Se non si collega, premi «Registro»; chiudi RS-BA1, wfview o altri programmi collegati alla radio.\n" +
+        "  • Attiva il «Timer TX della radio» (scheda TX): ferma la trasmissione se cade la rete.\n" +
+        "Da fuori casa usa una VPN: non aprire le porte della radio su Internet.\n" +
+        "L'accordatore è l'AH-705 esterno: «ACCORDA» funziona solo con quello collegato.");
 
     private string UsbHelp =>
         L.F($"Come preparare {Name} (collegamento con cavo USB)\n\n") +
@@ -30,7 +45,9 @@ public sealed partial class RadioViewModel
         L.F($"     • CI-V Address: {Profile.DefaultAddress:X2}h (se lo cambi, scrivilo anche qui)\n") +
         L.T("     • CI-V Transceive: ON\n") +
         L.T("3. In MENU → SET → Connectors, lascia «USB SEND» e «USB Keying» su OFF.\n") +
-        (Profile.HasDualReceiver
+        (Profile.PortableSupply
+            ? L.T("4. IC-705 crea due porte COM: per il CI-V usa la «IC-705 Serial Port A» (la trova il pulsante Rileva).\n")
+            : Profile.HasDualReceiver
             ? L.T("4. IC-9700 crea due porte COM: per il CI-V usa la porta «A» (la trova il pulsante Rileva).\n")
             : Profile.HasLan
                 ? L.T("4. Il pulsante Rileva cerca da solo porta e indirizzo CI-V (B6h o 94h).\n" +

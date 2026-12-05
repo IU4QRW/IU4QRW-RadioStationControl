@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>Manuale utente — versione 1.25.2 beta · <a href="manual-en.html">English</a></p>
+<p>Manuale utente — versione 1.26.0 beta · <a href="manual-en.html">English</a></p>
 
 <nav>
 <strong>Indice</strong>
@@ -87,6 +87,7 @@
 <tr><th>Dispositivo</th><th>Collegamento</th></tr>
 <tr><td>IC-9700, IC-7300MK2</td><td>porta COM (USB), rete (cavo LAN), stazione remota, simulatore</td></tr>
 <tr><td>IC-7300</td><td>porta COM (USB), stazione remota, simulatore</td></tr>
+<tr><td>IC-705</td><td>porta COM (USB), rete Wi-Fi, stazione remota, simulatore</td></tr>
 <tr><td>FT-991A</td><td>porta COM di questo PC, stazione remota, simulata</td></tr>
 <tr><td>Antenna Ultrabeam</td><td>porta COM, stazione remota, simulata</td></tr>
 <tr><td>Rotore</td><td>porta COM (GS-232), rete (controller RemoteQTH), stazione remota, simulato</td></tr>
@@ -95,9 +96,9 @@
 
 <h2 id="icom">5. Radio Icom</h2>
 <h3>Con il cavo USB</h3>
-<p><em>Impostazioni della radio</em>: sulle Icom il programma <strong>non cambia mai</strong> il menu, salvo che accenda «Menu audio auto» (solo IC-7300, IC-7300MK2 e IC-9700 con il cavo USB, vedi sotto); le altre impostazioni qui sotto vanno fatte a mano. Il tasto <strong>?</strong> le ricorda. Anche sulla FT-991A il menu audio si può far gestire al programma (vedi «Menu audio auto»).</p>
+<p><em>Impostazioni della radio</em>: sulle Icom il programma <strong>non cambia mai</strong> il menu, salvo che accenda «Menu audio auto» (solo IC-7300, IC-7300MK2, IC-9700 e IC-705 con il cavo USB, vedi sotto); le altre impostazioni qui sotto vanno fatte a mano. Il tasto <strong>?</strong> le ricorda. Anche sulla FT-991A il menu audio si può far gestire al programma (vedi «Menu audio auto»).</p>
 <p>Sulla radio: <em>CI-V USB Port</em> = <em>Unlink from [REMOTE]</em>, <em>CI-V USB Baud Rate</em> = 115200, <em>CI-V Transceive</em> = ON, <em>USB SEND/Keying</em> = OFF. Nel programma premi <strong>Rileva</strong>, oppure scegli la porta COM e premi <strong>Collega</strong>. Il tasto <strong>?</strong> ricorda le impostazioni.</p>
-<p><strong>Audio del PC con il cavo USB</strong>: la radio mostra a Windows una scheda audio («USB Audio CODEC»). Nella riga <strong>Audio USB dalla radio</strong> scegli la scheda in ingresso (ciò che la radio riceve) e quella in uscita (la voce verso la radio), poi collega: la radio si ascolta dall'altoparlante scelto in alto, e trasmettendo da qui (PTT del programma o VOX) la voce del microfono del PC va alla radio. Sulla radio, <em>MENU → SET → Connectors → MOD Input</em>: <em>DATA OFF MOD</em> = USB (per i modi dati, <em>DATA MOD</em> = USB) e <em>USB AF/IF Output → Output Select</em> = AF. Con IC-7300, IC-7300MK2 e IC-9700 il programma <strong>controlla</strong> queste tre voci da solo appena la radio risponde e, se una non va, lo scrive accanto ai cursori audio (con il livello di uscita USB a zero avvisa di alzarlo); con <strong>Menu audio auto</strong> le imposta lui. Regola i livelli con i cursori e con <em>USB AF Output Level</em> e <em>USB MOD Level</em> della radio (controlla i nomi nel suo manuale). Con due radio o più apparati USB le schede si chiamano tutte «USB Audio CODEC» con un numero: scegli quella giusta una volta, il programma la ricorda. Non provato con una radio vera.</p>
+<p><strong>Audio del PC con il cavo USB</strong>: la radio mostra a Windows una scheda audio («USB Audio CODEC»). Nella riga <strong>Audio USB dalla radio</strong> scegli la scheda in ingresso (ciò che la radio riceve) e quella in uscita (la voce verso la radio), poi collega: la radio si ascolta dall'altoparlante scelto in alto, e trasmettendo da qui (PTT del programma o VOX) la voce del microfono del PC va alla radio. Sulla radio, <em>MENU → SET → Connectors → MOD Input</em>: <em>DATA OFF MOD</em> = USB (per i modi dati, <em>DATA MOD</em> = USB) e <em>USB AF/IF Output → Output Select</em> = AF. Con IC-7300, IC-7300MK2, IC-9700 e IC-705 il programma <strong>controlla</strong> queste tre voci da solo appena la radio risponde e, se una non va, lo scrive accanto ai cursori audio (con il livello di uscita USB a zero avvisa di alzarlo); con <strong>Menu audio auto</strong> le imposta lui. Regola i livelli con i cursori e con <em>USB AF Output Level</em> e <em>USB MOD Level</em> della radio (controlla i nomi nel suo manuale). Con due radio o più apparati USB le schede si chiamano tutte «USB Audio CODEC» con un numero: scegli quella giusta una volta, il programma la ricorda. Non provato con una radio vera.</p>
 <h3>In rete (cavo LAN)</h3>
 <ol>
 <li>Radio, MENU → SET → Network: indirizzo IP fisso, <em>Network Control</em> ON, crea <em>Network User1</em> con nome e password. Annota le tre porte (di solito 50001, 50002, 50003).</li>
@@ -107,6 +108,16 @@
 </ol>
 <p><strong>Attenzione alle porte</strong>: quelle di default (50001–50003) possono essere già usate da altri programmi sul PC, per esempio AnyDesk. Se la rete non funziona, o prima di configurarla, controlla che non siano già impegnate (in Windows: <em>Prompt dei comandi</em>, <code>netstat -ano | findstr 5000</code>); se lo sono, scegli porte libere nel menu Network della radio e scrivile nello stesso modo nel programma.</p>
 <p>Se non si collega, <strong>Registro</strong> mostra a quale passaggio si ferma (senza utente e password). Da fuori casa usa una VPN: non aprire le porte della radio sul router, i dati non sono cifrati. Il collegamento di rete è stato provato solo con una radio simulata (su una IC-9700 vera è verificato soltanto il saluto iniziale).</p>
+
+<h3>IC-705</h3>
+<p>Aggiungila da <strong>Dispositivi</strong>: indirizzo CI-V <strong>A4h</strong>, HF, 50, 70, 144 e 430 MHz, 10 W, modi anche WFM e DV. Con il cavo USB scegli la porta <em>IC-705 Serial Port A (CI-V)</em> (la trova <strong>Rileva</strong>); le impostazioni della radio sono quelle del paragrafo «Con il cavo USB».</p>
+<p>In Wi-Fi: collega la radio alla rete di casa e attiva il controllo remoto (<em>MENU → SET → WLAN Set</em>, <em>Network Control</em> e utente di rete; i nomi possono differire), poi nel programma scegli <strong>Rete (Wi-Fi)</strong> e scrivi indirizzo, porte, utente e password. Per trasmettere la voce del PC imposta <em>DATA OFF MOD</em> = <strong>WLAN</strong> (con l'USB: <strong>USB</strong>).</p>
+<ul>
+<li><strong>Memorie della radio</strong>: 100 gruppi (00–99) di 100 canali (00–99) più i canali di chiamata 144 e 430, che si possono riscrivere ma non cancellare. Scegli il gruppo e premi «Leggi dalla radio».</li>
+<li><strong>Accordatore</strong>: solo con l'AH-705 collegato.</li>
+<li>La radio non offre da computer IP+, APF e AFC: questi comandi non compaiono. La porta TCI proposta è <b>40004</b>.</li>
+<li>I comandi seguono il manuale CI-V Icom; <strong>non sono ancora stati provati con un IC-705 vero</strong>. Prima di trasmettere controlla potenza e antenna.</li>
+</ul>
 
 <h2 id="ft991a">6. Yaesu FT-991A</h2>
 <img src="img/it/ft991.png" alt="Scheda FT-991A in modalità demo">
@@ -274,7 +285,7 @@ Questa configurazione <b>non è stata ancora provata dall'autore del programma c
 </ol>
 <table>
 <tr><th>Radio e collegamento</th><th>Impostazione</th></tr>
-<tr><td>IC-9700 / IC-7300MK2 / IC-7300 collegata alla stazione con il <b>cavo USB</b></td><td>MENU → SET → Connectors → MOD Input → <b>DATA MOD = USB</b></td></tr>
+<tr><td>IC-9700 / IC-7300MK2 / IC-7300 / IC-705 collegata alla stazione con il <b>cavo USB</b></td><td>MENU → SET → Connectors → MOD Input → <b>DATA MOD = USB</b></td></tr>
 <tr><td>IC-9700 / IC-7300MK2 raggiunta <b>in rete (LAN)</b></td><td>MENU → SET → Connectors → MOD Input → <b>DATA MOD = LAN</b></td></tr>
 <tr><td>FT-991A nella stazione</td><td>Sul PC remoto, finestra della stazione: casella <b>Audio del PC automatico</b> accesa (imposta il menu da sé)</td></tr>
 </table>
@@ -287,7 +298,7 @@ Questa configurazione <b>non è stata ancora provata dall'autore del programma c
 <h4>7.2 Scheda Radio</h4>
 <table>
 <tr><th>Voce</th><th>Scegliete</th></tr>
-<tr><td>Rig</td><td><b>Icom IC-9700</b> per la IC-9700 · <b>Icom IC-7300</b> per IC-7300 e IC-7300MK2 · <b>Yaesu FT-991</b> per la FT-991A</td></tr>
+<tr><td>Rig</td><td><b>Icom IC-9700</b> per la IC-9700 · <b>Icom IC-7300</b> per IC-7300 e IC-7300MK2 · <b>Icom IC-705</b> per la IC-705 · <b>Yaesu FT-991</b> per la FT-991A</td></tr>
 <tr><td>Serial Port</td><td>la COM annotata al passo 5.2 (per esempio <b>COM31</b>)</td></tr>
 <tr><td>Baud Rate</td><td><b>38400</b></td></tr>
 <tr><td>Data Bits / Stop Bits</td><td><b>Default</b></td></tr>
@@ -355,7 +366,7 @@ Questa configurazione <b>non è stata ancora provata dall'autore del programma c
 <div class="box warn">Il server TCI del programma è stato provato solo con un programma finto che segue la specifica, <b>non ancora con JTDX o MSHV veri</b>. Prime trasmissioni con carico fittizio o potenza minima.</div>
 <h4>12.1 Nel nostro programma</h4>
 <ol>
-<li>Scheda della radio collegata → terza riga: premete <b class="k">TCI</b>. Accanto c'è il <b>numero di porta</b> (di base: IC-9700 <b>40001</b>, IC-7300 e MK2 <b>40002</b>, FT-991A <b>40003</b>); annotatelo: <b>porta ______</b>.</li>
+<li>Scheda della radio collegata → terza riga: premete <b class="k">TCI</b>. Accanto c'è il <b>numero di porta</b> (di base: IC-9700 <b>40001</b>, IC-7300 e MK2 <b>40002</b>, FT-991A <b>40003</b>, IC-705 <b>40004</b>); annotatelo: <b>porta ______</b>.</li>
 <li>Per poter trasmettere, in basso in <b class="k">Porte CAT ausiliarie</b> deve essere acceso <b class="k">PTT dai programmi</b> (vale anche per TCI).</li>
 <li>La radio in <b>USB-D</b> (il programma digitale può impostarlo da sé con il modo DIGU) e il menu <b>DATA MOD</b> come nella parte 6.</li>
 <li><b>Non</b> premete «Modi digitali»: serve solo per i cavi virtuali. Lasciate l'altoparlante normale, così sentite anche voi.</li>
@@ -483,6 +494,7 @@ Questa configurazione <b>non è stata ancora provata dall'autore del programma c
 
 <h2 id="note">16. Note di rilascio</h2>
 <p>Tutte le versioni sono <strong>beta</strong> finché non vengono dichiarate stabili.</p>
+<h3>1.26.0 beta</h3><ul><li><strong>Nuova radio: Icom IC-705</strong> (USB, Wi-Fi, stazione remota, simulatore): comandi, scope, memorie a gruppi, memorie sul PC, menu audio USB, porte CAT e modi digitali, secondo il manuale CI-V. Da provare su un IC-705 vero. La stazione remota va aggiornata per condividerlo.</li></ul>
 <h3>1.25.2 beta</h3><ul><li><strong>FT-991A, memorie della radio</strong>: corretta la lettura. La radio vera risponde scrivendo «001» al posto del numero del canale e il programma scartava le risposte («risposta non riconosciuta»). Ora ogni canale mostra frequenza, modo, nome, toni e ripetitore, e la lettura è rapida. Il clarifier a 0 Hz non viene più segnato. Aggiorna base e stazione remota.</li></ul>
 <h3>1.25.1 beta</h3><ul><li><strong>FT-991A, lettura delle memorie della radio</strong> (anche da stazione base): non si ferma più dopo il primo canale quando i successivi restano senza risposta; legge tutti i 117 canali e la stazione aspetta di più le risposte. Aggiorna anche la stazione remota. Da provare sulla radio vera.</li></ul>
 <h3>1.25.0 beta</h3><ul><li><strong>Memorie sul PC</strong>, tutte le radio: ora salvano e richiamano anche squelch, filtri, shift, disturbi, potenza e le altre impostazioni del modo (si vedono passando sul nome; restano anche nel CSV). Sulle Icom ora si salva anche il DTCS.</li><li><strong>FT-991A, canali della radio</strong>: un canale che non risponde non ferma più la lettura; clarifier mostrato; la copia sul PC mantiene toni, ripetitore e clarifier. Le risposte della radio restano in un file per le verifiche. Da provare sulla radio vera.</li></ul>

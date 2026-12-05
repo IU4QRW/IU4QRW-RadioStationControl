@@ -3,7 +3,7 @@
 **Italiano:** [README.md](README.md)
 
 One window for the equipment of an amateur radio station (Windows 10/11 64-bit, C#, WPF): **IC-9700**,
-**IC-7300MK2**, **IC-7300**, **Yaesu FT-991A**, **Ultrabeam** antenna and **rotator**, also at a **remote site**
+**IC-7300MK2**, **IC-7300**, **IC-705**, **Yaesu FT-991A**, **Ultrabeam** antenna and **rotator**, also at a **remote site**
 over a VPN (several users at once, full or receive-only access), with CAT ports for Log4OM, WSJT-X and other programs and an optional CrowPanel VFO knob. Italian
 and English.
 

@@ -6,7 +6,11 @@ public sealed record ModeDef(string Name, byte Code);
 
 public sealed record BandDef(string Name, long Low, long High, long Default, byte DefaultMode);
 
-public sealed record MemoryGroupDef(string Name, int Code);
+public sealed record MemoryGroupDef(string Name, int Code)
+{
+    /// <summary>I canali del gruppo, quando non sono quelli normali (le chiamate dell'IC-705).</summary>
+    public string[]? Labels { get; init; }
+}
 
 /// <summary>Ciò che distingue una radio dall'altra.</summary>
 public sealed class RadioProfile
@@ -37,6 +41,21 @@ public sealed class RadioProfile
     public byte[] IpPlusCommand { get; init; } = Array.Empty<byte>();
     /// <summary>Voce del menu SET «Time-Out Timer» della radio.</summary>
     public byte[] TimeOutTimerCommand { get; init; } = Array.Empty<byte>();
+    /// <summary>Potenza massima fissa (le radio portatili); 0 = secondo la banda, come le radio da 100 W.</summary>
+    public int MaximumWatts { get; init; }
+    /// <summary>La radio ha il filtro audio APF (16 32).</summary>
+    public bool HasAudioPeakFilter { get; init; } = true;
+    /// <summary>La radio ha l'AFC (16 4A).</summary>
+    public bool HasAfc { get; init; }
+    /// <summary>Tensione e corrente lette con la scala delle radio alimentate a batteria (IC-705).</summary>
+    public bool PortableSupply { get; init; }
+    /// <summary>Byte del gruppo davanti al numero di canale: 0 (IC-7300), 1 (IC-9700), 2 (IC-705).</summary>
+    public int MemoryGroupBytes { get; init; }
+    /// <summary>Canali con duplex, DTCS e indicativi D-STAR (IC-9700 e IC-705).</summary>
+    public bool LongMemory { get; init; }
+    /// <summary>Con <see cref="LongMemory"/>: dopo il blocco di ricezione c'è quello di trasmissione (IC-705).</summary>
+    public bool MemoryHasTransmitSide { get; init; }
+    public int FirstMemoryChannel { get; init; } = 1;
 
     public ModeDef? Mode(byte code) => Modes.FirstOrDefault(m => m.Code == code);
 
@@ -48,12 +67,15 @@ public sealed class RadioProfile
 
     public string ChannelLabel(int channel)
     {
+        // L'IC-705 numera i canali di ogni gruppo da 00 a 99.
+        if (FirstMemoryChannel == 0) return channel.ToString("00");
         if (!IsVhfUhf) return channel switch { 100 => "P1", 101 => "P2", _ => channel.ToString("000") };
         return channel.ToString("000");
     }
 
     public int MaxPowerWatts(long hz)
     {
+        if (MaximumWatts > 0) return MaximumWatts;
         // In 4 m la potenza indicata è dimezzata: il massimo dell'IC-7300 è 50 W.
         if (!IsVhfUhf) return hz is >= 70_000_000 and <= 70_500_000 ? 50 : 100;
         return hz >= 1_000_000_000 ? 10 : hz >= 400_000_000 ? 75 : 100;
@@ -138,6 +160,7 @@ public sealed class RadioProfile
         Storage.DeviceKind.Ic9700 => Ic9700(),
         Storage.DeviceKind.Ic7300Mk2 => Ic7300(),
         Storage.DeviceKind.Ic7300 => Ic7300Original(),
+        Storage.DeviceKind.Ic705 => Ic705(),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, L.T("Non è una radio Icom.")),
     };
 
@@ -163,12 +186,58 @@ public sealed class RadioProfile
         HasDuplex = true,
         HasDtcs = true,
         HasDualReceiver = true,
+        HasAfc = true,
+        MemoryGroupBytes = 1,
+        LongMemory = true,
         MemoryNameLength = 16,
         LastMemoryChannel = 99,
         AttenuatorValue = 0x10,
         IpPlusCommand = new byte[] { 0x16, 0x65 },
         TimeOutTimerCommand = new byte[] { 0x1A, 0x05, 0x00, 0x41 },
     };
+
+    /// <summary>
+    /// IC-705 (manuale CI-V Icom): indirizzo A4h, HF-50-70-144-430 MHz, 10 W, rete Wi-Fi. Niente IP+, APF e AFC
+    /// da CI-V. Memorie in 100 gruppi di 100 canali più il gruppo 100 delle chiamate; canale di 111 byte.
+    /// L'accordatore è esterno (AH-705).
+    /// </summary>
+    public static RadioProfile Ic705()
+    {
+        var hf = Ic7300();
+        var groups = Enumerable.Range(0, 100).Select(g => new MemoryGroupDef(L.F($"Gruppo {g:00}"), g))
+            .Append(new MemoryGroupDef(L.T("Canali di chiamata"), 100) { Labels = new[] { "144 C1", "144 C2", "430 C1", "430 C2" } })
+            .ToArray();
+        return new RadioProfile
+        {
+            Id = "ic705",
+            Name = "IC-705",
+            Subtitle = "HF · 50 · 70 · 144 · 430 MHz",
+            DefaultAddress = 0xA4,
+            Modes = CommonModes.Concat(new[] { new ModeDef("WFM", 0x06), new ModeDef("DV", 0x17) }).ToArray(),
+            Bands = hf.Bands.Concat(new[]
+            {
+                new BandDef("144", 144_000_000, 146_000_000, 144_300_000, 0x01),
+                new BandDef("430", 430_000_000, 440_000_000, 432_200_000, 0x01),
+            }).ToArray(),
+            Coverage = new (long, long)[] { (30_000, 199_999_999), (400_000_000, 470_000_000) },
+            MemoryGroups = groups,
+            HasTuner = true,
+            HasDeltaTx = true,
+            HasDuplex = true,
+            HasDtcs = true,
+            HasAudioPeakFilter = false,
+            MaximumWatts = 10,
+            PortableSupply = true,
+            MemoryGroupBytes = 2,
+            LongMemory = true,
+            MemoryHasTransmitSide = true,
+            MemoryNameLength = 16,
+            FirstMemoryChannel = 0,
+            LastMemoryChannel = 99,
+            AttenuatorValue = 0x20,
+            TimeOutTimerCommand = new byte[] { 0x1A, 0x05, 0x00, 0x43 },
+        };
+    }
 }
 
 public static class ToneTables

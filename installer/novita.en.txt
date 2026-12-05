@@ -1,1 +1,1 @@
-• FT-991A: reading the radio memories fixed (frequency, name, tones and repeater of every channel). Update the base and the remote station.
+• New radio: Icom IC-705 (USB, Wi-Fi, remote station). Commands follow the CI-V manual; to be tried on a real radio.

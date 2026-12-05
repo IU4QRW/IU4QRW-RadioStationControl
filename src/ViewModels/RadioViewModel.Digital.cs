@@ -12,7 +12,8 @@ public sealed partial class RadioViewModel : ITciRadio, IDigitalAudio
 
     private void CreateDigital()
     {
-        var port = Profile.Id == "ic9700" ? 40001 : 40002;
+        // 40003 è della FT-991A.
+        var port = Profile.Id switch { "ic9700" => 40001, "ic705" => 40004, _ => 40002 };
         Digital = new DigitalControl(this, this, Settings.Digital ??= new DigitalSettings(), port, _dispatcher);
     }
 

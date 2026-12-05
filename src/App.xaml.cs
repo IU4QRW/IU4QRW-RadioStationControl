@@ -130,7 +130,7 @@ public partial class App : Application
         var settings = screenshot == null ? DeviceCatalog.LoadSettings("impostazioni.json")
             : ExampleStation(args.Contains("--netview"), args.Contains("--vuoto"), args.Contains("--remoteview"),
                 // «--mappa 1200» sceglie lo zoom della mappa nelle immagini di controllo.
-                double.TryParse(Option("--mappa"), CultureInfo.InvariantCulture, out var km) ? km : 0);
+                double.TryParse(Option("--mappa"), CultureInfo.InvariantCulture, out var km) ? km : 0, Option("--tab") == "705");
 
         DispatcherUnhandledException += OnUnhandled;
         // Nell'immagine di controllo le porte virtuali sono di esempio: non si legge l'elenco del computer.
@@ -218,7 +218,7 @@ public partial class App : Application
     private Mutex? _runningMutex;
 
     /// <summary>La stazione delle immagini di controllo: solo apparati simulati, nessun dato dell'utente.</summary>
-    private static AppSettings ExampleStation(bool networkFields, bool empty, bool remoteFields, double mapRange)
+    private static AppSettings ExampleStation(bool networkFields, bool empty, bool remoteFields, double mapRange, bool portable)
     {
         var settings = new AppSettings { Devices = new() };
         if (empty) return settings;
@@ -259,6 +259,8 @@ public partial class App : Application
         if (networkFields) (rotor.Link, rotor.AutoConnect, rotor.NetHost) = (LinkKind.Network, false, "192.168.1.60");
         Add(DeviceKind.Ultrabeam).Antenna = new AntennaSettings { Port = AntennaViewModel.Simulator, Radio = mk2.Id };
         Add(DeviceKind.Ic7300).Name = "IC-7300";
+        // La scheda IC-705 si aggiunge solo quando si vuole fotografarla («--tab 705»).
+        if (portable) Add(DeviceKind.Ic705);
         // «--remoteview» mostra la scelta della stazione remota nelle schede, senza collegare nulla.
         if (remoteFields)
         {
@@ -278,7 +280,7 @@ public partial class App : Application
         DeviceKind? kind = wanted switch
         {
             "antenna" => DeviceKind.Ultrabeam, "rotore" => DeviceKind.Rotator, "ft991" => DeviceKind.Ft991a,
-            "7300" => DeviceKind.Ic7300Mk2, "7300old" => DeviceKind.Ic7300, "9700" => DeviceKind.Ic9700, _ => null,
+            "7300" => DeviceKind.Ic7300Mk2, "7300old" => DeviceKind.Ic7300, "9700" => DeviceKind.Ic9700, "705" => DeviceKind.Ic705, _ => null,
         };
         if (kind == null) return;
         var index = _model!.Devices.ToList().FindIndex(d => d.Device.Kind == kind);

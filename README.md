@@ -3,7 +3,7 @@
 **English:** [README.en.md](README.en.md)
 
 Un'unica finestra per più apparati della stazione radio (Windows 10/11 a 64 bit, C#, WPF): **IC-9700**,
-**IC-7300MK2**, **IC-7300**, **Yaesu FT-991A**, antenna **Ultrabeam** e **rotore**, anche in una **stazione
+**IC-7300MK2**, **IC-7300**, **IC-705**, **Yaesu FT-991A**, antenna **Ultrabeam** e **rotore**, anche in una **stazione
 remota** collegata con una VPN (più utenti insieme, con accesso completo o in sola ricezione), con porte CAT per Log4OM, WSJT-X e altri programmi e una manopola VFO
 facoltativa (CrowPanel). In italiano e in inglese.
 

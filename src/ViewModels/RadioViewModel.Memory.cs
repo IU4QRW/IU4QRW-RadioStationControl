@@ -185,11 +185,12 @@ public sealed partial class RadioViewModel
     private List<RadioMemoryRow> RowsFor(MemoryGroupDef group)
     {
         if (_rowsByGroup.TryGetValue(group.Code, out var rows)) return rows;
-        rows = Enumerable.Range(1, Profile.LastMemoryChannel)
-            .Select(ch => new RadioMemoryRow
-            {
-                Group = group.Code, Channel = ch, Label = Profile.ChannelLabel(ch), ModeName = Profile.ModeName,
-            })
+        var channels = group.Labels is { } labels
+            ? labels.Select((label, number) => (Number: number, Label: label))
+            : Enumerable.Range(Profile.FirstMemoryChannel, Profile.LastMemoryChannel - Profile.FirstMemoryChannel + 1)
+                .Select(number => (Number: number, Label: Profile.ChannelLabel(number)));
+        rows = channels
+            .Select(c => new RadioMemoryRow { Group = group.Code, Channel = c.Number, Label = c.Label, ModeName = Profile.ModeName })
             .ToList();
         _rowsByGroup[group.Code] = rows;
         return rows;
@@ -273,7 +274,10 @@ public sealed partial class RadioViewModel
 
     private async Task SelectRadioChannelAsync(CivClient client, RadioMemoryRow row)
     {
-        if (Profile.IsVhfUhf) await client.RequestAsync(new byte[] { 0x08, 0xA0, CivBcd.ToByte(row.Group) });
+        // Prima il gruppo: un byte sull'IC-9700, due sull'IC-705.
+        if (Profile.MemoryGroupBytes == 1) await client.RequestAsync(new byte[] { 0x08, 0xA0, CivBcd.ToByte(row.Group) });
+        else if (Profile.MemoryGroupBytes == 2)
+            await client.RequestAsync(new byte[] { 0x08, 0xA0 }.Concat(CivBcd.EncodeLevel(row.Group)).ToArray());
         var number = CivBcd.EncodeLevel(row.Channel);
         if (!await AcceptedAsync(client, 0x08, number[0], number[1]))
             throw new InvalidOperationException(L.T("la radio ha rifiutato la selezione del canale"));
@@ -400,6 +404,12 @@ public sealed partial class RadioViewModel
     public async Task ClearRadioMemoryAsync(RadioMemoryRow? row)
     {
         if (row == null || !ReadyForMemory()) return;
+        // Dal manuale dell'IC-705: i canali di chiamata non si possono cancellare.
+        if (Profile.MemoryGroups.Any(g => g.Code == row.Group && g.Labels != null))
+        {
+            MemoryStatus = L.T("I canali di chiamata non si cancellano: si possono solo riscrivere.");
+            return;
+        }
         var client = _client!;
         if (!Confirm(L.F($"Cancellare il canale {row.Label}?"),
                 L.F($"{row.FrequencyText} {row.Name}\n\nIl canale viene cancellato nella radio. L'operazione non si può annullare."))) return;
@@ -515,13 +525,13 @@ public sealed partial class RadioViewModel
     private void CopyRadioToPc()
     {
         var added = 0;
-        foreach (var record in RowsFor(_memoryGroup).Select(r => r.Record).Where(r => r is { Empty: false }))
+        foreach (var row in RowsFor(_memoryGroup).Where(row => row.Record is { Empty: false }))
         {
-            var r = record!;
+            var r = row.Record!;
             if (PcMemories.Any(m => m.Data.FrequencyHz == r.FrequencyHz && m.Data.Mode == r.Mode && m.Data.Name == r.Name)) continue;
             AddPcItem(new PcMemory
             {
-                Name = r.Name.Length > 0 ? r.Name : L.F($"Canale {Profile.ChannelLabel(r.Channel)}"),
+                Name = r.Name.Length > 0 ? r.Name : L.F($"Canale {row.Label}"),
                 Group = L.T("Dalla radio"), FrequencyHz = r.FrequencyHz, Mode = r.Mode, Filter = r.Filter,
                 DataMode = r.DataMode, Duplex = r.Duplex, OffsetHz = r.OffsetHz, ToneType = r.ToneType,
                 ToneHz = r.ToneType == 2 ? r.SquelchTone : r.RepeaterTone,

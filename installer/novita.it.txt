@@ -1,1 +1,1 @@
-• FT-991A: corretta la lettura delle memorie della radio (frequenza, nome, toni e ripetitore di ogni canale). Aggiornare base e stazione remota.
+• Nuova radio: Icom IC-705 (USB, Wi-Fi, stazione remota). Comandi secondo il manuale CI-V, da provare sulla radio vera.

@@ -29,13 +29,58 @@ public static partial class SelfTest
         radio.Connect();
         await Until(() => radio.LinkState == LinkState.Online, 4000);
         await TestRadio(radio, 21_200_000, 50);
-        radio.IpPlus.IsOn = true;
+        radio.IpPlus!.IsOn = true;
         await Task.Delay(800);
         radio.ConsoleLog.Clear();
         radio.ConsoleInput = "1A 07";
         radio.SendConsoleCommand.Execute(null);
         await Until(() => radio.ConsoleLog.Any(l => l.Contains("RX ← 1A 07", StringComparison.Ordinal)), 2000);
         Check(radio.ConsoleLog.Any(l => l.EndsWith("RX ← 1A 07 01", StringComparison.Ordinal)) && radio.IpPlus.IsOn, "IP+ acceso con 1A 07");
+        radio.Disconnect();
+    }
+
+    private static async Task TestIc705(Dispatcher dispatcher)
+    {
+        var profile = RadioProfile.Ic705();
+        Report.AppendLine("IC-705");
+        var call = new MemoryRecord
+        {
+            Group = 100, Channel = 2, FrequencyHz = 432_500_000, Mode = 5, Filter = 1, Duplex = 2, OffsetHz = 1_600_000, ToneType = 2,
+            SquelchTone = 103.5, Name = "Sedici caratteri",
+        };
+        var command = call.WriteCommand(profile);
+        Check(MemoryRecord.DataLength(profile) == 111 && command.Length == 2 + 4 + 111 && command[2..6] is [0x01, 0x00, 0x00, 0x02] &&
+              MemoryRecord.Parse(profile, command) is { Complete: true, Group: 100, Channel: 2, Duplex: 2, OffsetHz: 1_600_000 } back &&
+              back.Name == call.Name && back.SquelchTone == 103.5 && back.TransmitBlock is { Length: 47 },
+            "canale di memoria di 111 byte, gruppo di 2 byte (dal manuale CI-V)");
+        Check(profile.DefaultAddress == 0xA4 && profile.MaxPowerWatts(14_000_000) == 10 && profile.MaxPowerWatts(432_500_000) == 10 &&
+              profile.CanReceive(145_500_000) && profile.CanReceive(433_000_000) && profile.IpPlusCommand.Length == 0 &&
+              Same(profile.TimeOutTimerCommand, 0x1A, 0x05, 0x00, 0x43) && profile.Mode(0x06)?.Name == "WFM" && profile.Mode(0x17)?.Name == "DV",
+            "indirizzo A4h, 10 W, HF-430 MHz, WFM e DV, timer di trasmissione del suo modello");
+        var menu = IcomAudioMenu.For(profile)!;
+        Check(Same(menu.Items[0].Code, 0x1A, 0x05, 0x01, 0x18) && menu.Items[0].Wanted == 1 && Same(menu.Items[1].Code, 0x1A, 0x05, 0x01, 0x19) &&
+              Same(menu.Items[2].Code, 0x1A, 0x05, 0x01, 0x09) && Same(menu.LevelCode, 0x1A, 0x05, 0x01, 0x10) &&
+              Scales.PortableVolts(75) == 5 && Scales.PortableAmps(121) == 2 && profile.MemoryGroups.Length == 101,
+            "menu audio USB, strumenti di alimentazione e 101 gruppi di memorie");
+
+        var app = new AppSettings();
+        var device = DeviceCatalog.Create(DeviceKind.Ic705, new List<DeviceSettings>());
+        using var radio = new RadioViewModel(profile, device.Radio!, app, dispatcher, device);
+        radio.Confirm = (_, _) => true;
+        radio.Connect();
+        await Until(() => radio.LinkState == LinkState.Online, 4000);
+        Check(DeviceCatalog.IsIcom(DeviceKind.Ic705) && radio.LinkState == LinkState.Online && radio.IpPlus == null &&
+              radio.AudioPeakFilter == null && radio.Afc == null && radio.HasTuner && radio.HasDuplex && radio.HasMemoryGroups,
+            "si aggiunge come le altre Icom, senza i comandi che non ha");
+        await TestRadio(radio, 145_350_000, 50);
+        radio.Tune(432_500_000);
+        Check(radio.BandText == "banda 430 MHz" && radio.RfPower.Display.Contains(" W", StringComparison.Ordinal), "bande VHF e UHF indicate in MHz");
+        radio.SelectedMemoryGroup = radio.MemoryGroups[^1];
+        await radio.ReadRadioMemoriesAsync();
+        var rows = radio.RadioMemories.ToList();
+        await radio.ClearRadioMemoryAsync(rows[0]);
+        Check(rows.Count == 4 && rows[0].Label == "144 C1" && rows[0].HasData && radio.MemoryStatus.Contains("non si cancellano", StringComparison.Ordinal),
+            "canali di chiamata letti, e non cancellabili");
         radio.Disconnect();
     }
 

@@ -85,7 +85,8 @@ public sealed partial class RadioViewModel
     public int Filter => _filter;
     public string ModeBadge => ModeName + (DataMode ? "-D" : "");
     public string FilterBadge => $"FIL{_filter}";
-    public string BandText => Profile.BandFor(_frequency) is { } b ? L.F($"banda {b.Name}{(Profile.IsVhfUhf ? " MHz" : " m")}") : L.T("fuori banda amatoriale");
+    // Sopra i 100 MHz le bande si chiamano per frequenza, sotto per lunghezza d'onda.
+    public string BandText => Profile.BandFor(_frequency) is { } b ? L.F($"banda {b.Name}{(b.Low >= 100_000_000 ? " MHz" : " m")}") : L.T("fuori banda amatoriale");
     public bool IsOutOfBand => Profile.BandFor(_frequency) == null;
     public int PowerWattsMax => Profile.MaxPowerWatts(_frequency);
 
@@ -599,8 +600,8 @@ public sealed partial class RadioViewModel
     public string AlcText => IsTransmitting ? $"{Math.Round(Scales.AlcPercent(_alcRaw))}%" : "—";
     public double CompValue => Math.Clamp(_compRaw / 241.0, 0, 1);
     public string CompText => IsTransmitting ? $"{Math.Round(Scales.CompDb(_compRaw))} dB" : "—";
-    public string VoltageText => _vdRaw == 0 ? "— V" : $"{Scales.Volts(_vdRaw):0.0} V";
-    public string CurrentText => _idRaw == 0 ? "— A" : $"{Scales.Amps(_idRaw):0.0} A";
+    public string VoltageText => _vdRaw == 0 ? "— V" : $"{(Profile.PortableSupply ? Scales.PortableVolts(_vdRaw) : Scales.Volts(_vdRaw)):0.0} V";
+    public string CurrentText => _idRaw == 0 ? "— A" : $"{(Profile.PortableSupply ? Scales.PortableAmps(_idRaw) : Scales.Amps(_idRaw)):0.0} A";
 
     private void UpdateMainMeter()
     {

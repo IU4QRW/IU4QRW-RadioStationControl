@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>User manual — version 1.25.2 beta · <a href="manuale-it.html">Italiano</a></p>
+<p>User manual — version 1.26.0 beta · <a href="manuale-it.html">Italiano</a></p>
 
 <nav>
 <strong>Contents</strong>
@@ -73,6 +73,7 @@
 <tr><th>Device</th><th>Connection</th></tr>
 <tr><td>IC-9700, IC-7300MK2</td><td>COM port (USB), network (LAN cable), remote station, simulator</td></tr>
 <tr><td>IC-7300</td><td>COM port (USB), remote station, simulator (not tested on a real radio)</td></tr>
+<tr><td>IC-705</td><td>COM port (USB), Wi-Fi network, remote station, simulator</td></tr>
 <tr><td>FT-991A</td><td>COM port on this PC, remote station, simulated</td></tr>
 <tr><td>Ultrabeam antenna</td><td>COM port, remote station, simulated</td></tr>
 <tr><td>Rotator</td><td>COM port (GS-232), network (RemoteQTH controller), remote station, simulated</td></tr>
@@ -81,9 +82,9 @@
 
 <h2 id="icom">5. Icom radios</h2>
 <h3>USB</h3>
-<p><em>Radio settings</em>: on Icom radios the program <strong>never changes</strong> the menu unless you turn on "Auto audio menu" (IC-7300, IC-7300MK2 and IC-9700 over the USB cable only, see below); the other settings below must be made by hand. The <strong>?</strong> button lists them. On the FT-991A too the program can manage the audio menu (see "Auto audio menu").</p>
+<p><em>Radio settings</em>: on Icom radios the program <strong>never changes</strong> the menu unless you turn on "Auto audio menu" (IC-7300, IC-7300MK2, IC-9700 and IC-705 over the USB cable only, see below); the other settings below must be made by hand. The <strong>?</strong> button lists them. On the FT-991A too the program can manage the audio menu (see "Auto audio menu").</p>
 <p>On the radio: <em>CI-V USB Port</em> = <em>Unlink from [REMOTE]</em>, <em>CI-V USB Baud Rate</em> = 115200, <em>CI-V Transceive</em> = ON, <em>USB SEND/Keying</em> = OFF. Press <strong>Detect</strong>, or choose the COM port and press <strong>Connect</strong>. The <strong>?</strong> button lists the settings.</p>
-<p><strong>PC audio over the USB cable</strong>: the radio shows Windows a sound device ("USB Audio CODEC"). In the <strong>USB audio from the radio</strong> row choose the input device (what the radio receives) and the output device (the voice towards the radio), then connect: you listen to the radio on the speaker chosen above, and when you transmit from here (program PTT or VOX) the PC microphone voice goes to the radio. On the radio, <em>MENU → SET → Connectors → MOD Input</em>: <em>DATA OFF MOD</em> = USB (for data modes, <em>DATA MOD</em> = USB) and <em>USB AF/IF Output → Output Select</em> = AF. With the IC-7300, IC-7300MK2 and IC-9700 the program <strong>checks</strong> these three items by itself as soon as the radio answers and, if one is wrong, says so next to the audio sliders (with the USB output level at zero it tells you to raise it); with <strong>Auto audio menu</strong> it sets them. Adjust levels with the sliders and with the radio's <em>USB AF Output Level</em> and <em>USB MOD Level</em> (check the names in its manual). With two radios or several USB devices the devices are all called "USB Audio CODEC" with a number: choose the right one once, the program remembers it. Not tested with a real radio.</p>
+<p><strong>PC audio over the USB cable</strong>: the radio shows Windows a sound device ("USB Audio CODEC"). In the <strong>USB audio from the radio</strong> row choose the input device (what the radio receives) and the output device (the voice towards the radio), then connect: you listen to the radio on the speaker chosen above, and when you transmit from here (program PTT or VOX) the PC microphone voice goes to the radio. On the radio, <em>MENU → SET → Connectors → MOD Input</em>: <em>DATA OFF MOD</em> = USB (for data modes, <em>DATA MOD</em> = USB) and <em>USB AF/IF Output → Output Select</em> = AF. With the IC-7300, IC-7300MK2, IC-9700 and IC-705 the program <strong>checks</strong> these three items by itself as soon as the radio answers and, if one is wrong, says so next to the audio sliders (with the USB output level at zero it tells you to raise it); with <strong>Auto audio menu</strong> it sets them. Adjust levels with the sliders and with the radio's <em>USB AF Output Level</em> and <em>USB MOD Level</em> (check the names in its manual). With two radios or several USB devices the devices are all called "USB Audio CODEC" with a number: choose the right one once, the program remembers it. Not tested with a real radio.</p>
 <h3>Network (LAN cable)</h3>
 <ol>
 <li>MENU → SET → Network: fixed IP address, <em>Network Control</em> ON, create <em>Network User1</em>; note the three ports (usually 50001–50003).</li>
@@ -93,6 +94,16 @@
 </ol>
 <p><strong>Mind the ports</strong>: the default ones (50001–50003) may already be in use by other programs on the PC, for example AnyDesk. If the network does not work, or before setting it up, check that they are not already taken (in Windows: <em>Command Prompt</em>, <code>netstat -ano | findstr 5000</code>); if they are, choose free ports in the radio's Network menu and enter the same ones in the program.</p>
 <p><strong>Log</strong> shows where a failed connection stopped. Use a VPN from outside; never forward the radio ports on your router (the data is not encrypted). The network connection has only been tested with a simulated radio (on a real IC-9700 only the first handshake).</p>
+
+<h3>IC-705</h3>
+<p>Add it from <strong>Devices</strong>: CI-V address <strong>A4h</strong>, HF, 50, 70, 144 and 430 MHz, 10 W, with WFM and DV too. Over USB choose the port <em>IC-705 Serial Port A (CI-V)</em> (<strong>Detect</strong> finds it); the radio settings are those under "USB".</p>
+<p>Over Wi-Fi: join the radio to your home network and enable remote control (<em>MENU → SET → WLAN Set</em>, <em>Network Control</em> and a network user; names may differ), then in the program choose <strong>Network (Wi-Fi)</strong> and enter address, ports, user and password. To transmit the PC voice set <em>DATA OFF MOD</em> = <strong>WLAN</strong> (over USB: <strong>USB</strong>).</p>
+<ul>
+<li><strong>Radio memories</strong>: 100 groups (00–99) of 100 channels (00–99) plus the 144 and 430 call channels, which can be rewritten but not erased. Choose the group and press "Read from radio".</li>
+<li><strong>Tuner</strong>: only with the AH-705 connected.</li>
+<li>The radio does not offer IP+, APF and AFC to a computer: these controls do not appear. The proposed TCI port is <b>40004</b>.</li>
+<li>Commands follow the Icom CI-V manual; they have <strong>not yet been tried on a real IC-705</strong>. Check power and antenna before transmitting.</li>
+</ul>
 
 <h2 id="ft991a">6. Yaesu FT-991A</h2>
 <img src="img/en/ft991.png" alt="FT-991A tab in demo mode">
@@ -116,7 +127,7 @@
 <ol>
 <li>Install the <strong>com0com</strong> driver once.</li>
 <li>In a radio's <strong>Auxiliary CAT ports</strong>, choose description, COM number and speed, press <strong>Enable</strong> (Windows asks for permission).</li>
-<li>In the other program choose that COM: Icom IC-9700 or IC-7300, or “Yaesu FT-991” for the FT-991A, with CAT PTT.</li>
+<li>In the other program choose that COM: Icom IC-9700, IC-7300 or IC-705, or “Yaesu FT-991” for the FT-991A, with CAT PTT.</li>
 </ol>
 <p>For digital modes see <a href="#digital">Digital modes</a>. <strong>PTT from programs</strong> allows or forbids transmission from other programs. Real virtual ports and real programs have not been tested yet.</p>
 
@@ -129,12 +140,12 @@
 <li>Connect the radio, then press <strong>Digital modes</strong>: it picks CABLE-A as speaker and CABLE-B as microphone, turns off Mute, Auto-mute and Radio audio and sets the microphone to 100; it warns if a cable is a Windows default. Press it again to put things back.</li>
 <li>Install <strong>com0com</strong>; in <strong>Auxiliary CAT ports</strong> enable a port (38400) and keep <strong>PTT from programs</strong> on.</li>
 <li>Radio in USB-D (FT-991A: DATA-U), compressor off; DATA MOD = USB (station with USB cable) or LAN (radio over the network); FT-991A in a station: "Automatic PC audio".</li>
-<li>WSJT-X, Radio: Icom IC-9700 / IC-7300 or Yaesu FT-991, that COM port, 38400, PTT = CAT, Mode = Data/Pkt, Split = Fake It. Audio: Input = CABLE-A Output, Output = CABLE-B Input (mono).</li>
+<li>WSJT-X, Radio: Icom IC-9700 / IC-7300 / IC-705 or Yaesu FT-991, that COM port, 38400, PTT = CAT, Mode = Data/Pkt, Split = Fake It. Audio: Input = CABLE-A Output, Output = CABLE-B Input (mono).</li>
 <li>Adjust levels: about 30 dB on receive with the program's listening volume; on transmit keep ALC at zero with the WSJT-X Pwr slider.</li>
 </ol>
 <h3>JTDX, MSHV and other programs with TCI: no cables, no COM ports</h3>
 <ol>
-<li>Press <strong>TCI</strong> (default port: IC-9700 40001, IC-7300 and MK2 40002, FT-991A 40003). Keep <strong>PTT from programs</strong> on. Do not press Digital modes.</li>
+<li>Press <strong>TCI</strong> (default port: IC-9700 40001, IC-7300 and MK2 40002, FT-991A 40003, IC-705 40004). Keep <strong>PTT from programs</strong> on. Do not press Digital modes.</li>
 <li>In the digital program choose the TCI radio connection, server <code>localhost:port</code>, enable audio over TCI, PTT through CAT/TCI. Item names vary between versions.</li>
 </ol>
 <p>The TCI server listens on this PC only and refuses web pages. <strong>STOP TX</strong> stops a program's transmission and blocks its PTT until you press Resume; if the program disconnects, the radio goes back to receive; the time limit and the moving-antenna block apply.</p>
@@ -208,6 +219,7 @@
 
 <h2 id="notes">16. Release notes</h2>
 <p>All versions are <strong>beta</strong> until declared stable.</p>
+<h3>1.26.0 beta</h3><ul><li><strong>New radio: Icom IC-705</strong> (USB, Wi-Fi, remote station, simulator): controls, scope, group memories, PC memories, USB audio menu, CAT ports and digital modes, following the CI-V manual. To be tried on a real IC-705. Update the remote station to share it.</li></ul>
 <h3>1.25.2 beta</h3><ul><li><strong>FT-991A radio memories</strong>: reading fixed. The real radio replies with "001" in place of the channel number, and the program discarded those replies ("unrecognised reply"). Every channel now shows frequency, mode, name, tones and repeater, and reading is fast. A 0 Hz clarifier is no longer marked. Update the base and the remote station.</li></ul>
 <h3>1.25.1 beta</h3><ul><li><strong>FT-991A, reading the radio memories</strong> (from the base too): it no longer stops after the first channel when the following ones get no reply; all 117 channels are read and the station waits longer for the replies. Update the remote station too. To be tried on a real radio.</li></ul>
 <h3>1.25.0 beta</h3><ul><li><strong>Memories on PC</strong>, all radios: they now save and recall squelch, filters, shift, noise functions, power and the other settings of the mode too (hover the name to see them; kept in the CSV). On Icom radios DTCS is now saved.</li><li><strong>FT-991A radio channels</strong>: a channel that does not answer no longer stops the reading; clarifier shown; copying to the PC keeps tones, repeater and clarifier. The radio's replies are kept in a file for checking. To be tried on a real radio.</li></ul>

@@ -69,6 +69,8 @@ public sealed class SimulatedRadio : ICivTransport
                 new Band { Vfos = new[] { V(432_200_000, 0x01), V(433_500_000, 0x05) } },
             }
             : new[] { new Band { Vfos = new[] { V(14_074_000, 0x01, 1), V(7_100_000, 0x00) } } };
+        // L'IC-705 parte dal gruppo di memorie 00.
+        if (profile.FirstMemoryChannel == 0) (_bands[0].MemoryGroup, _bands[0].MemoryChannel) = (0, 0);
         _scopeSpan[0] = profile.IsVhfUhf ? 50_000 : 10_000;
         _scopeSpan[1] = 50_000;
         SeedValues();
@@ -108,14 +110,16 @@ public sealed class SimulatedRadio : ICivTransport
         Value("11", 0x00);
         Value("16 02", (byte)(_profile.IsVhfUhf ? 0 : 1));
         Value("16 12", 0x02);
-        foreach (var sub in new byte[] { 0x22, 0x41, 0x42, 0x43, 0x45, 0x46, 0x47, 0x48, 0x4A, 0x4B, 0x4F, 0x50, 0x56, 0x59, 0x5A, 0x5B, 0x32 })
+        foreach (var sub in new byte[] { 0x22, 0x41, 0x42, 0x43, 0x45, 0x46, 0x47, 0x48, 0x4B, 0x4F, 0x50, 0x56, 0x59, 0x5A, 0x5B })
             _values[$"16 {sub:X2}"] = new byte[] { 0 };
+        // APF e AFC solo dove il modello li ha: gli altri rispondono NG, come la radio vera.
+        if (_profile.HasAudioPeakFilter) Value("16 32", 0x00);
+        if (!_profile.PortableSupply) Value("16 4A", 0x00);
         Value("16 40", 0x01);
         Value("16 44", 0x00);
         Value("16 57", 0x01);
         Value("16 58", 0x00);
-        Value("16 65", 0x00);
-        Value("1A 07", 0x00);
+        if (_profile.IpPlusCommand.Length > 0) Value(CivBcd.Hex(_profile.IpPlusCommand), 0x00);
         Value("1A 03", CivBcd.ToByte(31));
         Value("1A 04", CivBcd.ToByte(6));
         Value("1B 00", CivBcd.EncodeTone(88.5));
@@ -154,7 +158,16 @@ public sealed class SimulatedRadio : ICivTransport
                 Duplex = duplex, OffsetHz = offset, ToneType = tone, RepeaterTone = hzTone, SquelchTone = hzTone,
             };
 
-        if (!_profile.IsVhfUhf)
+        if (_profile.FirstMemoryChannel == 0)
+        {
+            Add(0, 0, 14_074_000, 0x01, "FT8 20m", true);
+            Add(0, 1, 145_500_000, 0x05, "FM chiamata");
+            Add(0, 2, 145_600_000, 0x05, "Ripetitore RV48", false, 1, 600_000, 1);
+            Add(0, 3, 432_200_000, 0x01, "SSB 70cm");
+            Add(1, 0, 7_030_000, 0x03, "CW QRP 40");
+            Add(100, 0, 144_300_000, 0x01, "Chiamata 2m");
+        }
+        else if (!_profile.IsVhfUhf)
         {
             Add(0, 1, 14_074_000, 0x01, "FT8 20m", true);
             Add(0, 2, 7_074_000, 0x01, "FT8 40m", true);
@@ -248,14 +261,19 @@ public sealed class SimulatedRadio : ICivTransport
                 Ok(from); return;
             case 0x07: HandleVfo(from, data); return;
             case 0x08:
-                if (data.Length >= 2 && data[0] == 0xA0) { band.MemoryGroup = data[1]; Ok(from); return; }
+                if (data.Length >= 2 && data[0] == 0xA0)
+                {
+                    if (data.Length != 1 + _profile.MemoryGroupBytes) { Ng(from); return; }
+                    band.MemoryGroup = _profile.MemoryGroupBytes == 2 ? CivBcd.DecodeBigEndian(data.AsSpan(1, 2)) : CivBcd.FromByte(data[1]);
+                    Ok(from); return;
+                }
                 if (data.Length >= 2) band.MemoryChannel = CivBcd.DecodeBigEndian(data.AsSpan(0, 2));
                 band.MemoryMode = true;
                 LoadMemoryDisplay(band);
                 Ok(from); return;
             case 0x09:
             {
-                var group = _profile.IsVhfUhf ? band.MemoryGroup : 0;
+                var group = _profile.MemoryGroupBytes > 0 ? band.MemoryGroup : 0;
                 var source = band.Current;
                 _memories.TryGetValue((group, band.MemoryChannel), out var old);
                 _memories[(group, band.MemoryChannel)] = new MemoryRecord
@@ -270,7 +288,7 @@ public sealed class SimulatedRadio : ICivTransport
                 Ok(from); return;
             }
             case 0x0A: band.Vfos[band.Selected] = band.MemoryDisplay.Clone(); Ok(from); return;
-            case 0x0B: _memories.Remove((_profile.IsVhfUhf ? band.MemoryGroup : 0, band.MemoryChannel)); Ok(from); return;
+            case 0x0B: _memories.Remove((_profile.MemoryGroupBytes > 0 ? band.MemoryGroup : 0, band.MemoryChannel)); Ok(from); return;
             case 0x0C: Send(from, Join(new byte[] { 0x0C }, _values["0C"])); return;
             case 0x0D when data.Length >= 3: _values["0C"] = data[..3]; Ok(from); return;
             case 0x0E: Ok(from); return;
@@ -357,7 +375,7 @@ public sealed class SimulatedRadio : ICivTransport
 
     private void LoadMemoryDisplay(Band band)
     {
-        var group = _profile.IsVhfUhf ? band.MemoryGroup : 0;
+        var group = _profile.MemoryGroupBytes > 0 ? band.MemoryGroup : 0;
         band.MemoryDisplay = _memories.TryGetValue((group, band.MemoryChannel), out var m)
             ? new Vfo { Frequency = m.FrequencyHz, Mode = m.Mode, Filter = m.Filter, Data = (byte)(m.DataMode ? 1 : 0) }
             : band.Vfos[band.Selected].Clone();
@@ -365,10 +383,15 @@ public sealed class SimulatedRadio : ICivTransport
 
     private void HandleMemoryContent(byte from, byte[] data)
     {
-        var addressLength = _profile.IsVhfUhf ? 3 : 2;
+        var addressLength = 2 + _profile.MemoryGroupBytes;
         if (data.Length < addressLength) { Ng(from); return; }
         var address = data[..addressLength];
-        var group = _profile.IsVhfUhf ? CivBcd.FromByte(address[0]) : 0;
+        var group = _profile.MemoryGroupBytes switch
+        {
+            1 => CivBcd.FromByte(address[0]),
+            2 => CivBcd.DecodeBigEndian(address.AsSpan(0, 2)),
+            _ => 0,
+        };
         var channel = CivBcd.DecodeBigEndian(address.AsSpan(addressLength - 2, 2));
 
         if (data.Length == addressLength)
@@ -521,8 +544,8 @@ public sealed class SimulatedRadio : ICivTransport
             0x12 => _transmitting ? 18 + _random.Next(6) : 0,
             0x13 => _transmitting ? (int)(80 * wave) : 0,
             0x14 => _transmitting && _values["16 44"][0] != 0 ? (int)(120 * wave) : 0,
-            0x15 => 163 + _random.Next(3),
-            0x16 => _transmitting ? (int)(30 + power / 255.0 * 160 * wave) : 14,
+            0x15 => (_profile.PortableSupply ? 205 : 163) + _random.Next(3),
+            0x16 => _transmitting ? (int)(30 + power / 255.0 * (_profile.PortableSupply ? 80 : 160) * wave) : 14,
             _ => 0,
         };
         return CivBcd.EncodeLevel(Math.Clamp(raw, 0, 255));

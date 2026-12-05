@@ -129,6 +129,8 @@ public static partial class SelfTest
 
             await TestOriginalIc7300(dispatcher);
 
+            await TestIc705(dispatcher);
+
             await TestDevices(dispatcher);
 
             await TestKnob(dispatcher);

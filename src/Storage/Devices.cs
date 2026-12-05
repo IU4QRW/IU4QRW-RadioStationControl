@@ -3,7 +3,8 @@ using DualRigControl.Localization;
 
 namespace DualRigControl.Storage;
 
-public enum DeviceKind { Ic9700, Ic7300Mk2, Ic7300, Ft991a, Ultrabeam, Rotator }
+// Nelle impostazioni i tipi sono salvati come numeri: i nuovi si aggiungono solo in fondo.
+public enum DeviceKind { Ic9700, Ic7300Mk2, Ic7300, Ft991a, Ultrabeam, Rotator, Ic705 }
 
 /// <summary>Un dispositivo configurato: ha la sua scheda, il suo nome e le sue impostazioni.</summary>
 public sealed class DeviceSettings
@@ -57,6 +58,7 @@ public static class DeviceCatalog
         // «ic7300» è il nome dei dati della MK2 dalle prime versioni: non si cambia.
         new(DeviceKind.Ic7300Mk2, "Icom IC-7300MK2", "IC-7300MK2", "ic7300", L.T("porta COM o rete")),
         new(DeviceKind.Ic7300, "Icom IC-7300", "IC-7300", "ic7300old", L.T("porta COM")),
+        new(DeviceKind.Ic705, "Icom IC-705", "IC-705", "ic705", L.T("porta COM o rete Wi-Fi")),
         new(DeviceKind.Ft991a, "Yaesu FT-991A", "FT-991A", "ft991a", L.T("porta COM")),
         new(DeviceKind.Ultrabeam, L.T("Antenna Ultrabeam (RCU-06)"), L.T("Antenna"), "ultrabeam", L.T("porta COM")),
         new(DeviceKind.Rotator, L.T("Rotore (Yaesu GS-232 o RemoteQTH)"), L.T("Rotore"), "rotore", L.T("porta COM o rete")),
@@ -172,7 +174,8 @@ public static class DeviceCatalog
         };
     }
 
-    public static bool IsIcom(DeviceKind kind) => kind is DeviceKind.Ic9700 or DeviceKind.Ic7300Mk2 or DeviceKind.Ic7300;
+    public static bool IsIcom(DeviceKind kind) =>
+        kind is DeviceKind.Ic9700 or DeviceKind.Ic7300Mk2 or DeviceKind.Ic7300 or DeviceKind.Ic705;
     public static bool IsRadio(DeviceKind kind) => IsIcom(kind) || kind == DeviceKind.Ft991a;
 
     public static int DefaultBaud(DeviceKind kind) => kind switch

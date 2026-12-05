@@ -34,7 +34,10 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
         Device = device ?? new DeviceSettings
         {
             Id = profile.Id, Name = profile.Name, DataKey = profile.Id, Radio = settings,
-            Kind = profile.Id switch { "ic9700" => DeviceKind.Ic9700, "ic7300" => DeviceKind.Ic7300Mk2, _ => DeviceKind.Ic7300 },
+            Kind = profile.Id switch
+            {
+                "ic9700" => DeviceKind.Ic9700, "ic7300" => DeviceKind.Ic7300Mk2, "ic705" => DeviceKind.Ic705, _ => DeviceKind.Ic7300,
+            },
         };
         Station = new StationTarget(settings, Device.Kind);
         if (!profile.HasLan && settings.Port == LanPort) settings.Port = "";
@@ -209,7 +212,8 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
         var wanted = Settings.Port;
         Ports.Clear();
         Ports.Add(new PortOption(L.T("Simulatore (demo)"), ""));
-        if (Profile.HasLan) Ports.Add(new PortOption(L.T("Rete (cavo LAN)"), LanPort));
+        // L'IC-705 non ha la presa di rete: va in Wi-Fi.
+        if (Profile.HasLan) Ports.Add(new PortOption(Profile.PortableSupply ? L.T("Rete (Wi-Fi)") : L.T("Rete (cavo LAN)"), LanPort));
         Ports.Add(new PortOption(L.T("Stazione remota (VPN)"), RemotePort));
         foreach (var port in SerialTransport.AvailablePorts()) Ports.Add(new PortOption(port, port));
         if (wanted.Length > 0 && Ports.All(p => p.Port != wanted))
