@@ -416,6 +416,9 @@ public sealed class PcMemory
     public int ToneType { get; set; }
     public double ToneHz { get; set; } = 88.5;
     public string Notes { get; set; } = "";
+    /// <summary>Squelch, filtri, shift e le altre impostazioni salvate con la sintonia; null nelle memorie vecchie.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, int>? Settings { get; set; }
 }
 
 /// <summary>Salvataggio in %AppData%\DualRigControl. In modalità controllo non scrive nulla.</summary>
@@ -469,7 +472,7 @@ public static class Store
 /// <summary>Esportazione e importazione CSV (separatore ';', adatto a Excel in italiano).</summary>
 public static class MemoryCsv
 {
-    private const string Header = "Nome;Gruppo;FrequenzaHz;Modo;Filtro;Dati;Duplex;OffsetHz;TipoTono;TonoHz;Note";
+    private const string Header = "Nome;Gruppo;FrequenzaHz;Modo;Filtro;Dati;Duplex;OffsetHz;TipoTono;TonoHz;Note;Impostazioni";
 
     public static void Export(string path, IEnumerable<PcMemory> memories, Func<int, string> modeName)
     {
@@ -478,7 +481,8 @@ public static class MemoryCsv
         {
             text.AppendLine(string.Join(';',
                 Quote(m.Name), Quote(m.Group), m.FrequencyHz, modeName(m.Mode), m.Filter, m.DataMode ? 1 : 0,
-                m.Duplex, m.OffsetHz, m.ToneType, m.ToneHz.ToString("0.0", CultureInfo.InvariantCulture), Quote(m.Notes)));
+                m.Duplex, m.OffsetHz, m.ToneType, m.ToneHz.ToString("0.0", CultureInfo.InvariantCulture), Quote(m.Notes),
+                string.Join(' ', m.Settings?.Select(p => $"{p.Key}={p.Value.ToString(CultureInfo.InvariantCulture)}") ?? Enumerable.Empty<string>())));
         }
         File.WriteAllText(path, text.ToString(), new UTF8Encoding(true));
     }
@@ -497,10 +501,23 @@ public static class MemoryCsv
             {
                 Name = f[0], Group = f[1], FrequencyHz = hz, Mode = mode, Filter = Int(4, 1), DataMode = Int(5, 0) != 0,
                 Duplex = Int(6, 0), OffsetHz = Int(7, 0), ToneType = Int(8, 0), ToneHz = tone,
-                Notes = f.Count > 10 ? f[10] : "",
+                Notes = f.Count > 10 ? f[10] : "", Settings = f.Count > 11 ? ReadSettings(f[11]) : null,
             });
         }
         return result;
+    }
+
+    /// <summary>La colonna «Impostazioni»: coppie chiave=valore separate da spazi.</summary>
+    private static Dictionary<string, int>? ReadSettings(string text)
+    {
+        var result = new Dictionary<string, int>();
+        foreach (var part in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var equals = part.IndexOf('=');
+            if (equals > 0 && int.TryParse(part.AsSpan(equals + 1), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value))
+                result[part[..equals]] = value;
+        }
+        return result.Count == 0 ? null : result;
     }
 
     private static string Quote(string value) =>

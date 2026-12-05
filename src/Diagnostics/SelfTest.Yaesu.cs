@@ -325,6 +325,43 @@ public static partial class SelfTest
             "se la radio non accetta la scrittura, lo dice");
         radio.NoMemoryNames = false;
 
+        // Come visto con una radio vera: dopo il primo canale diversi di seguito restano senza risposta.
+        radio.SilentChannels = n => n is 2 or >= 5 and <= 9;
+        await model.ReadRadioMemoriesAsync();
+        Check(model.RadioMemories.Count(m => m.HasData) == 5 && model.RadioMemories[1].Tag == "senza risposta" &&
+              model.RadioMemories[99].HasData && model.MemoryProgress.Contains("Senza risposta: 6", StringComparison.Ordinal),
+            $"canali senza risposta, anche molti di seguito, non fermano la lettura ({model.MemoryProgress})");
+        radio.SilentChannels = null;
+        Check(Store.ReadOnly || File.Exists(YaesuViewModel.MemoryLogPath), "le risposte della radio alla lettura restano scritte in un file");
+
+        // Le memorie sul PC portano con sé squelch, filtri, shift e le altre impostazioni.
+        model.ModeCommand.Execute(model.Modes.First(m => m.Label == "USB"));
+        model.SetFrequency(14_200_000);
+        model.Squelch = 40;
+        c.Shift.Value = -200;
+        c.NoiseReduction.IsOn = true;
+        await Task.Delay(2500);
+        model.AddMemoryCommand.Execute(null);
+        var full = model.SelectedMemory!;
+        var held = full.Settings ?? new();
+        Check(held.GetValueOrDefault("SQ0") == 40 && held.GetValueOrDefault("IS0") == -200 && held.GetValueOrDefault("NR0") == 1 &&
+              held.ContainsKey("SH0") && held.ContainsKey("PC") && !held.ContainsKey("CT0") && full.Details?.Contains("Squelch: 40", StringComparison.Ordinal) == true,
+            "FT-991A: la memoria sul PC salva squelch, filtri, shift e potenza (non i toni in SSB)");
+        var memoryCsv = Path.Combine(Store.FolderOverride ?? Path.GetTempPath(), "memorie-pc.csv");
+        var exported = model.ExportPcMemories(memoryCsv);
+        var reread = MemoryCsv.Import(memoryCsv, _ => 1).Last().Settings;
+        Check(exported && reread != null && reread.GetValueOrDefault("IS0") == -200 && reread.Count == held.Count,
+            "le impostazioni restano anche nel CSV");
+        model.Squelch = 5;
+        c.Shift.Value = 0;
+        c.NoiseReduction.IsOn = false;
+        await Task.Delay(1500);
+        model.Recall(full);
+        await Until(() => radio.Value("SQ0") == "040" && radio.Value("IS0") == "-0200" && radio.Value("NR0") == "1", 4000);
+        Check(radio.Value("SQ0") == "040" && radio.Value("IS0") == "-0200" && radio.Value("NR0") == "1",
+            "richiamandola tornano nella radio");
+        model.Memories.Remove(full);
+
         Report.AppendLine("CW, messaggi vocali e VOX");
         c.Lock.IsOn = false;
         await model.ReadKeyerCommandAsync();

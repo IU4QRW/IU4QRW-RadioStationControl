@@ -41,14 +41,23 @@ public sealed class YaesuMemory : ObservableObject
     public long FrequencyHz { get; set; }
     public char Mode { get; set; } = '2';
 
-    /// <summary>«Aggiorna»: nuova frequenza e nuovo modo.</summary>
-    public void Retune(long hz, char mode)
+    /// <summary>Squelch, filtri, shift e le altre impostazioni (vedi <see cref="YaesuMemorySettings"/>); null nelle memorie vecchie.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, int>? Settings { get; set; }
+
+    /// <summary>«Aggiorna»: nuova sintonia con le sue impostazioni.</summary>
+    public void Retune(long hz, char mode, Dictionary<string, int>? settings)
     {
         FrequencyHz = hz;
         Mode = mode;
+        Settings = settings;
         Raise(string.Empty);
         Edited?.Invoke();
     }
+
+    /// <summary>Le impostazioni salvate, da mostrare passando sul nome.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? Details => YaesuMemorySettings.Describe(Settings, Mode);
 
     [System.Text.Json.Serialization.JsonIgnore]
     public string FrequencyText => (FrequencyHz / 1e6).ToString("0.000000", CultureInfo.CurrentCulture);

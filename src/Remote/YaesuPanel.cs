@@ -82,7 +82,8 @@ public sealed record YaesuChannel(int Number, long FrequencyHz, char Mode, int C
             return null;
         // Dopo la frequenza: clarifier, RX, TX, modo, VFO/memoria, tono, «00», ripetitore, «0», nome.
         return new YaesuChannel(number, hz, text[21], clarifier, text[19] == '1', text[20] == '1', text[23], text[26],
-            named && text.Length > 28 ? text[28..].TrimEnd() : "");
+            // Il nome può arrivare riempito di spazi o di caratteri di controllo: restano solo quelli visibili.
+            named && text.Length > 28 ? new string(text[28..].Where(c => !char.IsControl(c)).ToArray()).TrimEnd() : "");
     }
 
     public string Command() => string.Create(CultureInfo.InvariantCulture,

@@ -24,7 +24,7 @@ public sealed class YaesuRadioMemory : ObservableObject
     public string Label => YaesuChannel.Label(Number);
     public YaesuChannel? Channel => _channel;
     public bool HasData => _channel != null;
-    public bool IsRead => _problem.Length == 0 || _problem == "vuoto";
+    public bool IsRead => _problem.Length == 0 || _problem is "vuoto" or "senza risposta";
 
     public string Tag => _channel?.Tag ?? L.T(_problem);
     public string FrequencyText => _channel == null ? "" : (_channel.FrequencyHz / 1e6).ToString("0.000000", CultureInfo.CurrentCulture);
@@ -34,6 +34,7 @@ public sealed class YaesuRadioMemory : ObservableObject
     {
         _channel.ToneMode switch { '1' => "TSQL", '2' => "TONE", '3' => "DCS", '4' => L.T("DCS out"), _ => "" },
         _channel.Shift switch { '1' => "+", '2' => "−", _ => "" },
+        _channel.RxClarifier || _channel.TxClarifier ? "CLAR " + _channel.ClarifierHz.ToString("+0;-0;0", CultureInfo.CurrentCulture) : "",
     }.Where(t => t.Length > 0));
 
     public void Show(YaesuChannel? channel, string problem = "")
@@ -130,7 +131,12 @@ public sealed partial class YaesuViewModel
         RadioMemoryView.Refresh();
         var found = 0;
         var unnamed = 0;
+        var unread = 0;
+        var quiet = 0;
+        var silent = 0;
         var end = "";
+        // Che cosa ha risposto la radio, per capire un canale letto male.
+        var log = new StringBuilder($"{AppInfo.Version} - {DateTime.Now:yyyy-MM-dd HH:mm:ss} - FT-991A, lettura memorie\r\n");
         try
         {
             foreach (var memory in RadioMemories)
@@ -141,14 +147,33 @@ public sealed partial class YaesuViewModel
                     break;
                 }
                 MemoryProgress = L.F($"Lettura del canale {memory.Label} ({memory.Number} di {YaesuChannel.Last})…");
-                var read = await ReadChannelAsync(link, memory.Number);
+                // Dopo qualche canale muto anche a «MR» non lo si chiede più: la lettura sarebbe solo più lenta.
+                var read = await ReadChannelAsync(link, memory.Number, log, insist: quiet < 3);
                 if (!read.Answered)
                 {
+                    // Un canale muto non ferma la lettura: la si interrompe solo se la radio tace del tutto.
+                    var alive = await link.CatRequestAsync("ID;");
+                    log.Append($"ID; -> {alive ?? "-"}\r\n");
+                    if (alive != null && alive != "?;")
+                    {
+                        memory.Show(null, L.N("senza risposta"));
+                        quiet++;
+                        silent = 0;
+                        continue;
+                    }
+                    memory.Show(null, L.N("non risponde"));
+                    unread++;
+                    if (++silent < 3) continue;
                     end = L.F($"La radio non risponde al canale {memory.Label}: lettura interrotta.");
                     break;
                 }
+                silent = 0;
                 memory.Show(read.Channel, read.Empty ? L.N("vuoto") : L.N("risposta non riconosciuta"));
-                if (read.Channel == null) continue;
+                if (read.Channel == null)
+                {
+                    if (!read.Empty) unread++;
+                    continue;
+                }
                 found++;
                 if (read.WithoutName) unnamed++;
             }
@@ -160,25 +185,61 @@ public sealed partial class YaesuViewModel
             Raise(nameof(IsReadingMemories));
             RadioMemoryView.Refresh();
         }
+        SaveMemoryLog(log.ToString());
         MemoryProgress = end.Length > 0 ? end : L.F($"{found} canali con dati su {YaesuChannel.Last}.") +
-            (unnamed > 0 ? L.F($" Di {unnamed} la radio non ha dato il nome.") : "");
+            (unnamed > 0 ? L.F($" Di {unnamed} la radio non ha dato il nome.") : "") +
+            (unread > 0 ? L.F($" Non letti: {unread}.") : "") +
+            (quiet > 0 ? L.F($" Senza risposta: {quiet} (si vedono con «Mostra i vuoti»).") : "");
+    }
+
+    /// <summary>Dove restano scritte le risposte della radio all'ultima lettura delle memorie.</summary>
+    public static string MemoryLogPath => Path.Combine(Store.Folder, "memorie-ft991a-lettura.log");
+
+    private static void SaveMemoryLog(string text)
+    {
+        if (Store.ReadOnly) return;
+        try
+        {
+            Directory.CreateDirectory(Store.Folder);
+            File.WriteAllText(MemoryLogPath, text);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
     /// <summary>Come la radio descrive un canale.</summary>
     private readonly record struct ChannelRead(bool Answered, YaesuChannel? Channel = null, bool Empty = false, bool WithoutName = false);
 
     /// <summary>
-    /// Prima «MT» (con il nome). Se la radio lo rifiuta si riprova con «MR» (senza nome): così un canale pieno
-    /// non passa per vuoto, nemmeno se la radio non desse i nomi. Solo se rifiuta anche «MR» il canale è vuoto.
+    /// Prima «MT» (con il nome). Se la radio lo rifiuta o non risponde si prova con «MR» (senza nome): così un
+    /// canale pieno non passa per vuoto, nemmeno se la radio non desse i nomi. Poi ancora «MT» (un «?» può voler
+    /// dire che in quel momento era occupata): con un «?» il canale è vuoto, senza risposte non è stato letto.
     /// </summary>
-    private static async Task<ChannelRead> ReadChannelAsync(IStationLink link, int number)
+    private static async Task<ChannelRead> ReadChannelAsync(IStationLink link, int number, StringBuilder? log = null,
+        bool insist = true)
     {
-        var reply = await link.CatRequestAsync($"MT{number:000};");
-        var withoutName = reply == "?;";
-        if (withoutName) reply = await link.CatRequestAsync($"MR{number:000};");
-        if (reply == null) return new ChannelRead(false);
-        if (reply == "?;") return new ChannelRead(true, Empty: true);
-        var channel = YaesuChannel.Parse(reply);
+        async Task<string?> Ask(string command)
+        {
+            var answer = await link.CatRequestAsync(command);
+            log?.Append($"{command} -> {answer ?? "-"}\r\n");
+            return answer;
+        }
+        static bool Told(string? answer) => answer != null && answer != "?;";
+        var reply = await Ask($"MT{number:000};");
+        var refused = reply == "?;";
+        var withoutName = false;
+        if (!Told(reply) && (refused || insist))
+        {
+            var plain = await Ask($"MR{number:000};");
+            refused |= plain == "?;";
+            if (Told(plain)) (reply, withoutName) = (plain, true);
+            else
+            {
+                reply = await Ask($"MT{number:000};");
+                refused |= reply == "?;";
+            }
+        }
+        if (!Told(reply)) return refused ? new ChannelRead(true, Empty: true) : new ChannelRead(false);
+        var channel = YaesuChannel.Parse(reply!);
         return new ChannelRead(true, channel?.Number == number ? channel : null, WithoutName: withoutName);
     }
 

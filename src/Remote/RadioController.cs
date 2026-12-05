@@ -8,6 +8,8 @@ namespace DualRigControl.Remote;
 public sealed partial class RadioController : IDisposable
 {
     private const int ReplyTimeoutMs = 400;
+    /// <summary>I canali di memoria possono tardare più degli altri valori (meno dell'attesa della base, 2 s).</summary>
+    private const int MemoryReplyTimeoutMs = 900;
     private const int SilenceLimitMs = 3000;
 
     private readonly ITextLink _link;
@@ -222,13 +224,18 @@ public sealed partial class RadioController : IDisposable
     private string? Query(string request, out bool refused)
     {
         refused = false;
+        var channel = request.Length == 5 && Starts(request, "MT", "MR");
+        // Una risposta di memoria con un altro numero si passa comunque a chi legge, che la annota.
+        string? other = null;
         try
         {
             _link.Discard();
             if (!Write(request + ";")) return null;
-            var until = Environment.TickCount64 + ReplyTimeoutMs;
+            var until = Environment.TickCount64 + (channel ? MemoryReplyTimeoutMs : ReplyTimeoutMs);
             while (Environment.TickCount64 < until && !_closed)
             {
+                // L'attesa più lunga non deve ritardare un PTT.
+                if (channel && PttWanted && _pttSent != 1) break;
                 var reply = _link.Read(';', 100);
                 if (reply == null)
                 {
@@ -242,13 +249,17 @@ public sealed partial class RadioController : IDisposable
                     refused = true;
                     return null;
                 }
-                if (!reply.StartsWith(request, StringComparison.Ordinal)) continue;
+                if (!reply.StartsWith(request, StringComparison.Ordinal))
+                {
+                    if (channel && reply.StartsWith(request[..2], StringComparison.Ordinal)) other = reply;
+                    continue;
+                }
                 Interlocked.Exchange(ref _lastReply, Environment.TickCount64);
                 return reply;
             }
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException) { }
-        return null;
+        return other;
     }
 
     private int? Number(string request, int digits) =>

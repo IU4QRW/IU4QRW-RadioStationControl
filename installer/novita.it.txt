@@ -1,1 +1,2 @@
-• FT-991A, «ACCORDA»: avvia l'accordatore una volta sola, mostra ROS e ALC mentre accorda e lascia TUNER acceso. Da provare sulla radio vera.
+• Memorie sul PC (tutte le radio): salvano anche squelch, filtri, shift, potenza e le altre impostazioni.
+• FT-991A: la lettura dei canali della radio non si ferma più dopo il primo; copia sul PC con toni, ripetitore e clarifier. Aggiornare anche la stazione remota. Da provare sulla radio vera.

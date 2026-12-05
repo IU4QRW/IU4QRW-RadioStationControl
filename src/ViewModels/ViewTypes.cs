@@ -178,6 +178,16 @@ public sealed class DtcsParam : RadioParam
         }
     }
 
+    protected override int? Number => _selected.Code;
+
+    public override void Restore(int value)
+    {
+        if (All.FirstOrDefault(o => o.Code == value) is not { } option) return;
+        _selected = option;
+        SendUser(CivBcd.EncodeDtcs(option.Code));
+        Raise(nameof(Selected));
+    }
+
     protected override void Decode(ReadOnlySpan<byte> data)
     {
         var code = CivBcd.DecodeDtcs(data);
@@ -207,6 +217,16 @@ public sealed class RitParam : RadioParam
     }
 
     public string Display => $"{_hz:+0;-0;0} Hz";
+
+    protected override int? Number => _hz;
+    public override string Format(int value) => $"{value:+0;-0;0} Hz";
+
+    public override void Restore(int value)
+    {
+        _hz = Math.Clamp(value, -9990, 9990);
+        SendUser(CivBcd.EncodeRit(_hz));
+        Refresh();
+    }
 
     private void Refresh()
     {
@@ -273,11 +293,17 @@ public sealed class PcMemoryItem : ObservableObject
 {
     private readonly Func<int, string> _modeName;
 
-    public PcMemoryItem(PcMemory data, Func<int, string> modeName)
+    private readonly Func<PcMemory, string?>? _details;
+
+    public PcMemoryItem(PcMemory data, Func<int, string> modeName, Func<PcMemory, string?>? details = null)
     {
         Data = data;
         _modeName = modeName;
+        _details = details;
     }
+
+    /// <summary>Le impostazioni salvate, da mostrare passando sul nome.</summary>
+    public string? Details => _details?.Invoke(Data);
 
     public PcMemory Data { get; private set; }
 
@@ -314,6 +340,7 @@ public sealed class PcMemoryItem : ObservableObject
             if (Data.Duplex == 2) parts.Add($"DUP+ {Data.OffsetHz / 1000.0:0.#} k");
             if (Data.ToneType == 1) parts.Add($"TONE {Data.ToneHz:0.0}");
             if (Data.ToneType == 2) parts.Add($"TSQL {Data.ToneHz:0.0}");
+            if (Data.ToneType == 3) parts.Add("DTCS" + (Data.Settings?.TryGetValue("DTCS", out var code) == true ? $" {code:000}" : ""));
             return string.Join("  ", parts);
         }
     }

@@ -1,1 +1,2 @@
-• FT-991A, tune button: starts the tuner only once, shows SWR and ALC while tuning and leaves TUNER on. To be tried on a real radio.
+• Memories on PC (all radios): also save squelch, filters, shift, power and the other settings.
+• FT-991A: reading the radio channels no longer stops after the first; copy to PC keeps tones, repeater and clarifier. Update the remote station too. To be tried on a real radio.

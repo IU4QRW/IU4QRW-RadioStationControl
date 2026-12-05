@@ -55,7 +55,12 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="{l:T 'NOME'}" Binding="{Binding Name, UpdateSourceTrigger=LostFocus}" Width="1.6*" MinWidth="130"/>
+                        <DataGridTextColumn Header="{l:T 'NOME'}" Binding="{Binding Name, UpdateSourceTrigger=LostFocus}" Width="1.6*" MinWidth="130">
+                                <!-- Passando sul nome: squelch, filtri e le altre impostazioni salvate con la memoria. -->
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock"><Setter Property="ToolTip" Value="{Binding Details}"/></Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
                         <DataGridTextColumn Header="{l:T 'FREQUENZA'}" Binding="{Binding FrequencyText, Mode=OneWay}" IsReadOnly="True" SortMemberPath="FrequencyHz" Width="Auto" MinWidth="96"/>
                         <DataGridTextColumn Header="{l:T 'MODO'}" Binding="{Binding ModeText, Mode=OneWay}" IsReadOnly="True" Width="Auto" MinWidth="78"/>
                         <DataGridTextColumn Header="{l:T 'TONO / DUPLEX'}" Binding="{Binding Extra, Mode=OneWay}" IsReadOnly="True" Width="Auto" MinWidth="98"/>

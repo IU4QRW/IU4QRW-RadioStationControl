@@ -73,11 +73,43 @@ public sealed partial class YaesuViewModel
         var memory = new YaesuMemory
         {
             Name = $"{ModeBadge} {Scales.FormatFrequency(_frequency)}", FrequencyHz = _frequency, Mode = DisplayedMode,
+            Settings = CaptureSettings(DisplayedMode),
         };
         Hook(memory);
         SelectedMemory = memory;
         SaveMemories();
         Status = L.T("Sintonia salvata sul PC. Doppio clic sul nome per cambiarlo.");
+    }
+
+    /// <summary>Le impostazioni che la radio ha detto fin qui, per il modo dato.</summary>
+    private Dictionary<string, int>? CaptureSettings(char mode)
+    {
+        var result = new Dictionary<string, int>();
+        foreach (var key in YaesuMemorySettings.Keys)
+            if (YaesuMemorySettings.Applies(key, mode) && YaesuControl.Reading(State, key) is { } value) result[key] = value;
+        if (State.Values != null)
+        {
+            result["RT"] = State.RxClarifier ? 1 : 0;
+            result["XT"] = State.TxClarifier ? 1 : 0;
+            if (State.RxClarifier || State.TxClarifier) result[YaesuMemorySettings.Clarifier] = State.ClarifierHz;
+        }
+        return result.Count == 0 ? null : result;
+    }
+
+    /// <summary>Rimette le impostazioni di una memoria. Con la sola sintonia (stazione condivisa) non si mandano.</summary>
+    private void ApplySettings(YaesuMemory memory)
+    {
+        if (memory.Settings is not { } settings || State.Role is "tune" or "listen") return;
+        foreach (var key in YaesuMemorySettings.Keys)
+        {
+            if (!settings.TryGetValue(key, out var value) || !YaesuMemorySettings.Applies(key, memory.Mode)) continue;
+            if (key is "RT" or "XT") Send(key, key + (value != 0 ? "1;" : "0;"));
+            else if (key != YaesuMemorySettings.Clarifier)
+                Send(key, YaesuCat.Setting(key).Command(YaesuMemorySettings.ForCommand(key, value)));
+        }
+        if (!settings.TryGetValue(YaesuMemorySettings.Clarifier, out var hz)) return;
+        SendCat("RC;");
+        if (hz != 0) SendCat((hz > 0 ? "RU" : "RD") + Math.Min(Math.Abs(hz), 9999).ToString("D4", System.Globalization.CultureInfo.InvariantCulture) + ";");
     }
 
     public void Recall(YaesuMemory? memory)
@@ -91,6 +123,7 @@ public sealed partial class YaesuViewModel
         LeaveMemory();
         SendCat(YaesuCat.Mode(memory.Mode));
         SetFrequency(memory.FrequencyHz);
+        ApplySettings(memory);
     }
 
     /// <summary>«Aggiorna»: la memoria scelta prende la sintonia attuale; nome, gruppo e note restano.</summary>
@@ -111,7 +144,7 @@ public sealed partial class YaesuViewModel
         if (!Confirm(L.T("Aggiornare la memoria?"),
                 L.F($"«{memory.Name}» ({memory.FrequencyText} {memory.ModeText}) prenderà la sintonia attuale ") +
                 $"{Scales.FormatFrequency(hz)} {YaesuCat.ModeName(mode)}.")) return;
-        memory.Retune(hz, mode);
+        memory.Retune(hz, mode, CaptureSettings(mode));
     }
 
     public void DeleteMemory(YaesuMemory? memory)
@@ -182,13 +215,30 @@ public sealed partial class YaesuViewModel
             if (row.Channel is not { } channel) continue;
             var name = channel.Tag.Length > 0 ? channel.Tag : L.F($"Canale {row.Label}");
             if (Memories.Any(m => m.FrequencyHz == channel.FrequencyHz && m.Mode == channel.Mode && m.Name == name)) continue;
-            Hook(new YaesuMemory { Name = name, Group = L.T("Dalla radio"), FrequencyHz = channel.FrequencyHz, Mode = channel.Mode });
+            Hook(new YaesuMemory
+            {
+                Name = name, Group = L.T("Dalla radio"), FrequencyHz = channel.FrequencyHz, Mode = channel.Mode,
+                Settings = ChannelSettings(channel),
+            });
             added++;
         }
         if (added > 0) SaveMemories();
         MemoryProgress = added == 0 ? L.T("Niente di nuovo da copiare (leggi prima i canali dalla radio).")
             : L.F($"Copiati {added} canali nell'archivio del PC.");
         return added;
+    }
+
+    /// <summary>Ciò che un canale della radio dice di sé: clarifier e, in FM, tipo di tono e ripetitore.</summary>
+    private static Dictionary<string, int> ChannelSettings(YaesuChannel channel)
+    {
+        var result = new Dictionary<string, int> { ["RT"] = channel.RxClarifier ? 1 : 0, ["XT"] = channel.TxClarifier ? 1 : 0 };
+        if (channel.RxClarifier || channel.TxClarifier) result[YaesuMemorySettings.Clarifier] = channel.ClarifierHz;
+        if (YaesuCat.IsFm(channel.Mode))
+        {
+            result["CT0"] = Math.Clamp(channel.ToneMode - '0', 0, 4);
+            result["OS0"] = Math.Clamp(channel.Shift - '0', 0, 2);
+        }
+        return result;
     }
 
     // ---------- CSV, nello stesso formato delle schede Icom ----------
@@ -223,7 +273,7 @@ public sealed partial class YaesuViewModel
         var list = Memories.Select(m => new PcMemory
         {
             Name = m.Name, Group = m.Group, Notes = m.Notes, FrequencyHz = m.FrequencyHz, Mode = m.Mode,
-            DataMode = CsvMode(m.Mode).Data,
+            DataMode = CsvMode(m.Mode).Data, Settings = m.Settings,
         }).ToList();
         try
         {
@@ -260,7 +310,11 @@ public sealed partial class YaesuViewModel
         }
         var usable = imported.Where(m => m.Mode != 0 && m.FrequencyHz >= YaesuCat.MinimumHz && m.FrequencyHz <= YaesuCat.MaximumHz).ToList();
         foreach (var memory in usable)
-            Hook(new YaesuMemory { Name = memory.Name, Group = memory.Group, Notes = memory.Notes, FrequencyHz = memory.FrequencyHz, Mode = (char)memory.Mode });
+            Hook(new YaesuMemory
+            {
+                Name = memory.Name, Group = memory.Group, Notes = memory.Notes, FrequencyHz = memory.FrequencyHz,
+                Mode = (char)memory.Mode, Settings = memory.Settings,
+            });
         if (usable.Count > 0) SaveMemories();
         Status = L.F($"Importate {usable.Count} memorie") +
                  (usable.Count < imported.Count ? L.F($" ({imported.Count - usable.Count} non adatte a questa radio ignorate).") : ".");

@@ -158,7 +158,7 @@ public sealed partial class RadioViewModel
 
     private PcMemoryItem AddPcItem(PcMemory memory)
     {
-        var item = new PcMemoryItem(memory, ModeNameOf);
+        var item = new PcMemoryItem(memory, ModeNameOf, DescribeSettings);
         item.Edited += MarkDirty;
         PcMemories.Add(item);
         return item;
@@ -431,12 +431,13 @@ public sealed partial class RadioViewModel
         var duplex = fm && Duplex?.Selected != null ? Duplex.Selected.Value - 0x10 : 0;
         var offsetHz = 0L;
         if (duplex != 0 && ParseKilohertz(OffsetText) is { } khz) offsetHz = (long)(khz * 1000);
-        var toneType = !fm ? 0 : ToneSquelch.IsOn ? 2 : RepeaterTone.IsOn ? 1 : 0;
+        var toneType = !fm ? 0 : Dtcs is { IsOn: true } ? 3 : ToneSquelch.IsOn ? 2 : RepeaterTone.IsOn ? 1 : 0;
         return new PcMemory
         {
             Name = name, Group = group, Notes = notes, FrequencyHz = Frequency, Mode = _mode, Filter = _filter,
             DataMode = DataMode, Duplex = duplex, OffsetHz = offsetHz, ToneType = toneType,
             ToneHz = toneType == 2 ? ToneSquelchFrequency.Selected.Hz : RepeaterToneFrequency.Selected.Hz,
+            Settings = CaptureSettings(toneType),
         };
     }
 
@@ -485,12 +486,14 @@ public sealed partial class RadioViewModel
             if (m.ToneType == 2) ToneSquelchFrequency.Selected = ToneParam.Nearest(m.ToneHz);
             if (m.ToneType is 1 or 2)
                 SendCommand(new byte[] { 0x1B, (byte)(m.ToneType - 1) }.Concat(CivBcd.EncodeTone(m.ToneHz)).ToArray());
+            if (m.ToneType == 3 && m.Settings?.TryGetValue(DtcsSetting, out var dtcs) == true) DtcsCode?.Restore(dtcs);
             if (Dtcs != null) Dtcs.IsOn = m.ToneType == 3;
             RepeaterTone.IsOn = m.ToneType == 1;
             ToneSquelch.IsOn = m.ToneType == 2;
             Send(0x16, 0x42, (byte)(m.ToneType == 1 ? 1 : 0));
             Send(0x16, 0x43, (byte)(m.ToneType == 2 ? 1 : 0));
         }
+        ApplySettings(m);
         MemoryStatus = L.F($"Richiamata «{m.Name}».");
     }
 
@@ -522,6 +525,7 @@ public sealed partial class RadioViewModel
                 Group = L.T("Dalla radio"), FrequencyHz = r.FrequencyHz, Mode = r.Mode, Filter = r.Filter,
                 DataMode = r.DataMode, Duplex = r.Duplex, OffsetHz = r.OffsetHz, ToneType = r.ToneType,
                 ToneHz = r.ToneType == 2 ? r.SquelchTone : r.RepeaterTone,
+                Settings = r.ToneType == 3 ? new Dictionary<string, int> { [DtcsSetting] = r.DtcsCode } : null,
             });
             added++;
         }

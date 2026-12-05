@@ -897,6 +897,38 @@ public static partial class SelfTest
         await Task.Delay(800);
         Check(!radio.MemoryMode && radio.Frequency == frequency, "la scrittura non sposta il VFO");
 
+        // La memoria sul PC porta con sé squelch, filtri, spostamento della banda passante e potenza.
+        radio.SetMode(0x01, 2);
+        await Task.Delay(900);
+        radio.Squelch.Value = 90;
+        radio.PbtInner.Value = 150;
+        radio.NoiseReduction.IsOn = true;
+        radio.RfPower.Value = 51;
+        radio.AddMemoryCommand.Execute(null);
+        var full = radio.SelectedPcMemory!;
+        var held = full.Data.Settings ?? new();
+        Check(held.GetValueOrDefault("SQL") == 90 && held.GetValueOrDefault("PBT1") == 150 && held.GetValueOrDefault("NR") == 1 &&
+              held.GetValueOrDefault("PWR") == 51 && full.Details?.Contains("Squelch", StringComparison.Ordinal) == true,
+            "la memoria sul PC salva squelch, filtri, PBT e potenza");
+        radio.Squelch.Value = 10;
+        radio.PbtInner.Value = 128;
+        radio.NoiseReduction.IsOn = false;
+        radio.RfPower.Value = 200;
+        radio.SetMode(0x05, 2);
+        await Task.Delay(900);
+        radio.RecallPcMemory(full);
+        await Task.Delay(900);
+        radio.ConsoleLog.Clear();
+        radio.ConsoleInput = "14 03";
+        radio.SendConsoleCommand.Execute(null);
+        await Until(() => radio.ConsoleLog.Count >= 2, 2000);
+        Check(radio.Squelch.Raw == 90 && radio.PbtInner.Raw == 150 && radio.NoiseReduction.IsOn && radio.RfPower.Raw == 51 &&
+              radio.ConsoleLog.Any(l => l.Contains("RX ← 14 03 00 90")), "richiamandola tornano nella radio");
+        radio.PcMemories.Remove(full);
+        radio.SetMode(0x05, 2);
+        radio.Tune(frequency);
+        await Task.Delay(900);
+
         // Passo automatico e arrotondamento del clic (FM = fonia).
         radio.TuneStep = RadioViewModel.AutoStep;
         radio.Tune(frequency + 35);

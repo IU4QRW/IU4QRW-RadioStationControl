@@ -124,6 +124,8 @@ public sealed class SimulatedFt991 : ITextLink
     public string Identity { get; set; } = YaesuCat.Identity;
     /// <summary>Per le prove: una radio che rifiuta «MT» (memorie con il nome) e risponde solo a «MR».</summary>
     public bool NoMemoryNames { get; set; }
+    /// <summary>Per le prove: i canali ai quali la radio non risponde affatto.</summary>
+    public Func<int, bool>? SilentChannels { get; set; }
 
     public string Value(string key)
     {
@@ -227,6 +229,7 @@ public sealed class SimulatedFt991 : ITextLink
         if (command.Length == 5 && (command.StartsWith("MT", StringComparison.Ordinal) || command.StartsWith("MR", StringComparison.Ordinal)) &&
             int.TryParse(command.AsSpan(2), out var channel))
         {
+            if (SilentChannels?.Invoke(channel) == true) return true;
             // Un canale vuoto è rifiutato, come fa la radio. «MR» è lo stesso contenuto senza il nome.
             var named = command[1] == 'T';
             if (_memories.TryGetValue(channel, out var stored) && !(named && NoMemoryNames))
