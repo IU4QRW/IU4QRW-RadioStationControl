@@ -25,11 +25,29 @@ public sealed partial class YaesuViewModel : ITciRadio, IDigitalAudio
     public bool Split => _tciSplit;
     public int ProgramAudioRate => Link != null ? MuLaw.SampleRate : 0;
 
-    public string TciMode => !HasState ? "usb" : YaesuCat.ModeName(DisplayedMode) switch
+    /// <summary>
+    /// Il modo appena chiesto da un programma, finché la stazione non lo conferma. Rispondendo con il modo vecchio
+    /// WSJT-X segnava «TCI non è riuscito a impostare la modalità».
+    /// </summary>
+    private const int ModeConfirmMs = 2500;
+    private string _tciWantedMode = "";
+    private long _tciWantedUntil;
+
+    public string TciMode
     {
-        "LSB" => "lsb", "USB" => "usb", "CW-U" or "CW-L" => "cw", "AM" or "AM-N" => "am",
-        "DATA-U" => "digu", "DATA-L" or "RTTY-L" => "digl", "RTTY-U" => "digu", _ => "nfm",
-    };
+        get
+        {
+            var actual = !HasState ? "usb" : YaesuCat.ModeName(DisplayedMode) switch
+            {
+                "LSB" => "lsb", "USB" => "usb", "CW-U" or "CW-L" => "cw", "AM" or "AM-N" => "am",
+                "DATA-U" => "digu", "DATA-L" or "RTTY-L" => "digl", "RTTY-U" => "digu", _ => "nfm",
+            };
+            if (_tciWantedUntil == 0) return actual;
+            if (actual != _tciWantedMode && Environment.TickCount64 < _tciWantedUntil) return _tciWantedMode;
+            _tciWantedUntil = 0;
+            return actual;
+        }
+    }
 
     public int Drive => (int)Math.Clamp(Math.Round(Power), 0, 100);
 
@@ -88,7 +106,10 @@ public sealed partial class YaesuViewModel : ITciRadio, IDigitalAudio
         {
             "lsb" => '1', "usb" => '2', "cw" => '3', "am" => '5', "nfm" or "fm" => '4', "digu" => 'C', "digl" => '8', _ => null,
         };
-        if (code is { } wanted) SetMode(wanted);
+        if (code is not { } wanted) return;
+        SetMode(wanted);
+        _tciWantedMode = mode == "fm" ? "nfm" : mode;
+        _tciWantedUntil = Environment.TickCount64 + ModeConfirmMs;
     }
 
     public void TciSetDrive(int percent)
@@ -119,6 +140,7 @@ public sealed partial class YaesuViewModel : ITciRadio, IDigitalAudio
         if (!_programAudio || !_pttRequested) return;
         Link?.SendAudio(pcm);
         ProgramAudioSent += pcm.Length;
+        NoteProgramPeak(pcm);
         if (IsTransmitting) Recording.Recorder.Feed(pcm, MuLaw.SampleRate, null, () => $"{TabName} {FrequencyText}");
     }
 }

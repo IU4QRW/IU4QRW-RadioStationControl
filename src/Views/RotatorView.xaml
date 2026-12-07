@@ -50,6 +50,20 @@
                     </Border>
                     <Border Style="{StaticResource Card}" Margin="0,8,0,0">
                         <StackPanel>
+                            <TextBlock Text="LOG4OM" Style="{StaticResource SectionTitle}"/>
+                            <ToggleButton Content="{l:T 'Comando da Log4OM'}" IsChecked="{Binding Log4Om}"
+                                          ToolTip="{l:T 'Log4OM (impostato per PstRotator) muove questo rotore. Accetta comandi solo da questo PC.'}"/>
+                            <DockPanel Margin="0,6,0,0">
+                                <TextBlock Text="{l:T 'Porta UDP'}" Style="{StaticResource Caption}" Margin="0,0,8,0"/>
+                                <TextBox Text="{Binding Log4OmPortText, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T 'Porta UDP per Log4OM'}"/>
+                            </DockPanel>
+                            <TextBlock Text="{Binding Log4OmStatus, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,0" Style="{StaticResource Caption}"/>
+                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Text="{l:T 'PstRotator deve essere chiuso. In Log4OM il rotore resta «PstRotator», con indirizzo 127.0.0.1 e la stessa porta.'}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,8,0,0">
+                        <StackPanel>
                             <TextBlock Text="{l:T 'RADIO ASSOCIATE'}" Style="{StaticResource SectionTitle}"/>
                             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,6"
                                        Text="{l:T 'Spunta le radio che usano questo rotore: nella loro scheda compare un piccolo comando di puntamento.'}"/>

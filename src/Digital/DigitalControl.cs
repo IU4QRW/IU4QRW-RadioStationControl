@@ -158,6 +158,9 @@ public sealed class DigitalControl : ObservableObject, IDisposable
     /// <summary>Per le prove e per sapere se un programma è collegato.</summary>
     public TciServer? Server => _server;
 
+    /// <summary>Una riga nel registro delle trasmissioni TCI, con la porta di questa radio.</summary>
+    public void TciLogLine(string line) => TciLog.Write($"[{TciPort}] {line}");
+
     /// <summary>All'avvio del programma: riapre il server se era acceso.</summary>
     public void Resume()
     {

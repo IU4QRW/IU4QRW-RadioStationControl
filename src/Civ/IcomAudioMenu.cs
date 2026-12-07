@@ -66,15 +66,42 @@ public sealed class IcomAudioMenu
 
     private static readonly byte[] Ic705Level = { 0x1A, 0x05, 0x01, 0x10 };
 
+    /// <summary>IC-7300MK2: 1A 05 00 83, «LAN MOD Level».</summary>
+    private static readonly byte[] Mk2LanLevel = { 0x1A, 0x05, 0x00, 0x83 };
+
     private readonly AudioMenuItem[] _items;
-    private readonly byte[] _levelCode;
+    private readonly byte[]? _levelCode;
     private readonly List<(AudioMenuItem Item, byte Original)> _saved = new();
 
-    private IcomAudioMenu(AudioMenuItem[] items, byte[] levelCode)
+    private IcomAudioMenu(AudioMenuItem[] items, byte[]? levelCode, bool network = false)
     {
         _items = items;
         _levelCode = levelCode;
+        IsNetwork = network;
     }
+
+    /// <summary>
+    /// Con la radio in rete: l'ingresso di modulazione deve essere la rete (LAN, o WLAN sull'IC-705), altrimenti la
+    /// radio va in trasmissione ma non esce potenza. Null per i modelli senza rete o senza i codici dal manuale.
+    /// </summary>
+    public static IcomAudioMenu? ForNetwork(RadioProfile profile)
+    {
+        static AudioMenuItem[] Lan(AudioMenuItem[] usb, byte lan, string name) => usb.Take(2)
+            .Select(i => i with { Wanted = lan, Accepted = new[] { lan }, Values = i.Values.Length > lan ? i.Values : i.Values.Append(name).ToArray() })
+            .ToArray();
+        return profile.Id switch
+        {
+            "ic7300" => new IcomAudioMenu(Lan(Mk2, 5, "LAN"), Mk2LanLevel, true),
+            "ic9700" => new IcomAudioMenu(Lan(Ic9700, 5, "LAN"), null, true),
+            "ic705" => new IcomAudioMenu(Lan(Ic705, 3, "WLAN"), null, true),
+            _ => null,
+        };
+    }
+
+    public bool IsNetwork { get; }
+
+    /// <summary>La voce parte dal microfono del PC. Con il microfono della radio «DATA OFF MOD» non si tocca.</summary>
+    public bool VoiceFromPc { get; set; } = true;
 
     /// <summary>Il menu audio di questo modello, o null se i codici non sono stati verificati sul manuale Icom del modello.</summary>
     public static IcomAudioMenu? For(RadioProfile profile) => profile.Id switch
@@ -88,8 +115,8 @@ public sealed class IcomAudioMenu
 
     public IReadOnlyList<AudioMenuItem> Items => _items;
 
-    /// <summary>Il comando del livello di uscita audio USB (solo lettura).</summary>
-    public byte[] LevelCode => _levelCode;
+    /// <summary>Il comando del livello (uscita audio USB, o ingresso dalla rete); solo lettura, null se non si sa.</summary>
+    public byte[]? LevelCode => _levelCode;
 
     /// <summary>Quanto aspettare, con la radio in trasmissione, prima di rinunciare a cambiare una voce (20 s).</summary>
     public int WaitWhileTransmittingMs { get; set; } = 20_000;
@@ -121,6 +148,7 @@ public sealed class IcomAudioMenu
         var answered = false;
         foreach (var item in _items)
         {
+            if (IsNetwork && !VoiceFromPc && item.Name.EndsWith("DATA OFF MOD", StringComparison.Ordinal)) continue;
             var data = await ReadAsync(client, item.Code);
             if (!current()) return AudioMenuResult.NoAnswer;
             if (data == null || data.Length < 1)
@@ -157,7 +185,7 @@ public sealed class IcomAudioMenu
             }
         }
 
-        var level = answered ? await ReadAsync(client, _levelCode) : null;
+        var level = answered && _levelCode != null ? await ReadAsync(client, _levelCode) : null;
         var zero = level is { Length: >= 2 } && CivBcd.DecodeBigEndian(level.AsSpan(0, 2)) == 0;
         return new AudioMenuResult(answered, wrong.Where(w => !fixedNames.Contains(w.Name)).Select(w => w.Text).ToList(), changed, failed, zero);
     }
@@ -172,7 +200,7 @@ public sealed class IcomAudioMenu
     }
 
     /// <summary>Testo per la persona: che cosa non va, in una riga.</summary>
-    public static string Summary(AudioMenuResult result, bool apply)
+    public static string Summary(AudioMenuResult result, bool apply, bool network = false)
     {
         if (!result.Answered) return L.T("Menu audio della radio non letto: non cambio nulla.");
         if (result.Changed.Count > 0 && result.Failed.Count == 0)
@@ -180,9 +208,11 @@ public sealed class IcomAudioMenu
         if (result.Failed.Count > 0)
             return L.T("La radio non ha accettato: ") + string.Join(", ", result.Failed) + L.T(". Impostalo dal menu della radio.");
         if (result.Wrong.Count > 0)
-            return L.T("Menu della radio da correggere per l'audio USB: ") + string.Join("; ", result.Wrong) +
-                   (apply ? "" : L.T(" (oppure accendi «Menu audio auto»)"));
-        if (result.LevelZero) return L.T("Il livello di uscita audio USB della radio è a zero: alzalo nel menu (USB AF/IF Output).");
+            return (network ? L.T("Menu della radio da correggere per l'audio di rete: ") : L.T("Menu della radio da correggere per l'audio USB: ")) +
+                   string.Join("; ", result.Wrong) + (apply ? "" : L.T(" (oppure accendi «Menu audio auto»)"));
+        if (result.LevelZero)
+            return network ? L.T("Il livello «LAN MOD Level» della radio è a zero: alzalo nel menu (Connectors > MOD Input).")
+                : L.T("Il livello di uscita audio USB della radio è a zero: alzalo nel menu (USB AF/IF Output).");
         return "";
     }
 }

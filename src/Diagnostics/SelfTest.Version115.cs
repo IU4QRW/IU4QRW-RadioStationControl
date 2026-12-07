@@ -302,15 +302,15 @@ public static partial class SelfTest
         var mk2Items = IcomAudioMenu.For(RadioProfile.Ic7300())!.Items;
         var nineItems = IcomAudioMenu.For(RadioProfile.Ic9700())!.Items;
         Check(Same(mk2Items[0].Code, 0x1A, 0x05, 0x00, 0x84) && mk2Items[0].Wanted == 1 && Same(mk2Items[1].Code, 0x1A, 0x05, 0x00, 0x85) &&
-              Same(mk2Items[2].Code, 0x1A, 0x05, 0x00, 0x69) && Same(IcomAudioMenu.For(RadioProfile.Ic7300())!.LevelCode, 0x1A, 0x05, 0x00, 0x70) &&
+              Same(mk2Items[2].Code, 0x1A, 0x05, 0x00, 0x69) && Same(IcomAudioMenu.For(RadioProfile.Ic7300())!.LevelCode!, 0x1A, 0x05, 0x00, 0x70) &&
               Same(nineItems[0].Code, 0x1A, 0x05, 0x01, 0x15) && nineItems[0].Wanted == 3 && Same(nineItems[1].Code, 0x1A, 0x05, 0x01, 0x16) &&
-              Same(nineItems[2].Code, 0x1A, 0x05, 0x01, 0x05) && Same(IcomAudioMenu.For(RadioProfile.Ic9700())!.LevelCode, 0x1A, 0x05, 0x01, 0x06),
+              Same(nineItems[2].Code, 0x1A, 0x05, 0x01, 0x05) && Same(IcomAudioMenu.For(RadioProfile.Ic9700())!.LevelCode!, 0x1A, 0x05, 0x01, 0x06),
             "codici del menu: MK2 00 84/00 85 (USB = 1), 00 69, 00 70; IC-9700 01 15/01 16 (USB = 3), 01 05, 01 06");
 
         // I codici dal manuale dell'IC-7300 (prima versione): 00 66 e 00 67 (USB = 3), 00 59, 00 60.
         var oldMenu = IcomAudioMenu.For(RadioProfile.Ic7300Original())!;
         Check(Same(oldMenu.Items[0].Code, 0x1A, 0x05, 0x00, 0x66) && oldMenu.Items[0].Wanted == 3 && Same(oldMenu.Items[1].Code, 0x1A, 0x05, 0x00, 0x67) &&
-              Same(oldMenu.Items[2].Code, 0x1A, 0x05, 0x00, 0x59) && Same(oldMenu.LevelCode, 0x1A, 0x05, 0x00, 0x60),
+              Same(oldMenu.Items[2].Code, 0x1A, 0x05, 0x00, 0x59) && Same(oldMenu.LevelCode!, 0x1A, 0x05, 0x00, 0x60),
             "codici del menu IC-7300 (prima versione): 00 66/00 67 (USB = 3), 00 59, 00 60");
 
         foreach (var profile in new[] { RadioProfile.Ic7300(), RadioProfile.Ic7300Original(), RadioProfile.Ic9700() })
@@ -375,7 +375,7 @@ public static partial class SelfTest
                 client.Start();
                 sim.SetMenuValue(menu.Items[0].Code, wanted);
                 sim.SetMenuValue(second, wanted);
-                sim.SetMenuValue(menu.LevelCode, 0x00, 0x00);
+                sim.SetMenuValue(menu.LevelCode!, 0x00, 0x00);
                 var result = await menu.CheckAsync(client, false, () => false, () => true);
                 Check(result.LevelZero && result.Wrong.Count == 0 && IcomAudioMenu.Summary(result, false).Contains("zero", StringComparison.Ordinal),
                     $"{profile.Name}: con il livello di uscita USB a zero avvisa di alzarlo");
@@ -393,15 +393,47 @@ public static partial class SelfTest
                 "se la radio rifiuta le voci il programma non cambia nulla e lo dice");
         }
 
-        // Nella finestra: solo con il cavo USB e un modello noto; la scelta si salva.
+        // In rete l'ingresso di modulazione deve essere LAN (valore 5 su MK2 e IC-9700, WLAN = 3 sull'IC-705).
+        var mk2Lan = IcomAudioMenu.ForNetwork(RadioProfile.Ic7300())!;
+        var nineLan = IcomAudioMenu.ForNetwork(RadioProfile.Ic9700())!;
+        Check(mk2Lan.Items.Count == 2 && Same(mk2Lan.Items[1].Code, 0x1A, 0x05, 0x00, 0x85) && mk2Lan.Items[1].Wanted == 5 &&
+              Same(mk2Lan.LevelCode!, 0x1A, 0x05, 0x00, 0x83) && nineLan.Items[1].Wanted == 5 &&
+              IcomAudioMenu.ForNetwork(RadioProfile.Ic7300Original()) == null,
+            "in rete: MK2 e IC-9700 vogliono DATA OFF MOD e DATA MOD = LAN; l'IC-7300 prima versione non ha la rete");
+        using (var sim = new SimulatedRadio(RadioProfile.Ic7300()))
+        using (var client = new CivClient(sim, RadioProfile.Ic7300().DefaultAddress))
+        {
+            client.Start();
+            var data = mk2Lan.Items[1].Code;
+            var voice = mk2Lan.Items[0].Code;
+            sim.SetMenuValue(voice, 5);
+            sim.SetMenuValue(data, 1);   // USB: in rete la radio trasmetterebbe senza potenza
+            var read = await mk2Lan.CheckAsync(client, false, () => false, () => true);
+            var summary = IcomAudioMenu.Summary(read, false, true);
+            var untouched = sim.MenuValue(data)![0] == 1;
+            var applied = await mk2Lan.CheckAsync(client, true, () => false, () => true);
+            var set = sim.MenuValue(data)![0] == 5;
+            mk2Lan.Restore(client);
+            client.Flush(2000);
+            Check(summary.Contains("per l'audio di rete: MOD Input > DATA MOD = USB", StringComparison.Ordinal) && untouched &&
+                  applied.Changed.Count == 1 && set && sim.MenuValue(data)![0] == 1,
+                "in rete avvisa se DATA MOD è USB; con «Menu audio auto» lo mette su LAN e poi lo rimette com'era");
+            sim.SetMenuValue(voice, 0);
+            sim.SetMenuValue(data, 5);
+            mk2Lan.VoiceFromPc = false;
+            var radioMic = await mk2Lan.CheckAsync(client, true, () => false, () => true);
+            Check(radioMic.AllGood && sim.MenuValue(voice)![0] == 0, "con il microfono della radio «DATA OFF MOD» non si tocca");
+        }
+
+        // Nella finestra: con il cavo USB o in rete e un modello noto; la scelta si salva.
         var app = new AppSettings { Devices = new() };
         using var cable = new RadioViewModel(RadioProfile.Ic9700(), new RadioSettings { Port = "COM9" }, app, dispatcher) { AudioEnabled = false };
         using var demo = new RadioViewModel(RadioProfile.Ic9700(), new RadioSettings { Port = "" }, app, dispatcher) { AudioEnabled = false };
         using var lan = new RadioViewModel(RadioProfile.Ic9700(), new RadioSettings { Port = RadioViewModel.LanPort }, app, dispatcher) { AudioEnabled = false };
         using var oldModel = new RadioViewModel(RadioProfile.Ic7300Original(), new RadioSettings { Port = "COM9" }, app, dispatcher) { AudioEnabled = false };
         cable.AutoMenuAudio = true;
-        Check(cable.HasAudioMenu && !demo.HasAudioMenu && !lan.HasAudioMenu && oldModel.HasAudioMenu && cable.AutoMenuAudio && !demo.AutoMenuAudio,
-            "il pulsante «Menu audio auto» c'è solo con il cavo USB e un modello con i codici dal manuale; la scelta resta");
+        Check(cable.HasAudioMenu && !demo.HasAudioMenu && lan.HasAudioMenu && oldModel.HasAudioMenu && cable.AutoMenuAudio && !demo.AutoMenuAudio,
+            "il pulsante «Menu audio auto» c'è con il cavo USB o in rete e un modello con i codici dal manuale; la scelta resta");
     }
 
     /// <summary>Audio del PC o della radio: la scelta c'è su Icom e FT-991A, di base è il PC e si salva.</summary>

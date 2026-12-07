@@ -872,7 +872,8 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
         var send = !_yaesu.UseRadioAudio && !_programAudio && Link != null && _pttRequested;
         _sendMicrophone = send;
         if (!send) StopToneTest();
-        TrackTransmitAudio(send);
+        // Il controllo della modulazione vale anche per l'audio che viene da un programma.
+        TrackTransmitAudio(send || (_programAudio && Link != null && _pttRequested), _programAudio);
         if (_audio is not { } audio) return;
         TryAudio(() => audio.SetMicrophone(send || _microphoneTest, _audioInput?.Number ?? -1), L.T("Microfono non disponibile"));
     }

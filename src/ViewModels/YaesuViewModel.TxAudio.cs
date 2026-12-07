@@ -16,6 +16,11 @@ public sealed partial class YaesuViewModel
     private double _micPeakOnAir;
     private int _radioPeakOnAir;
     private string _txAudioVerdict = "";
+    private bool _txFromProgram;
+    private volatile int _programPeakOnAir;
+
+    /// <summary>Sotto questo picco l'audio di un programma è troppo basso per far uscire la radio.</summary>
+    private const int WeakProgramPeak = 10;
 
     public bool TxAudioVisible => _txAudioStartedAt >= 0 || _txAudioVerdict.Length > 0;
 
@@ -26,13 +31,15 @@ public sealed partial class YaesuViewModel
     public string TxAudioHint => _txAudioStartedAt < 0 ? _txAudioVerdict : Judge(final: false);
 
     /// <summary>Da chiamare quando il PTT di questa scheda si accende o si spegne.</summary>
-    private void TrackTransmitAudio(bool transmitting)
+    private void TrackTransmitAudio(bool transmitting, bool fromProgram)
     {
         if (transmitting && _txAudioStartedAt < 0)
         {
             _txAudioStartedAt = Environment.TickCount64;
             _micPeakOnAir = 0;
             _radioPeakOnAir = 0;
+            _programPeakOnAir = 0;
+            _txFromProgram = fromProgram;
             _txAudioVerdict = "";
             _txWasTone = false;
         }
@@ -41,9 +48,40 @@ public sealed partial class YaesuViewModel
             var longEnough = Environment.TickCount64 - _txAudioStartedAt >= TxAudioCheckMs;
             _txAudioVerdict = longEnough ? L.T("Ultima trasmissione. ") + Judge(final: true) : "";
             _txAudioStartedAt = -1;
+            if (longEnough && _txFromProgram) NoteProgramTransmission();
         }
         else return;
         RaiseTransmitAudio();
+    }
+
+    /// <summary>Il picco (0…100) dell'audio che il programma manda in trasmissione.</summary>
+    private void NoteProgramPeak(byte[] pcm)
+    {
+        var peak = 0;
+        for (var i = 0; i + 1 < pcm.Length; i += 2)
+            peak = Math.Max(peak, Math.Abs((int)(short)(pcm[i] | pcm[i + 1] << 8)));
+        _programPeakOnAir = Math.Max(_programPeakOnAir, Math.Min(100, peak * 100 / 32767));
+    }
+
+    /// <summary>Nel registro (e, se qualcosa non va, nella riga in basso) com'è andata la trasmissione del programma.</summary>
+    private void NoteProgramTransmission()
+    {
+        Digital.TciLogLine($"base: picco dal programma {_programPeakOnAir}%, picco alla stazione {_radioPeakOnAir}%, " +
+                           $"uscita «{State.AudioToRadioDevice}», menu «{State.RadioAudioMenu}», PTT «{State.PttMethod}», " +
+                           $"avviso «{State.AudioWarning}», modo {ModeBadge}, potenza {Drive} W");
+        if (_programPeakOnAir < WeakProgramPeak || _radioPeakOnAir < 2 || State.AudioWarning.Length > 0) Status = _txAudioVerdict;
+    }
+
+    private string JudgeProgram(bool final, string target)
+    {
+        if (!final && Environment.TickCount64 - _txAudioStartedAt < TxAudioCheckMs) return L.T("Controllo l'audio del programma…");
+        if (_programPeakOnAir == 0)
+            return L.T("Il programma non sta mandando audio: in WSJT-X scegli «TCI audio» come ingresso e uscita.");
+        if (_programPeakOnAir < WeakProgramPeak)
+            return L.F($"Il programma manda un audio molto basso (picco {_programPeakOnAir}%): alza il cursore «Pwr» di WSJT-X, in basso a destra.");
+        if (_radioPeakOnAir < 2)
+            return L.F($"L'audio del programma (picco {_programPeakOnAir}%) non arriva alla stazione: controlla il collegamento (VPN).");
+        return L.F($"L'audio del programma arriva a {target} (picco {_radioPeakOnAir}%).{PathSummary()}");
     }
 
     private void ForgetTransmitAudio()
@@ -77,6 +115,7 @@ public sealed partial class YaesuViewModel
                    L.T("radio. Scegli lì «USB Audio CODEC», poi ferma e riavvia la stazione.");
         if (!final && InSilentHalf) return silent;
         var target = device.Length > 0 ? L.F($"«{device}» della stazione") : L.T("la scheda audio della radio");
+        if (_txFromProgram) return JudgeProgram(final, target);
         if (!final && !_toneActive && Environment.TickCount64 - _txAudioStartedAt < TxAudioCheckMs)
             return L.T("Controllo l'audio: parla nel microfono…");
         if (!_txWasTone && AudioEnabled && !IsDemo && _micPeakOnAir < 0.02)

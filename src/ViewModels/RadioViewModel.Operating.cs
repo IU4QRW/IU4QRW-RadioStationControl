@@ -506,6 +506,7 @@ public sealed partial class RadioViewModel
         _pollTransmitting = transmit;
         if (transmit)
         {
+            _poPeak = _alcPeak = _programPeak = 0;
             _txStartedAt = Environment.TickCount64;
             _txTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Normal, (_, _) => TxTick(), _dispatcher);
             TxClock = "0:00";
@@ -518,6 +519,7 @@ public sealed partial class RadioViewModel
             _appPtt = false;
             _programAudio = false;
             Cat.PttOwner = null;
+            if (_txFromProgram) NoteProgramTransmission();
             ClearTxMeters();
         }
         UpdateMicrophone();
@@ -635,7 +637,14 @@ public sealed partial class RadioViewModel
         switch (meter)
         {
             case 0x02: _sRaw = raw; if (!IsTransmitting) UpdateMainMeter(); break;
-            case 0x11: _poRaw = raw; if (IsTransmitting) UpdateMainMeter(); break;
+            case 0x11:
+                _poRaw = raw;
+                if (IsTransmitting)
+                {
+                    _poPeak = Math.Max(_poPeak, raw);
+                    UpdateMainMeter();
+                }
+                break;
             case 0x12:
                 var wasHigh = IsSwrHigh;
                 _swrRaw = raw;
@@ -644,7 +653,12 @@ public sealed partial class RadioViewModel
                 Raise(nameof(IsSwrHigh));
                 if (IsSwrHigh && !wasHigh) Status = L.T("Attenzione: ROS (SWR) alto. Controlla l'antenna.");
                 break;
-            case 0x13: _alcRaw = raw; Raise(nameof(AlcValue)); Raise(nameof(AlcText)); break;
+            case 0x13:
+                _alcRaw = raw;
+                if (IsTransmitting) _alcPeak = Math.Max(_alcPeak, raw);
+                Raise(nameof(AlcValue));
+                Raise(nameof(AlcText));
+                break;
             case 0x14: _compRaw = raw; Raise(nameof(CompValue)); Raise(nameof(CompText)); break;
             case 0x15: _vdRaw = raw; Raise(nameof(VoltageText)); break;
             case 0x16: _idRaw = raw; Raise(nameof(CurrentText)); break;

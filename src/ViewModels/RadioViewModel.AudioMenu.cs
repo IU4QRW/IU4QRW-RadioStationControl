@@ -4,8 +4,9 @@ using DualRigControl.Localization;
 namespace DualRigControl.ViewModels;
 
 /// <summary>
-/// Radio Icom con il cavo USB: controlla il menu audio della radio (ingresso modulazione USB, uscita audio USB «AF») e,
-/// se la persona lo chiede con «Menu audio auto», lo imposta e alla fine rimette le voci com'erano.
+/// Radio Icom: controlla il menu audio della radio (con il cavo USB, qui o nella stazione remota, ingresso di
+/// modulazione USB e uscita «AF»; in rete ingresso di modulazione LAN) e, se la persona lo chiede con «Menu audio auto»,
+/// lo imposta e alla fine rimette le voci com'erano.
 /// </summary>
 public sealed partial class RadioViewModel
 {
@@ -13,10 +14,13 @@ public sealed partial class RadioViewModel
     private bool _audioMenuChecked;
     private string _audioMenuStatus = "";
 
-    private IcomAudioMenu? AudioMenu => _audioMenu ??= IcomAudioMenu.For(Profile);
+    /// <summary>Il menu per il collegamento scelto; finché ci sono voci da rimettere resta quello che le ha cambiate.</summary>
+    private IcomAudioMenu? AudioMenu =>
+        _audioMenu != null && (_audioMenu.HasSaved || _audioMenu.IsNetwork == IsLanSelected) ? _audioMenu
+            : _audioMenu = IsLanSelected ? IcomAudioMenu.ForNetwork(Profile) : IcomAudioMenu.For(Profile);
 
-    /// <summary>Questo modello ha i codici del menu audio dal manuale e la radio è collegata con il cavo USB.</summary>
-    public bool HasAudioMenu => IsComSelected && AudioMenu != null;
+    /// <summary>La radio è vera (cavo USB, rete o stazione remota) e il modello ha i codici del menu audio dal manuale.</summary>
+    public bool HasAudioMenu => (IsComSelected || IsLanSelected || IsRemoteSelected) && AudioMenu != null;
 
     /// <summary>Esito dell'ultimo controllo del menu audio (vuoto se va tutto bene).</summary>
     public string AudioMenuStatus
@@ -48,12 +52,14 @@ public sealed partial class RadioViewModel
     {
         var client = _client;
         var menu = AudioMenu;
-        if (client == null || menu == null || !IsComSelected || LinkState != LinkState.Online) return;
-        var apply = Settings.AutoMenuAudio;
+        if (client == null || menu == null || !HasAudioMenu || LinkState != LinkState.Online) return;
+        // Nella stazione remota chi non ha il comando legge soltanto.
+        var apply = Settings.AutoMenuAudio && (_remote?.CanChangeMenus ?? true);
+        menu.VoiceFromPc = !Settings.UseRadioAudio;
         var result = await menu.CheckAsync(client, apply, () => IsTransmitting, () => ReferenceEquals(client, _client));
         if (!ReferenceEquals(client, _client)) return;
         _audioMenuChecked = result.Answered;
-        AudioMenuStatus = IcomAudioMenu.Summary(result, apply);
+        AudioMenuStatus = IcomAudioMenu.Summary(result, apply, menu.IsNetwork);
     }
 
     private void CheckAudioMenuOnce()

@@ -42,6 +42,7 @@ public sealed class PresetItem : ObservableObject
 public sealed partial class RotatorViewModel : LinkedDeviceViewModel
 {
     private readonly RotorSettings _rotor;
+    private readonly Dispatcher _dispatcher;
     private readonly DispatcherTimer _hold;
     private string _holdCommand = "";
     private string _targetText = "";
@@ -50,6 +51,7 @@ public sealed partial class RotatorViewModel : LinkedDeviceViewModel
         : base(device, device.Rotor!, app, dispatcher)
     {
         _rotor = device.Rotor!;
+        _dispatcher = dispatcher;
         _hold = new DispatcherTimer(DispatcherPriority.Send, dispatcher) { Interval = TimeSpan.FromMilliseconds(200) };
         _hold.Tick += (_, _) => Link?.Send("rot-hold");
 
@@ -127,6 +129,18 @@ public sealed partial class RotatorViewModel : LinkedDeviceViewModel
     protected override void OnState(StationState state) { }
 
     protected override void OnDisconnecting() => StopRotor();
+
+    public override void ConnectAtStartup()
+    {
+        if (_rotor.Log4OmEnabled && _pst == null) StartLog4Om();
+        base.ConnectAtStartup();
+    }
+
+    public override void Dispose()
+    {
+        StopLog4Om();
+        base.Dispose();
+    }
 
     protected override void OnDisconnected()
     {

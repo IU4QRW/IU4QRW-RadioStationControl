@@ -174,6 +174,34 @@ public static partial class SelfTest
         Check(keyed && chrono && asked is { Length: 2048, Channels: 2, SampleRate: 48000 } && audioToRadio && released,
             "TCI: in trasmissione chiede l'audio al programma (TX_CHRONO), lo manda alla radio e torna in ricezione");
 
+        // Come JTDX e WSJT-X Improved: canali non scritti e blocco lungo il doppio del dichiarato.
+        await client.Send("trx:0,true,tci;");
+        var keyedAgain = await Until(() => radio.IsTransmitting, 4000);
+        var sentBefore = radio.ProgramAudioSent;
+        var padded = new float[4096];
+        tone.CopyTo(padded, 0);
+        for (var i = 0; i < 10; i++)
+            await client.Send(TciStream.Build(new TciStream.Header(0, 48000, TciStream.Float32, 2048, TciStream.TxAudio, 0, i), padded));
+        await Until(() => radio.ProgramAudioSent - sentBefore >= 18_000, 3000);
+        await Task.Delay(300);
+        var asStereo = radio.ProgramAudioSent - sentBefore;
+        await client.Send("trx:0,false;");
+        var releasedAgain = await Until(() => !radio.IsTransmitting, 4000);
+        Check(keyedAgain && asStereo is >= 18_000 and <= 20_500 && releasedAgain,
+            $"TCI: l'audio di JTDX / WSJT-X Improved (canali non scritti) arriva alla velocità giusta ({asStereo} byte per 10 blocchi)");
+
+        // Trasmissione di un programma senza potenza in uscita (qui con la potenza a zero): lo deve dire.
+        var normalPower = radio.RfPower.Value;
+        radio.RfPower.Value = 0;
+        await Task.Delay(400);
+        await client.Send("trx:0,true,tci;");
+        var silentKeyed = await Until(() => radio.IsTransmitting, 4000);
+        await Task.Delay(3500);
+        await client.Send("trx:0,false;");
+        var explained = await Until(() => radio.Status.Contains("non ha dato potenza", StringComparison.Ordinal), 4000);
+        radio.RfPower.Value = normalPower;
+        Check(silentKeyed && explained, $"TCI: se la radio trasmette senza potenza dice che cosa controllare ({radio.Status})");
+
         await client.Send("trx:0,true,tci;");
         var again = await Until(() => radio.IsTransmitting, 4000);
         radio.StopAll();

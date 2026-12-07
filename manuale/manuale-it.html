@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>Manuale utente — versione 1.26.1 beta · <a href="manual-en.html">English</a></p>
+<p>Manuale utente — versione 1.27.0 beta · <a href="manual-en.html">English</a></p>
 
 <nav>
 <strong>Indice</strong>
@@ -96,9 +96,10 @@
 
 <h2 id="icom">5. Radio Icom</h2>
 <h3>Con il cavo USB</h3>
-<p><em>Impostazioni della radio</em>: sulle Icom il programma <strong>non cambia mai</strong> il menu, salvo che accenda «Menu audio auto» (solo IC-7300, IC-7300MK2, IC-9700 e IC-705 con il cavo USB, vedi sotto); le altre impostazioni qui sotto vanno fatte a mano. Il tasto <strong>?</strong> le ricorda. Anche sulla FT-991A il menu audio si può far gestire al programma (vedi «Menu audio auto»).</p>
+<p><em>Impostazioni della radio</em>: sulle Icom il programma <strong>non cambia mai</strong> il menu, salvo che accenda «Menu audio auto» (IC-7300, IC-7300MK2, IC-9700 e IC-705); le altre impostazioni qui sotto vanno fatte a mano. Il tasto <strong>?</strong> le ricorda. Anche sulla FT-991A il menu audio si può far gestire al programma (vedi «Menu audio auto»).</p>
 <p>Sulla radio: <em>CI-V USB Port</em> = <em>Unlink from [REMOTE]</em>, <em>CI-V USB Baud Rate</em> = 115200, <em>CI-V Transceive</em> = ON, <em>USB SEND/Keying</em> = OFF. Nel programma premi <strong>Rileva</strong>, oppure scegli la porta COM e premi <strong>Collega</strong>. Il tasto <strong>?</strong> ricorda le impostazioni.</p>
 <p><strong>Audio del PC con il cavo USB</strong>: la radio mostra a Windows una scheda audio («USB Audio CODEC»). Nella riga <strong>Audio USB dalla radio</strong> scegli la scheda in ingresso (ciò che la radio riceve) e quella in uscita (la voce verso la radio), poi collega: la radio si ascolta dall'altoparlante scelto in alto, e trasmettendo da qui (PTT del programma o VOX) la voce del microfono del PC va alla radio. Sulla radio, <em>MENU → SET → Connectors → MOD Input</em>: <em>DATA OFF MOD</em> = USB (per i modi dati, <em>DATA MOD</em> = USB) e <em>USB AF/IF Output → Output Select</em> = AF. Con IC-7300, IC-7300MK2, IC-9700 e IC-705 il programma <strong>controlla</strong> queste tre voci da solo appena la radio risponde e, se una non va, lo scrive accanto ai cursori audio (con il livello di uscita USB a zero avvisa di alzarlo); con <strong>Menu audio auto</strong> le imposta lui. Regola i livelli con i cursori e con <em>USB AF Output Level</em> e <em>USB MOD Level</em> della radio (controlla i nomi nel suo manuale). Con due radio o più apparati USB le schede si chiamano tutte «USB Audio CODEC» con un numero: scegli quella giusta una volta, il programma la ricorda. Non provato con una radio vera.</p>
+<p><strong>Controllo del menu audio in rete e tramite la stazione remota</strong>: appena la radio risponde, il programma legge da dove prende l'audio da trasmettere. In rete (IC-7300MK2, IC-9700, IC-705) <em>DATA OFF MOD</em> e <em>DATA MOD</em> devono essere <strong>LAN</strong> (WLAN sull'IC-705); tramite la stazione remota, dove la radio è collegata con il cavo, <strong>USB</strong>. Se non è così lo scrive nelle righe del collegamento; con <strong>Menu audio auto</strong> lo imposta lui e scollegandoti rimette com'era (da remoto solo se hai il comando della radio). Se un programma digitale (TCI) manda in trasmissione e non esce potenza, la riga in basso dice che cosa controllare.</p>
 <h3>In rete (cavo LAN)</h3>
 <ol>
 <li>Radio, MENU → SET → Network: indirizzo IP fisso, <em>Network Control</em> ON, crea <em>Network User1</em> con nome e password. Annota le tre porte (di solito 50001, 50002, 50003).</li>
@@ -202,7 +203,7 @@
 <tr><td>Il programma digitale non trova il server</td><td>Il pulsante TCI è acceso? Stessa porta? Provate <code>127.0.0.1</code> al posto di localhost.</td></tr>
 <tr><td>«La porta è già usata»</td><td>Scrivete un altro numero (per esempio 40010) nel nostro programma e nel programma digitale.</td></tr>
 <tr><td>Non trasmette</td><td>«PTT dai programmi» acceso? Riattiva PTT dopo uno STOP? Accesso completo e «Consenti di trasmettere» nella stazione?</td></tr>
-<tr><td>Trasmette senza audio</td><td>Audio via TCI attivato nel programma digitale? DATA MOD della radio (parte B, capitolo 6)?</td></tr>
+<tr><td>Trasmette senza audio</td><td>Audio via TCI attivato nel programma digitale? DATA MOD della radio (parte B, capitolo 6)? Con la FT-991A leggete il messaggio nella scheda <b>TX</b> dopo la trasmissione: dice se il programma non manda audio, se lo manda troppo basso (alzate il cursore <b>Pwr</b>), se non arriva alla stazione o come è impostato il menu della radio. Con le Icom, se non esce potenza, la riga in basso dice che cosa controllare (di solito <b>DATA MOD</b>: LAN in rete, USB con il cavo).</td></tr>
 </table>
 
 <h3>B. In alternativa: VB-CABLE A+B e porta CAT</h3>
@@ -462,6 +463,13 @@ Questa configurazione <b>non è stata ancora provata dall'autore del programma c
 <p><strong>Punta un locatore</strong>: scrivi il locatore di chi vuoi chiamare (per esempio <code>JN61fv</code>, oppure latitudine e longitudine) e premi <strong>Punta</strong> (o Invio). Il programma calcola la direzione dalla posizione dell'antenna (scritta nella sezione Mappa) e manda il rotore; sotto il campo vedi direzione e distanza. <strong>Percorso lungo</strong> usa la direzione opposta.</p>
 <p><strong>Mappa</strong>: scrivi la posizione dell'antenna (locator, per esempio <code>JN61fv</code>, oppure latitudine e longitudine) e premi Invio. <strong>Mondo</strong>, <strong>Nazione</strong>, zoom con i pulsanti o la rotella. I confini (Natural Earth) servono a orientare l'antenna, non sono una carta ufficiale.</p>
 <p><strong>In rete</strong> (controller RemoteQTH, porta 88): il controller non chiede password, quindi chiunque nella stessa rete o VPN può muovere l'antenna; se la rete cade, lo STOP parte quando torna. Movimento e STOP sono stati verificati sul rotore vero.</p>
+<p><strong>Comando da Log4OM</strong>: Log4OM può muovere il rotore di questo programma, che risponde al posto di PstRotator.</p>
+<ol>
+<li>Chiudi PstRotator (userebbe la stessa porta).</li>
+<li>Nella scheda del rotore, sezione <strong>Log4OM</strong>, premi <strong>Comando da Log4OM</strong>. La porta proposta è <strong>12040</strong>.</li>
+<li>In Log4OM il rotore resta impostato come <strong>PstRotator</strong>; nella connessione UDP in uscita di PstRotator l'indirizzo è <code>127.0.0.1</code> e la porta è la stessa scritta qui.</li>
+</ol>
+<p>Valgono i comandi di PstRotator: vai a una direzione (o a un locatore), STOP, parcheggio (la posizione salvata qui) e richiesta della posizione. Accetta messaggi solo da questo PC, è spento finché non lo accendi, e STOP e protezioni restano quelle di sempre. Sotto il pulsante vedi l'ultimo comando arrivato. Con due rotori, accendilo su quello che Log4OM deve muovere. <strong>Non ancora provato con Log4OM vero.</strong></p>
 
 <h2 id="antenna">12. Antenna Ultrabeam (RCU-06)</h2>
 <img src="img/it/antenna.png" alt="Scheda Antenna in modalità demo">
@@ -513,6 +521,7 @@ Questa configurazione <b>non è stata ancora provata dall'autore del programma c
 
 <h2 id="note">16. Note di rilascio</h2>
 <p>Tutte le versioni sono <strong>beta</strong> finché non vengono dichiarate stabili.</p>
+<h3>1.27.0 beta</h3><ul><li><strong>Rotore da Log4OM</strong>: il programma risponde al posto di PstRotator (scheda del rotore, sezione Log4OM, porta 12040, solo da questo PC). Da provare con Log4OM vero.</li><li><strong>TCI, audio in trasmissione</strong>: corretta la lettura dell'audio mandato da WSJT-X Improved e JTDX; al cambio di modo non risponde più con quello vecchio (WSJT-X segnalava «non è riuscito a impostare la modalità»).</li><li><strong>FT-991A con un programma TCI</strong>: dopo la trasmissione la scheda TX dice se l'audio del programma arriva alla radio. Il PC annota le trasmissioni TCI in <code>%AppData%\DualRigControl\tci-trasmissione.log</code>.</li><li><strong>Radio Icom in rete o tramite la stazione remota</strong>: il programma controlla da dove la radio prende l'audio (DATA MOD) e avvisa se trasmettendo non esce potenza; con <strong>Menu audio auto</strong> lo imposta lui.</li></ul>
 <h3>1.26.1 beta</h3><ul><li><strong>Modi digitali</strong>: nel manuale e nella guida il <strong>TCI</strong> è il collegamento consigliato, con <strong>WSJT-X Improved</strong> come programma supportato (provato con la v3.1.0 improved PLUS).</li><li><strong>FT-991A con WSJT-X</strong> (TCI o porta CAT): nei modi dati il filtro va a 3000 Hz alla scelta del modo e al cambio di banda, invece dei 500 Hz di serie della radio. Basta aggiornare il PC su cui gira WSJT-X (la base).</li></ul>
 <h3>1.26.0 beta</h3><ul><li><strong>Nuova radio: Icom IC-705</strong> (USB, Wi-Fi, stazione remota, simulatore): comandi, scope, memorie a gruppi, memorie sul PC, menu audio USB, porte CAT e modi digitali, secondo il manuale CI-V. Da provare su un IC-705 vero. La stazione remota va aggiornata per condividerlo.</li></ul>
 <h3>1.25.2 beta</h3><ul><li><strong>FT-991A, memorie della radio</strong>: corretta la lettura. La radio vera risponde scrivendo «001» al posto del numero del canale e il programma scartava le risposte («risposta non riconosciuta»). Ora ogni canale mostra frequenza, modo, nome, toni e ripetitore, e la lettura è rapida. Il clarifier a 0 Hz non viene più segnato. Aggiorna base e stazione remota.</li></ul>

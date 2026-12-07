@@ -250,6 +250,7 @@ public sealed class RemoteStationTransport : ICivTransport, IRadioAudioTransport
         _client.Failed += message => Failed?.Invoke(message);
         _client.StateReceived += state =>
         {
+            Role = state.Role;
             if (_version != state.AppVersion)
             {
                 _version = state.AppVersion;
@@ -273,6 +274,10 @@ public sealed class RemoteStationTransport : ICivTransport, IRadioAudioTransport
 
     /// <summary>L'apparato aperto sulla stazione.</summary>
     public SharedDeviceInfo? Device => _client.Device;
+    /// <summary>«operator», «tune» o «listen»; vuoto con le stazioni che non lo dicono.</summary>
+    public string Role { get; private set; } = "";
+    /// <summary>Si ha il comando completo: si possono cambiare anche i menu della radio.</summary>
+    public bool CanChangeMenus => Role is not ("tune" or "listen");
     /// <summary>Per le prove: la rete cade di colpo.</summary>
     public void Mute() => _client.Muted = true;
 

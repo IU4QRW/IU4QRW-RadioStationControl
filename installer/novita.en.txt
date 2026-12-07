@@ -1,2 +1,3 @@
-• FT-991A with WSJT-X (TCI or CAT port): in data modes the filter goes to 3000 Hz instead of 500 Hz. Updating the base is enough.
-• Digital modes: TCI is the recommended connection, with WSJT-X Improved (manual and guide updated).
+• Rotator controlled from Log4OM: the program answers in place of PstRotator (rotator tab, port 12040).
+• TCI: fixed WSJT-X Improved transmit audio and mode changes; with the FT-991A the TX tab says where the audio stops.
+• Icom over the network or through a remote station: DATA MOD menu check and a warning when no power comes out. Updating the base is enough.

@@ -1,5 +1,6 @@
 using DualRigControl.Civ;
 using DualRigControl.Digital;
+using DualRigControl.Localization;
 
 namespace DualRigControl.ViewModels;
 
@@ -94,6 +95,7 @@ public sealed partial class RadioViewModel : ITciRadio, IDigitalAudio
         if (!IsTransmitting) SetTransmit(true);
         else UpdateMicrophone();
         if (!IsTransmitting) _programAudio = false;
+        _txFromProgram = IsTransmitting && programAudio;
         return IsTransmitting;
     }
 
@@ -102,6 +104,39 @@ public sealed partial class RadioViewModel : ITciRadio, IDigitalAudio
         if (!_programAudio || !IsTransmitting) return;
         _audioLink?.SendRadioAudio(pcm);
         ProgramAudioSent += pcm.Length;
+        var peak = 0;
+        for (var i = 0; i + 1 < pcm.Length; i += 2)
+            peak = Math.Max(peak, Math.Abs((int)(short)(pcm[i] | pcm[i + 1] << 8)));
+        _programPeak = Math.Max(_programPeak, Math.Min(100, peak * 100 / 32767));
         RecordMicrophone(pcm, _audioRate > 0 ? _audioRate : 48000);
+    }
+
+    // ---------- Com'è andata la trasmissione di un programma ----------
+
+    /// <summary>Sotto questa durata non si giudica: la radio può non aver ancora risposto con le misure.</summary>
+    private const int ProgramTxCheckMs = 3000;
+
+    private bool _txFromProgram;
+    private int _poPeak, _alcPeak;
+    private volatile int _programPeak;
+
+    private void NoteProgramTransmission()
+    {
+        _txFromProgram = false;
+        if (Environment.TickCount64 - _txStartedAt < ProgramTxCheckMs) return;
+        var power = Math.Round(Scales.PowerPercent((int)Math.Round(_poPeak * Profile.PowerMeterFactor)));
+        Digital.TciLogLine($"base: potenza misurata fino a {power}% (impostata {Drive}%), ALC {Math.Round(Scales.AlcPercent(_alcPeak))}%, " +
+                           $"picco dal programma {_programPeak}%, modo {ModeName}{(DataMode ? "-D" : "")}");
+        if (power < 1) _ = ExplainNoPowerAsync();
+    }
+
+    /// <summary>La radio è andata in trasmissione ma non è uscito nulla: di solito prende l'audio da un altro ingresso.</summary>
+    private async Task ExplainNoPowerAsync()
+    {
+        if (HasAudioMenu) await CheckAudioMenuAsync();
+        var advice = AudioMenuStatus.Length > 0 ? AudioMenuStatus
+            : L.T("Controlla nel menu della radio «MOD Input > DATA MOD» (LAN in rete, USB con il cavo) e la potenza RF.");
+        Status = L.T("La radio non ha dato potenza. ") + advice;
+        Digital.TciLogLine($"base: nessuna potenza. {advice}");
     }
 }

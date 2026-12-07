@@ -449,6 +449,9 @@ public static partial class SelfTest
             await Until(() => model.LinkState == LinkState.Online, 8000);
             Check(model.LinkState == LinkState.Online && model.BadgeText == "IN RETE" && settings.StationDevice == "icom" && settings.Address == 0x94,
                 "scheda Icom collegata tramite la stazione, trovando da sé l'apparato e l'indirizzo (" + model.Status + ")");
+            var menuRead = await Until(() => model.AudioMenuStatus.Contains("per l'audio USB", StringComparison.Ordinal), 8000);
+            Check(model.HasAudioMenu && menuRead && model.AudioMenuStatus.Contains("DATA MOD = MIC", StringComparison.Ordinal),
+                "tramite la stazione controlla il menu audio della radio e avvisa se DATA MOD non è USB (" + model.AudioMenuStatus + ")");
             await Until(() => lines > 3, 5000);
             Check(lines > 3, "il waterfall arriva attraverso la stazione");
             var versionShown = await Until(() => model.Station.RemoteVersion == Common.AppInfo.Version, 3000);

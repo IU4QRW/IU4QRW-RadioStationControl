@@ -81,6 +81,43 @@ public static partial class SelfTest
             "se l'uscita della stazione non è la scheda USB della radio lo segnala");
         share.TransmitOutputName = "Altoparlanti (USB Audio CODEC )";
 
+        // L'audio che arriva da un programma (TCI): 20 ms a 16 kHz, con l'ampiezza indicata.
+        model.Cat.CatAllowPtt = true;
+        async Task<string> ProgramTransmission(double amplitude)
+        {
+            var keyed = model.TciPtt(true, true);
+            var voice = new byte[640];
+            for (var i = 0; i < 320; i++)
+            {
+                var sample = (short)(amplitude * short.MaxValue * Math.Sin(i * 0.5));
+                voice[2 * i] = (byte)sample;
+                voice[2 * i + 1] = (byte)(sample >> 8);
+            }
+            for (var i = 0; i < 100; i++)
+            {
+                if (amplitude > 0) model.SendProgramAudio(voice);
+                await Task.Delay(20);
+            }
+            model.TciPtt(false, false);
+            await Until(() => !radio.Transmitting && !model.IsTransmitting, 3000);
+            await Task.Delay(700);
+            return keyed ? model.TxAudioHint : "";
+        }
+        var good = await ProgramTransmission(0.5);
+        var weak = await ProgramTransmission(0.03);
+        var mute = await ProgramTransmission(0);
+        Check(good.StartsWith("Ultima trasmissione. L'audio del programma arriva a «Altoparlanti (USB Audio CODEC )»", StringComparison.Ordinal) &&
+              weak.Contains("audio molto basso", StringComparison.Ordinal) && mute.Contains("non sta mandando audio", StringComparison.Ordinal),
+            $"con un programma TCI dice se il suo audio arriva, è troppo basso o manca (buono: {good.Length > 0}; basso: {weak}; muto: {mute})");
+        var wanted = model.TciMode == "usb" ? "digu" : "usb";
+        model.TciSetMode(wanted);
+        var echoed = model.TciMode;
+        var confirmed = await Until(() => model.ModeBadge == (wanted == "digu" ? "DATA-U" : "USB"), 3000);
+        Check(echoed == wanted && confirmed && model.TciMode == wanted,
+            "TCI: al cambio di modo risponde subito con quello chiesto, non con il vecchio");
+        model.TciSetMode("usb");
+        await Until(() => model.ModeBadge == "USB", 3000);
+
         answer = false;
         model.SetFrequency(26_965_000);
         await Task.Delay(500);

@@ -208,6 +208,7 @@ public sealed class TciServer : IDisposable
         if (_keyer != null && !_radio.IsTransmitting && Environment.TickCount64 - _keyer.KeyedAt > 200)
         {
             // Fermata da altro (STOP TX, tempo massimo, la radio): non si chiede più audio.
+            EndProgramTx(_keyer);
             _keyer = null;
             _programAudioTx = false;
         }
@@ -248,6 +249,11 @@ public sealed class TciServer : IDisposable
         long Number(int index) => args.Length > index && long.TryParse(args[index], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var n) ? n : -1;
         bool? Boolean(int index) => args.Length > index ? args[index] switch { "true" => true, "false" => false, _ => null } : null;
         var channel = Number(1) == 1 ? 1 : 0;
+        // Nel registro restano le richieste che cambiano qualcosa (non le sole domande).
+        if (name is "trx" or "modulation" or "drive" or "split_enable" or "audio_start" or "audio_stop" or "audio_samplerate"
+                or "audio_stream_sample_type" or "audio_stream_channels" or "audio_stream_samples" && args.Length > 0 ||
+            name == "vfo" && args.Length >= 3)
+            TciLog.Write($"[{Port}] programma: {command}");
 
         switch (name)
         {
@@ -354,12 +360,14 @@ public sealed class TciServer : IDisposable
         }
         if (!_radio.TciPtt(true, fromProgramAudio))
         {
+            TciLog.Write($"[{Port}] trasmissione rifiutata (PTT dai programmi, STOP TX, antenna in movimento o radio non pronta)");
             _keyer = null;
             _programAudioTx = false;
             client.Send($"trx:0,{Flag(false)};");
             return;
         }
         var alreadyPacing = ReferenceEquals(_keyer, client) && _programAudioTx;
+        if (fromProgramAudio && !alreadyPacing) client.StartTx();
         _keyer = client;
         client.KeyedAt = Environment.TickCount64;
         _programAudioTx = fromProgramAudio;
@@ -367,9 +375,20 @@ public sealed class TciServer : IDisposable
         if (fromProgramAudio && !alreadyPacing) _ = PaceAsync(client);
     }
 
+    /// <summary>A fine trasmissione con l'audio del programma, che cosa è arrivato.</summary>
+    private void EndProgramTx(Client client)
+    {
+        if (!client.TxOpen) return;
+        client.TxOpen = false;
+        TciLog.Write($"[{Port}] fine trasmissione: audio chiesto {client.TxAsked} volte, ricevuti {client.TxBlocks} blocchi " +
+                     $"({(client.TxShape.Length > 0 ? client.TxShape : "nessuno")}), picco {client.TxPeak * 100:0}%, " +
+                     $"mandati alla radio {client.TxSent} campioni a {_radio.ProgramAudioRate} Hz, potenza {_radio.Drive}%");
+    }
+
     private void Unkey(Client client)
     {
         if (_keyer != null && !ReferenceEquals(_keyer, client)) return;
+        EndProgramTx(client);
         _keyer = null;
         _programAudioTx = false;
         _radio.TciPtt(false, false);
@@ -389,6 +408,7 @@ public sealed class TciServer : IDisposable
             {
                 client.SendBinary(TciStream.Build(
                     new TciStream.Header(0, client.Rate, client.Format, samples, TciStream.TxChrono, channels, count++), ReadOnlySpan<float>.Empty), droppable: false);
+                client.TxAsked = count;
                 due += samples / (double)channels / client.Rate;
             }
             await Task.Delay(5).ConfigureAwait(false);
@@ -401,7 +421,15 @@ public sealed class TciServer : IDisposable
         if (TciStream.Parse(data) is not { Type: TciStream.TxAudio } header) return;
         var radioRate = _radio.ProgramAudioRate;
         var rate = header.SampleRate is 8000 or 12000 or 24000 or 48000 ? header.SampleRate : client.Rate;
-        var mono = TciStream.Mono(data, header);
+        // I programmi derivati da JTDX (anche WSJT-X Improved) non scrivono il numero dei canali e mandano audio
+        // stereo in un blocco più lungo del dichiarato: se non è chiaro, vale ciò che abbiamo chiesto.
+        var exact = data.Length - TciStream.HeaderBytes == (long)header.Length * TciStream.BytesPerValue(header.Format);
+        var channels = header.Channels == 2 || (header.Channels == 1 && exact) ? header.Channels : client.Channels;
+        var mono = TciStream.Mono(data, header with { Channels = channels });
+        client.TxBlocks++;
+        if (client.TxShape.Length == 0)
+            client.TxShape = $"{rate} Hz, formato {header.Format}, lunghezza {header.Length}, canali scritti {header.Channels}, usati {channels}, byte {data.Length}";
+        foreach (var value in mono) client.TxPeak = Math.Max(client.TxPeak, Math.Abs(value));
         if (mono.Length == 0 || radioRate <= 0) return;
         if (client.TxResampler == null || !client.TxResampler.Matches(rate, radioRate)) client.TxResampler = new Resampler(rate, radioRate);
         client.TxPending.AddRange(client.TxResampler.Process(mono));
@@ -412,6 +440,7 @@ public sealed class TciServer : IDisposable
             var part = client.TxPending.GetRange(0, chunk).ToArray();
             client.TxPending.RemoveRange(0, chunk);
             _radio.SendProgramAudio(Resampler.ToPcm16(part));
+            client.TxSent += part.Length;
         }
     }
 
@@ -476,6 +505,26 @@ public sealed class TciServer : IDisposable
         public Resampler? RxResampler, TxResampler;
         public readonly List<float> RxPending = new(), TxPending = new();
         public int RxCount;
+
+        // La trasmissione in corso con l'audio del programma, per il registro.
+        public volatile bool TxOpen;
+        public int TxAsked, TxBlocks;
+        public long TxSent;
+        public float TxPeak;
+        public string TxShape = "";
+
+        public void StartTx()
+        {
+            // Nessun avanzo della trasmissione precedente.
+            TxPending.Clear();
+            TxResampler = null;
+            TxAsked = 0;
+            TxBlocks = 0;
+            TxSent = 0;
+            TxPeak = 0;
+            TxShape = "";
+            TxOpen = true;
+        }
 
         public void SetRate(int rate)
         {

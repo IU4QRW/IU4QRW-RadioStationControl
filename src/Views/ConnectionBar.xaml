@@ -100,6 +100,13 @@
             <!-- Stazione remota: dove si trova la radio collegata via USB a un altro PC. -->
             <v:StationPicker DataContext="{Binding Station}" Margin="20,6,0,0"
                              Visibility="{Binding DataContext.IsRemoteSelected, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"/>
+            <WrapPanel Margin="20,6,0,0" Visibility="{Binding IsRemoteSelected, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                <ToggleButton Content="{l:T 'Menu audio auto'}" IsChecked="{Binding AutoMenuAudio}" MinWidth="0" Padding="9,0" Height="30"
+                              Visibility="{Binding HasAudioMenu, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
+                              ToolTip="{l:T 'Collegandoti il programma imposta da solo nel menu della radio l\'ingresso di modulazione USB e l\'uscita audio USB (AF), e scollegandoti o chiudendo rimette com\'erano le voci cambiate. Non cambia nulla mentre trasmetti. Spento: il programma controlla soltanto e ti avvisa se qualcosa non va'}"/>
+                <TextBlock Text="{Binding AudioMenuStatus, Mode=OneWay}" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center"
+                           Foreground="{StaticResource WarnBrush}" TextWrapping="Wrap" MaxWidth="620" ToolTip="{Binding AudioMenuStatus, Mode=OneWay}"/>
+            </WrapPanel>
 
             <!-- Rete (cavo LAN): indirizzo, porte e accesso della radio. -->
             <WrapPanel Margin="20,6,0,0" Visibility="{Binding IsLanSelected, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
@@ -121,6 +128,11 @@
                 </StackPanel>
                 <Button Content="{l:T 'Registro'}" Click="NetworkLogClicked" MinWidth="0" Height="30" Padding="9,0"
                         ToolTip="{l:T 'Mostra nel Blocco note i passaggi dell\'ultimo collegamento di rete (senza utente e password)'}"/>
+                <ToggleButton Content="{l:T 'Menu audio auto'}" IsChecked="{Binding AutoMenuAudio}" Margin="10,0,0,0" MinWidth="0" Padding="9,0" Height="30"
+                              Visibility="{Binding HasAudioMenu, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
+                              ToolTip="{l:T 'Collegandoti il programma imposta da solo nel menu della radio l\'ingresso di modulazione dalla rete (LAN), e scollegandoti o chiudendo rimette com\'erano le voci cambiate. Non cambia nulla mentre trasmetti. Spento: il programma controlla soltanto e ti avvisa se qualcosa non va'}"/>
+                <TextBlock Text="{Binding AudioMenuStatus, Mode=OneWay}" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center"
+                           Foreground="{StaticResource WarnBrush}" TextWrapping="Wrap" MaxWidth="620" ToolTip="{Binding AudioMenuStatus, Mode=OneWay}"/>
             </WrapPanel>
 
             <!-- Rotori associati a questa radio: puntamento senza cambiare scheda (solo se ce n'è almeno uno). -->

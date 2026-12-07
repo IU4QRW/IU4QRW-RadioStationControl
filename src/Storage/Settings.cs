@@ -238,6 +238,10 @@ public sealed class RotorSettings : ILinkSettings, IStationAddress, INetworkLink
     public int? ParkDegrees { get; set; }
     /// <summary>Chiudendo il programma il rotore va nella posizione di parcheggio (di base no).</summary>
     public bool ParkOnExit { get; set; }
+    /// <summary>Log4OM comanda questo rotore (l'app risponde al posto di PstRotator); di base no.</summary>
+    public bool Log4OmEnabled { get; set; }
+    /// <summary>La porta UDP per Log4OM; 0 = quella proposta.</summary>
+    public int Log4OmPort { get; set; }
     /// <summary>Gli id delle radio associate a questo rotore: nella loro scheda compare il widget di puntamento.</summary>
     public List<string> RadioIds { get; set; } = new();
     /// <summary>Dove si trova l'antenna di questo rotore, per la mappa: un locator o «latitudine, longitudine».</summary>

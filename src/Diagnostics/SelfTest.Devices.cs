@@ -59,7 +59,7 @@ public static partial class SelfTest
             "indirizzo A4h, 10 W, HF-430 MHz, WFM e DV, timer di trasmissione del suo modello");
         var menu = IcomAudioMenu.For(profile)!;
         Check(Same(menu.Items[0].Code, 0x1A, 0x05, 0x01, 0x18) && menu.Items[0].Wanted == 1 && Same(menu.Items[1].Code, 0x1A, 0x05, 0x01, 0x19) &&
-              Same(menu.Items[2].Code, 0x1A, 0x05, 0x01, 0x09) && Same(menu.LevelCode, 0x1A, 0x05, 0x01, 0x10) &&
+              Same(menu.Items[2].Code, 0x1A, 0x05, 0x01, 0x09) && Same(menu.LevelCode!, 0x1A, 0x05, 0x01, 0x10) &&
               Scales.PortableVolts(75) == 5 && Scales.PortableAmps(121) == 2 && profile.MemoryGroups.Length == 101,
             "menu audio USB, strumenti di alimentazione e 101 gruppi di memorie");
 

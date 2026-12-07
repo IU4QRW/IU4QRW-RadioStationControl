@@ -478,6 +478,12 @@ public sealed partial class RadioViewModel
             Settings.UseRadioAudio = value;
             Raise();
             UpdateMicrophone();
+            // In rete l'ingresso di modulazione cambia con la scelta del microfono: si rimette e si ricontrolla.
+            if (IsLanSelected && LinkState == LinkState.Online)
+            {
+                RestoreAudioMenu();
+                _ = CheckAudioMenuAsync();
+            }
             if (IsOpen)
                 Status = value ? L.T("Audio della radio: altoparlante e microfono della radio, non quelli del PC.")
                     : L.T("Audio del PC: altoparlante e microfono di questo PC.");
