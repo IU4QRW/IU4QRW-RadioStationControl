@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>User manual — version 1.26.0 beta · <a href="manuale-it.html">Italiano</a></p>
+<p>User manual — version 1.26.1 beta · <a href="manuale-it.html">Italiano</a></p>
 
 <nav>
 <strong>Contents</strong>
@@ -102,7 +102,7 @@
 <li><strong>Radio memories</strong>: 100 groups (00–99) of 100 channels (00–99) plus the 144 and 430 call channels, which can be rewritten but not erased. Choose the group and press "Read from radio".</li>
 <li><strong>Tuner</strong>: only with the AH-705 connected.</li>
 <li>The radio does not offer IP+, APF and AFC to a computer: these controls do not appear. The proposed TCI port is <b>40004</b>.</li>
-<li>Commands follow the Icom CI-V manual; they have <strong>not yet been tried on a real IC-705</strong>. Check power and antenna before transmitting.</li>
+<li>Commands follow the Icom CI-V manual and have been tried on a real IC-705. Check power and antenna before transmitting.</li>
 </ul>
 
 <h2 id="ft991a">6. Yaesu FT-991A</h2>
@@ -112,6 +112,7 @@
 <li><strong>Power on / off</strong>: the radio must have DC power. Power off asks for confirmation.</li>
 <li><strong>Automatic PC audio</strong> (remote station): while the base is connected, the station sets the radio menu to take USB audio for the mode in use and restores it afterwards. If the station PC stops abruptly, use “Back to the radio's microphone”.</li>
 <li><strong>Auto audio menu</strong> on the <strong>IC-7300, IC-7300MK2 and IC-9700</strong> over the USB cable ("USB audio from the radio" row; off by default): when you connect, the program sets <em>DATA OFF MOD</em> and <em>DATA MOD</em> = USB and <em>USB AF/IF Output → Output Select</em> = AF, only if they differ and never while you transmit, and when you disconnect, power the radio off or close the program it puts back the items it changed. The CI-V codes come from the Icom manuals, one set per model (on the original IC-7300 the items are <em>ACC/USB Output Select</em> and <em>MOD Input</em>). Not tested with a real radio.</li><li><strong>Auto audio menu</strong> on the FT-991A (radio on your PC, in the "USB audio from the radio" row; off by default): when you connect, the program sets the radio's USB audio input and port in its menu by itself for the mode in use, and when you disconnect, power the radio off or close the program it puts back the items it changed. Applies from the next connection. With the remote station the station does it ("Automatic PC audio" box).</li>
+<li><strong>Filter in data modes</strong>: when WSJT-X or another program (TCI or CAT port) puts the radio in DATA, or changes its band while in DATA, the program turns Narrow off and sets the width to <strong>3000 Hz</strong> (the radio's default would be 500 Hz). Within the same band the width you choose is left alone.</li>
 <li><strong>PTT</strong>: uses the “Standard” port when the radio menu says RTS or DTR, otherwise the CAT command.</li>
 <li><strong>Modulation test</strong>: 4 s of silence and 4 s of tone; listen on another radio. Hum during silence comes from the radio or PC; a clean tone means check your microphone; no tone means the radio is not using USB audio.</li>
 <li>The waterfall shows the received audio (0–4 kHz), not the band spectrum. The S-meter is in S-units (6 dB per unit below S9, then dB over S9) with an approximate calibration; the other meters are a percentage of the radio scale.</li>
@@ -131,9 +132,20 @@
 </ol>
 <p>For digital modes see <a href="#digital">Digital modes</a>. <strong>PTT from programs</strong> allows or forbids transmission from other programs. Real virtual ports and real programs have not been tested yet.</p>
 
-<h2 id="digital">9. Digital modes (WSJT-X, JTDX, MSHV)</h2>
-<p>The third row under the audio of every radio has <strong>Digital modes</strong>, <strong>TCI</strong> (with its port) and <strong>Guide</strong> (the Italian step-by-step PDF). None of this has been tested with real virtual cables, JTDX or MSHV yet: make the first transmissions into a dummy load or at minimum power.</p>
-<h3>WSJT-X: virtual audio cables and a COM port</h3>
+<h2 id="digital">9. Digital modes (WSJT-X Improved, JTDX, MSHV)</h2>
+<p>The third row under the audio of every radio has <strong>Digital modes</strong>, <strong>TCI</strong> (with its port) and <strong>Guide</strong> (the Italian step-by-step PDF). <strong>TCI is the recommended connection</strong>: commands and audio go over one link inside the PC, with no virtual cables and no COM ports.</p>
+<h3>Recommended: TCI</h3>
+<p><strong>Supported program: WSJT-X Improved</strong> (DG2YCB's project on SourceForge); the official WSJT-X has no TCI. Tried with <strong>WSJT-X v3.1.0 improved PLUS</strong> and the FT-991A on the remote station. Real JTDX and MSHV have not been tested yet: make the first transmissions into a dummy load or at minimum power.</p>
+<ol>
+<li>Connect the radio and press <strong>TCI</strong> (default port: IC-9700 40001, IC-7300 and MK2 40002, FT-991A 40003, IC-705 40004). Keep <strong>PTT from programs</strong> on. Do not press Digital modes.</li>
+<li>The radio's DATA MOD must take the audio from where it arrives (USB with a cable at the station, LAN over the network; FT-991A in a station: "Automatic PC audio"). On the FT-991A the filter also goes to 3000 Hz in data modes.</li>
+<li>WSJT-X Improved, Settings, Radio: Rig = <strong>TCI Client RX1</strong>, TCI Server = <code>localhost:port</code>, PTT = CAT, Mode = Data/Pkt, Split = Fake It; press Test CAT. If the Audio tab offers TCI audio, choose it.</li>
+<li>Into a dummy load or at low power, press Tune and keep the ALC low with the Pwr slider.</li>
+<li>JTDX, MSHV: choose the TCI connection, server <code>localhost:port</code>, audio over TCI, PTT through CAT/TCI. Item names vary between versions.</li>
+</ol>
+<p>The TCI server listens on this PC only and refuses web pages. <strong>STOP TX</strong> stops a program's transmission and blocks its PTT until you press Resume; if the program disconnects, the radio goes back to receive; the time limit and the moving-antenna block apply.</p>
+<h3>Alternative for programs without TCI: virtual audio cables and a COM port</h3>
+<p>Only needed with programs that have no TCI, such as the official WSJT-X. Real virtual cables have not been tested yet.</p>
 <ol>
 <li>Install <strong>VB-CABLE A+B</strong> (donationware from VB-Audio, vb-audio.com/Cable): extract the ZIP, run the setup <em>as administrator</em>, press <strong>Install Driver</strong>, restart the PC.</li>
 <li>In Windows keep your real speakers and microphone as default devices (Sound control panel, <code>mmsys.cpl</code>); set the four CABLE devices to 16 bit, 48000 Hz.</li>
@@ -143,12 +155,6 @@
 <li>WSJT-X, Radio: Icom IC-9700 / IC-7300 / IC-705 or Yaesu FT-991, that COM port, 38400, PTT = CAT, Mode = Data/Pkt, Split = Fake It. Audio: Input = CABLE-A Output, Output = CABLE-B Input (mono).</li>
 <li>Adjust levels: about 30 dB on receive with the program's listening volume; on transmit keep ALC at zero with the WSJT-X Pwr slider.</li>
 </ol>
-<h3>JTDX, MSHV and other programs with TCI: no cables, no COM ports</h3>
-<ol>
-<li>Press <strong>TCI</strong> (default port: IC-9700 40001, IC-7300 and MK2 40002, FT-991A 40003, IC-705 40004). Keep <strong>PTT from programs</strong> on. Do not press Digital modes.</li>
-<li>In the digital program choose the TCI radio connection, server <code>localhost:port</code>, enable audio over TCI, PTT through CAT/TCI. Item names vary between versions.</li>
-</ol>
-<p>The TCI server listens on this PC only and refuses web pages. <strong>STOP TX</strong> stops a program's transmission and blocks its PTT until you press Resume; if the program disconnects, the radio goes back to receive; the time limit and the moving-antenna block apply.</p>
 <h2 id="station">10. Remote station</h2>
 <img src="img/en/stazione.png" alt="Remote station window in demo mode">
 <ol>
@@ -176,7 +182,7 @@
 <img src="img/en/rotore.png" alt="Rotator with azimuthal map">
 <p><strong>Go</strong> to a heading (click the map to choose, double-click to go), <strong>Counterclockwise / Clockwise</strong> turn only while held (not over the network), <strong>STOP ROTATOR</strong>, editable preset headings, <strong>Park</strong> only when pressed, or when the program closes if you turn on <strong>Park on close</strong> (off by default; the park position must be set). The program waits for the rotator to arrive. Set end stops in the controller. Enter the antenna position (locator or latitude, longitude) to get the map.</p><p><strong>Associated radios</strong>: in "Associated radios" (left column) tick the radios that use this rotator. A small widget (heading, ◀ 10°, 10° ▶, degrees + Go, locator + Point + Long, STOP) appears on their tab so you can point without changing tabs. If you remove or rename a radio the list follows.</p>
 <p><strong>Point a locator</strong>: type the locator of the station you want to call (for example <code>JN61fv</code>, or latitude and longitude) and press <strong>Point</strong> (or Enter). The program works out the heading from the antenna position (set in the Map section) and sends the rotator; the heading and distance appear under the field. <strong>Long path</strong> uses the opposite heading.</p>
-<p>Network control (RemoteQTH, port 88): the controller asks for no password, so anyone on the same network or VPN can move the antenna; if the network drops, STOP is sent when it returns. Movement has not been tested on a real controller yet.</p>
+<p>Network control (RemoteQTH, port 88): the controller asks for no password, so anyone on the same network or VPN can move the antenna; if the network drops, STOP is sent when it returns. Movement and STOP have been checked on the real rotator.</p>
 
 <h2 id="antenna">12. Ultrabeam antenna (RCU-06)</h2>
 <img src="img/en/antenna.png" alt="Antenna tab in demo mode">
@@ -219,6 +225,7 @@
 
 <h2 id="notes">16. Release notes</h2>
 <p>All versions are <strong>beta</strong> until declared stable.</p>
+<h3>1.26.1 beta</h3><ul><li><strong>Digital modes</strong>: the manual now recommends <strong>TCI</strong>, with <strong>WSJT-X Improved</strong> as the supported program (tried with v3.1.0 improved PLUS).</li><li><strong>FT-991A with WSJT-X</strong> (TCI or CAT port): in data modes the filter goes to 3000 Hz when the mode is chosen and on band changes, instead of the radio's 500 Hz default. Updating the PC running WSJT-X (the base) is enough.</li></ul>
 <h3>1.26.0 beta</h3><ul><li><strong>New radio: Icom IC-705</strong> (USB, Wi-Fi, remote station, simulator): controls, scope, group memories, PC memories, USB audio menu, CAT ports and digital modes, following the CI-V manual. To be tried on a real IC-705. Update the remote station to share it.</li></ul>
 <h3>1.25.2 beta</h3><ul><li><strong>FT-991A radio memories</strong>: reading fixed. The real radio replies with "001" in place of the channel number, and the program discarded those replies ("unrecognised reply"). Every channel now shows frequency, mode, name, tones and repeater, and reading is fast. A 0 Hz clarifier is no longer marked. Update the base and the remote station.</li></ul>
 <h3>1.25.1 beta</h3><ul><li><strong>FT-991A, reading the radio memories</strong> (from the base too): it no longer stops after the first channel when the following ones get no reply; all 117 channels are read and the station waits longer for the replies. Update the remote station too. To be tried on a real radio.</li></ul>

@@ -436,6 +436,40 @@ public static partial class SelfTest
               channelReply.StartsWith("MT001014200000", StringComparison.Ordinal),
             "un programma legge le memorie ma non accende VOX, break-in, CW o voce");
 
+        // Un programma mette la radio in DATA: il filtro «di serie» (500 Hz) diventa 3000 Hz.
+        bool Wide() => radio.Value("SH0") == "17" && radio.Value("NA0") == "0";
+        model.ModeCommand.Execute(model.Modes.First(m => m.Label == "USB"));
+        model.SetFrequency(14_200_000);
+        await Task.Delay(1500);
+        model.Controls.Width.Selected = model.Controls.Width.Options[0];
+        c.Narrow.IsOn = true;
+        await Until(() => radio.Value("NA0") == "1" && radio.Value("SH0") == "00", 3000);
+        model.TciSetMode("digu");
+        await Until(Wide, 4000);
+        var onMode = Wide();
+        await Task.Delay(1500);
+        model.Controls.Width.Selected = model.Controls.Width.Options[16];
+        await Until(() => radio.Value("SH0") == "16", 3000);
+        model.TciSetFrequency(14_080_000);
+        await Task.Delay(1500);
+        var sameBand = radio.Value("SH0") == "16";
+        model.TciSetFrequency(7_074_000);
+        await Until(Wide, 4000);
+        Check(onMode && sameBand && Wide(), "WSJT-X via TCI in DATA: 3000 Hz alla scelta del modo e al cambio banda, non dentro la banda");
+        await Task.Delay(1500);
+        model.Controls.Width.Selected = model.Controls.Width.Options[10];
+        await Until(() => radio.Value("SH0") == "10", 3000);
+        await program.Ask("MD0C;", expectsReply: false);
+        await Until(Wide, 4000);
+        var byPort = Wide();
+        model.ModeCommand.Execute(model.Modes.First(m => m.Label == "USB"));
+        await Task.Delay(1500);
+        model.Controls.Width.Selected = model.Controls.Width.Options[14];
+        await Until(() => radio.Value("SH0") == "14", 3000);
+        model.TciSetFrequency(21_200_000);
+        await Task.Delay(1500);
+        Check(byPort && radio.Value("SH0") == "14", "anche dalla porta CAT; negli altri modi il filtro non si tocca");
+
         c.Vox.IsOn = true;
         await Until(() => radio.Value("VX") == "1", 2000);
         model.PlayVoice(1);

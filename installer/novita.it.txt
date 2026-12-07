@@ -1,1 +1,2 @@
-• Nuova radio: Icom IC-705 (USB, Wi-Fi, stazione remota). Comandi secondo il manuale CI-V, da provare sulla radio vera.
+• FT-991A con WSJT-X (TCI o porta CAT): nei modi dati il filtro va a 3000 Hz invece di 500 Hz. Basta aggiornare la base.
+• Modi digitali: il TCI è il collegamento consigliato, con WSJT-X Improved (manuale e guida aggiornati).

@@ -660,7 +660,12 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
             case ProgramCommand.Write:
                 // Ciò che il programma cambia va riletto subito dall'app.
                 _touched.Clear();
+                // Modo dati, o una banda diversa: dopo, il filtro va riallargato.
+                var widen = command is "MD0C;" or "MD08;" || command.StartsWith("BS", StringComparison.Ordinal) ||
+                            command.StartsWith("FA", StringComparison.Ordinal) &&
+                            long.TryParse(command.AsSpan(2).TrimEnd(';'), out var asked) && BandOf(asked) != BandOf(Frequency);
                 var reply = await link.CatRequestAsync(command);
+                if (widen) _ = WidenDataFilterAsync();
                 return reply is "" or null ? null : reply;
             default:
                 return refused;

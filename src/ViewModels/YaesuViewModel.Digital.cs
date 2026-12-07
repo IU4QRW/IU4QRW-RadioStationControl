@@ -33,9 +33,36 @@ public sealed partial class YaesuViewModel : ITciRadio, IDigitalAudio
 
     public int Drive => (int)Math.Clamp(Math.Round(Power), 0, 100);
 
+    // ---------- Filtro largo nei modi dati chiesti da un programma ----------
+
+    /// <summary>Nei modi dati la larghezza «di serie» della FT-991A è 500 Hz; la voce 17 di «SH0» è 3000 Hz (manuale CAT 1711-D).</summary>
+    private const int DataWidthIndex = 17;
+    private const int DataFilterDelayMs = 600;
+    private int _dataFilterRequest;
+
+    private static string BandOf(long hz) => YaesuCat.Bands.FirstOrDefault(b => hz >= b.Low && hz <= b.High).Name ?? "";
+
+    /// <summary>
+    /// Un programma ha messo la radio in DATA o le ha cambiato banda: poco dopo, se è davvero in DATA, si toglie
+    /// «Stretto» e si mette la larghezza di 3000 Hz. Dentro la stessa banda la scelta dell'operatore resta.
+    /// </summary>
+    private async Task WidenDataFilterAsync()
+    {
+        var request = ++_dataFilterRequest;
+        await Task.Delay(DataFilterDelayMs);
+        if (request != _dataFilterRequest || Link is not { } link || !IsOnline || State.Role is "tune" or "listen") return;
+        // Il modo si chiede alla radio: cambiando banda può richiamarne un altro.
+        if (await link.CatRequestAsync("MD0;") is not ("MD0C;" or "MD08;") || !ReferenceEquals(link, Link)) return;
+        Send("NA0", "NA00;");
+        Send("SH0", YaesuCat.Setting("SH0").Command(DataWidthIndex));
+    }
+
     public void TciSetFrequency(long hz)
     {
-        if (IsOnline && hz != Frequency) SetFrequency(hz);
+        if (!IsOnline || hz == Frequency) return;
+        var newBand = BandOf(hz) != BandOf(Frequency);
+        SetFrequency(hz);
+        if (newBand) _ = WidenDataFilterAsync();
     }
 
     public void TciSetOtherFrequency(long hz)
@@ -53,7 +80,10 @@ public sealed partial class YaesuViewModel : ITciRadio, IDigitalAudio
 
     public void TciSetMode(string mode)
     {
-        if (!IsOnline || mode == TciMode) return;
+        if (!IsOnline) return;
+        // Anche se la radio è già in DATA: il filtro può essere rimasto quello stretto.
+        if (mode is "digu" or "digl") _ = WidenDataFilterAsync();
+        if (mode == TciMode) return;
         char? code = mode switch
         {
             "lsb" => '1', "usb" => '2', "cw" => '3', "am" => '5', "nfm" or "fm" => '4', "digu" => 'C', "digl" => '8', _ => null,

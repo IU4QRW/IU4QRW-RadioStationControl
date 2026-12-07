@@ -93,7 +93,7 @@ public sealed class RadioProfile
         Id = "ic7300",
         Name = "IC-7300MK2",
         Subtitle = "HF · 50 · 70 MHz",
-        // Indirizzo stimato. «Rileva» prova anche 94h.
+        // Dal manuale CI-V dell'IC-7300MK2. «Rileva» prova anche 94h.
         DefaultAddress = 0xB6,
         AlternateAddresses = new byte[] { 0x94 },
         PowerMeterFactor = 0.87,

@@ -38,11 +38,63 @@
 <body>
 
 <h1>Modi digitali con la radio della stazione remota</h1>
-<p class="small">IU4QRW Radio station Control · WSJT-X con VB-CABLE A+B e com0com · JTDX / MSHV con TCI — guida passo per passo (Windows 10 e 11)</p>
+<p class="small">IU4QRW Radio station Control · TCI (consigliato) con WSJT-X Improved, JTDX, MSHV · in alternativa VB-CABLE A+B e com0com — guida passo per passo (Windows 10 e 11)</p>
 
 <div class="box ok"><b>Quale strada scegliere?</b><br>
-• <b>WSJT-X</b>: serve VB-CABLE A+B (audio) e com0com (comandi): seguite i capitoli da 1 a 11.<br>
-• <b>JTDX, MSHV</b> o un altro programma con il supporto <b>TCI</b>: niente cavi né porte COM: andate al capitolo <b>12</b>.</div>
+• <b>TCI, la scelta consigliata</b>: <b>WSJT-X Improved</b>, JTDX, MSHV. Niente cavi virtuali né porte COM: seguite la parte <b>A</b>.<br>
+• <b>VB-CABLE e com0com</b>: solo se il programma non ha il TCI, come il WSJT-X ufficiale: seguite la parte <b>B</b>.</div>
+
+<h2>A. TCI, il collegamento consigliato</h2>
+<p><b>TCI</b> (Transceiver Control Interface, specifica pubblica di Expert Electronics) porta comandi e audio su un unico collegamento dentro il PC: <b>non servono VB-CABLE né com0com</b>.</p>
+<div class="box ok"><b>Programma supportato: WSJT-X Improved</b> (il progetto di DG2YCB, su SourceForge), che ha il TCI; il WSJT-X ufficiale non lo ha. Provato con <b>WSJT-X v3.1.0 improved PLUS</b> e la FT-991A sulla stazione remota.</div>
+<div class="box warn">JTDX e MSHV veri non sono ancora stati provati. Le prime trasmissioni fatele con un carico fittizio o con la potenza al minimo, guardando la radio.</div>
+<h3>A.1 Cosa vi serve</h3>
+<ul class="check">
+<li>La scheda della radio <b>collegata</b>, e la radio si sente. Con la stazione remota: VPN attiva, <b>Accesso completo</b> e «Consenti di trasmettere» per quella radio.</li>
+<li><b>WSJT-X Improved</b> installato sul PC base.</li>
+</ul>
+<h3>A.2 Nel nostro programma</h3>
+<ol>
+<li>Scheda della radio → terza riga: premete <b class="k">TCI</b>. Accanto c'è il <b>numero di porta</b> (di base: IC-9700 <b>40001</b>, IC-7300 e MK2 <b>40002</b>, FT-991A <b>40003</b>, IC-705 <b>40004</b>); annotatelo: <b>porta ______</b>.</li>
+<li>Per poter trasmettere, in basso in <b class="k">Porte CAT ausiliarie</b> deve essere acceso <b class="k">PTT dai programmi</b> (vale anche per TCI; non occorre creare nessuna porta).</li>
+<li>Il menu della radio <b>DATA MOD</b> deve prendere l'audio da dove arriva (tabella nella parte B, capitolo 6). La radio passa in <b>USB-D</b> / <b>DATA-U</b> da sé quando il programma digitale lo chiede; sulla FT-991A il filtro va anche a <b>3000 Hz</b>.</li>
+<li><b>Non</b> premete «Modi digitali»: serve solo per i cavi virtuali. Lasciate l'altoparlante normale, così sentite anche voi.</li>
+</ol>
+<h3>A.3 In WSJT-X Improved (Impostazioni → Radio)</h3>
+<table>
+<tr><th>Voce</th><th>Scegliete</th></tr>
+<tr><td>Rig</td><td><b>TCI Client RX1</b></td></tr>
+<tr><td>Server TCI</td><td><code>localhost:40002</code> (con la <b>vostra</b> porta del passo A.2)</td></tr>
+<tr><td>Metodo PTT</td><td><b>CAT</b></td></tr>
+<tr><td>Modo</td><td><b>Data/Pkt</b></td></tr>
+<tr><td>Operazione in Split</td><td><b>Simula</b> (Fake It)</td></tr>
+</table>
+<ol>
+<li>Premete <b class="k">Test CAT</b>: deve diventare verde. Nel nostro programma la scritta dice <b>«TCI: 1 programma collegato»</b>.</li>
+<li>Nella scheda <b>Audio</b>, se compare la voce per l'audio via TCI, sceglietela per la ricezione e la trasmissione.</li>
+<li>Controllate che la frequenza segua il programma e che le stazioni si decodifichino.</li>
+<li>Con carico fittizio o poca potenza premete <b class="k">Tune</b> e regolate il cursore <b>Pwr</b> di WSJT-X: lo strumento <b>ALC</b> del nostro programma deve muoversi pochissimo.</li>
+</ol>
+<h3>A.4 JTDX, MSHV e altri programmi con TCI</h3>
+<p>Scegliete il collegamento <b>TCI</b>, server <code>localhost:porta</code>, attivate l'<b>audio via TCI</b> e il PTT <b>CAT/TCI</b>. I nomi delle voci cambiano secondo il programma e la versione.</p>
+<h3>Sicurezza di TCI</h3>
+<ul>
+<li>Il server ascolta <b>solo su questo PC</b>: non è raggiungibile dalla rete, e le pagine web del browser vengono rifiutate.</li>
+<li><b>STOP TX</b> ferma la trasmissione e blocca il PTT dei programmi finché premete <b class="k">Riattiva PTT</b>.</li>
+<li>Se il programma digitale si chiude o si scollega, la radio torna in ricezione. Valgono il tempo massimo e il blocco con l'antenna in movimento.</li>
+</ul>
+<h3>Se non si collega</h3>
+<table>
+<tr><th>Problema</th><th>Controllate</th></tr>
+<tr><td>Il programma digitale non trova il server</td><td>Il pulsante TCI è acceso? Stessa porta? Provate <code>127.0.0.1</code> al posto di localhost.</td></tr>
+<tr><td>«La porta è già usata»</td><td>Scrivete un altro numero (per esempio 40010) nel nostro programma e nel programma digitale.</td></tr>
+<tr><td>Non trasmette</td><td>«PTT dai programmi» acceso? Riattiva PTT dopo uno STOP? Accesso completo e «Consenti di trasmettere» nella stazione?</td></tr>
+<tr><td>Trasmette senza audio</td><td>Audio via TCI attivato nel programma digitale? DATA MOD della radio (parte B, capitolo 6)?</td></tr>
+</table>
+
+<h2>B. In alternativa: VB-CABLE A+B e porta CAT</h2>
+<p>Serve solo con i programmi <b>senza TCI</b>, per esempio il WSJT-X ufficiale. È più lungo da preparare: seguite i capitoli da 0 a 11.</p>
+
 
 <div class="box info">
 <b>Cosa otterrete:</b> WSJT-X gira sul vostro PC (la <i>base</i>) e usa la radio che sta nella <i>stazione remota</i>: sente quello che la radio riceve, cambia frequenza e la manda in trasmissione.<br>
@@ -248,40 +300,6 @@ Questa configurazione <b>non è stata ancora provata dall'autore del programma c
 
 <h2>11. Tornare a parlare normalmente</h2>
 <p>Premete di nuovo <b class="k">Modi digitali</b> (o scegliete a mano le vostre casse e il vostro microfono). Quando tornate ai modi digitali basta ripremerlo. Se la radio è in fonia, rimettete il modo senza DATA.</p>
-
-<h2>12. JTDX, MSHV e altri programmi con TCI</h2>
-<p><b>TCI</b> (Transceiver Control Interface, specifica pubblica di Expert Electronics) porta comandi e audio su un unico collegamento dentro il PC: <b>non servono VB-CABLE né com0com</b>. WSJT-X nella versione normale non lo usa.</p>
-<div class="box warn">Il server TCI del programma è stato provato solo con un programma finto che segue la specifica, <b>non ancora con JTDX o MSHV veri</b>. Prime trasmissioni con carico fittizio o potenza minima.</div>
-<h3>12.1 Nel nostro programma</h3>
-<ol>
-<li>Scheda della radio collegata → terza riga: premete <b class="k">TCI</b>. Accanto c'è il <b>numero di porta</b> (di base: IC-9700 <b>40001</b>, IC-7300 e MK2 <b>40002</b>, FT-991A <b>40003</b>); annotatelo: <b>porta ______</b>.</li>
-<li>Per poter trasmettere, in basso in <b class="k">Porte CAT ausiliarie</b> deve essere acceso <b class="k">PTT dai programmi</b> (vale anche per TCI).</li>
-<li>La radio in <b>USB-D</b> (il programma digitale può impostarlo da sé con il modo DIGU) e il menu <b>DATA MOD</b> come nel capitolo 6.</li>
-<li><b>Non</b> premete «Modi digitali»: serve solo per i cavi virtuali. Lasciate l'altoparlante normale, così sentite anche voi.</li>
-</ol>
-<h3>12.2 Nel programma digitale (JTDX, MSHV…)</h3>
-<ol>
-<li>Nelle impostazioni della radio scegliete il collegamento <b>TCI</b> (nei programmi che lo offrono la voce si chiama di solito «TCI», per esempio «TCI Cli»).</li>
-<li>Come indirizzo del server scrivete <code>localhost:40002</code> (con la <b>vostra</b> porta del passo 12.1).</li>
-<li>Attivate l'<b>audio via TCI</b> (in genere una casella tipo «TCI audio»): ricezione e trasmissione.</li>
-<li>PTT: <b>CAT/TCI</b>.</li>
-<li>Collegate: nel nostro programma la scritta dice <b>«TCI: 1 programma collegato»</b> e la frequenza segue il programma digitale.</li>
-</ol>
-<p class="small">I nomi esatti delle voci cambiano secondo la versione del programma digitale.</p>
-<h3>Sicurezza di TCI</h3>
-<ul>
-<li>Il server ascolta <b>solo su questo PC</b>: non è raggiungibile dalla rete, e le pagine web del browser vengono rifiutate.</li>
-<li><b>STOP TX</b> ferma la trasmissione e blocca il PTT dei programmi finché premete <b class="k">Riattiva PTT</b>.</li>
-<li>Se il programma digitale si chiude o si scollega, la radio torna in ricezione. Valgono il tempo massimo e il blocco con l'antenna in movimento.</li>
-</ul>
-<h3>Se non si collega</h3>
-<table>
-<tr><th>Problema</th><th>Controllate</th></tr>
-<tr><td>Il programma digitale non trova il server</td><td>Il pulsante TCI è acceso? Stessa porta? Provate <code>127.0.0.1</code> al posto di localhost.</td></tr>
-<tr><td>«La porta è già usata»</td><td>Scrivete un altro numero (per esempio 40010) nel nostro programma e nel programma digitale.</td></tr>
-<tr><td>Non trasmette</td><td>«PTT dai programmi» acceso? Riattiva PTT dopo uno STOP? Accesso completo e «Consenti di trasmettere» nella stazione?</td></tr>
-<tr><td>Trasmette senza audio</td><td>Audio via TCI attivato nel programma digitale? DATA MOD della radio (capitolo 6)?</td></tr>
-</table>
 
 <p class="small">Nomi e prodotti citati appartengono ai rispettivi proprietari. VB-CABLE è di VB-Audio Software; com0com e WSJT-X sono progetti indipendenti: per condizioni d'uso e licenze fanno fede i loro siti.</p>
 </body>
