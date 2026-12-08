@@ -15,6 +15,7 @@
 !/IU4QRW-RadioStationControl.csproj
 !/IU4QRW-RadioStationControl.slnx
 !/src/
+!/android/
 !/installer/
 !/firmware/
 
@@ -31,6 +32,9 @@ obj/
 *.pdb
 *.msi
 *.zip
+# L'app Android e le chiavi con cui si firma non vanno nell'archivio.
+*.apk
+*.keystore
 
 # Visual Studio e altri editor: preferenze personali e cache.
 .vs/

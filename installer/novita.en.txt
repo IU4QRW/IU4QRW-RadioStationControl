@@ -1,3 +1,2 @@
-• Rotator controlled from Log4OM: the program answers in place of PstRotator (rotator tab, port 12040).
-• TCI: fixed WSJT-X Improved transmit audio and mode changes; with the FT-991A the TX tab says where the audio stops.
-• Icom over the network or through a remote station: DATA MOD menu check and a warning when no power comes out. Updating the base is enough.
+• New Android app "IU4QRW Remoto" (the .apk file here): remote station, Icom radios and rotator over the network, with large buttons.
+• The Windows program is unchanged since 1.27.0.

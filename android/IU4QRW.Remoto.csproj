@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- L'app Android per i soli apparati remoti: stazione remota (VPN), radio Icom in rete, rotore in rete.
+       Riusa il protocollo del programma per Windows (cartella ..\src). Si compila con "Crea app Android.cmd". -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>IU4QRW.Remoto</RootNamespace>
+    <AssemblyName>IU4QRW.Remoto</AssemblyName>
+    <ApplicationId>it.iu4qrw.remoto</ApplicationId>
+    <ApplicationTitle>IU4QRW Remoto</ApplicationTitle>
+    <!-- La versione segue quella del programma per Windows. -->
+    <ApplicationDisplayVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../IU4QRW-RadioStationControl.csproj')), '&lt;Version&gt;([\d.]+)&lt;/Version&gt;').Groups[1].Value)</ApplicationDisplayVersion>
+    <ApplicationVersion>$([System.String]::Copy('$(ApplicationDisplayVersion)').Replace('.', '0'))</ApplicationVersion>
+    <Version>$(ApplicationDisplayVersion)</Version>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <!-- Solo Android: senza questo la compilazione cercherebbe anche i componenti per Windows. -->
+    <UseDefaultPublishRuntimeIdentifier>false</UseDefaultPublishRuntimeIdentifier>
+    <!-- I testi condivisi con Windows usano funzioni che su Android non si chiamano mai (porte seriali, registro). -->
+    <NoWarn>$(NoWarn);CA1416;XA0111</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PathMap>$(MSBuildProjectDirectory)=/progetto/android</PathMap>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\src\Civ\*.cs" Link="Condiviso\Civ\%(Filename)%(Extension)" Exclude="..\src\Civ\Parameters.cs" />
+    <Compile Include="..\src\Net\*.cs" Link="Condiviso\Net\%(Filename)%(Extension)" />
+    <Compile Include="..\src\Antenna\*.cs" Link="Condiviso\Antenna\%(Filename)%(Extension)" />
+    <Compile Include="..\src\Remote\*.cs" Link="Condiviso\Remote\%(Filename)%(Extension)"
+             Exclude="..\src\Remote\StationLinks.Local.cs;..\src\Remote\StationShares.cs;..\src\Remote\StationHost.cs;..\src\Remote\DemoAudio.cs" />
+    <Compile Include="..\src\Geo\Geodesy.cs;..\src\Geo\WorldMap.cs;..\src\Localization\L.cs;..\src\Storage\Devices.cs;..\src\Storage\Settings.cs;..\src\Digital\DigitalSettings.cs;..\src\Audio\Resampler.cs;..\src\Common\AppInfo.cs"
+             Link="Condiviso\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\src\Localization\en.json" LogicalName="lingue/en.json" WithCulture="false" Link="Condiviso\en.json" />
+    <AndroidResource Include="..\src\Assets\icon.png" Link="Resources\drawable\icona.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="10.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>

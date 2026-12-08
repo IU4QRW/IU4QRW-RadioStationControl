@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>Manuale utente — versione 1.27.0 beta · <a href="manual-en.html">English</a></p>
+<p>Manuale utente — versione 1.28.0 beta · <a href="manual-en.html">English</a></p>
 
 <nav>
 <strong>Indice</strong>
@@ -23,7 +23,7 @@
 <li><a href="#memorie">Memorie</a></li>
 <li><a href="#cat">Porte CAT per altri programmi</a></li>
 <li><a href="#digitali">Modi digitali</a></li>
-<li><a href="#stazione">Stazione remota</a></li>
+<li><a href="#stazione">Stazione remota</a> (e <a href="#android">app Android</a>)</li>
 <li><a href="#rotore">Rotore</a></li>
 <li><a href="#antenna">Antenna Ultrabeam</a></li>
 <li><a href="#manopola">Manopola CrowPanel</a></li>
@@ -456,6 +456,19 @@ Questa configurazione <b>non è stata ancora provata dall'autore del programma c
 <li>Se il PC remoto si blocca mentre trasmette, resta solo il tempo massimo della radio: attivalo.</li>
 </ul>
 
+<h3 id="android">App Android «IU4QRW Remoto»</h3>
+<img src="img/it/android.png" alt="App Android: la schermata di una radio" style="max-width:260px">
+<p>Un'app per telefono o tablet (Android 8 o successivo) che comanda <strong>solo apparati remoti</strong>, con tasti grandi. Fuori casa attiva prima la VPN sul telefono.</p>
+<p><strong>Installazione</strong>: copia sul telefono il file <code>IU4QRW-Remoto-…-Android.apk</code> (è nella pagina delle versioni su GitHub, accanto all'installer), aprilo e consenti l'installazione da quella app quando Android lo chiede.</p>
+<p><strong>Aggiungere gli apparati</strong>:</p>
+<ul>
+<li><strong>Stazione remota</strong>: indirizzo, porta, utente e password della stazione, poi <em>Leggi gli apparati</em> e <em>Aggiungi</em>. Vale per FT-991A, radio Icom, rotore e antenna condivisi dalla stazione.</li>
+<li><strong>Radio Icom in rete</strong> (IC-7300MK2, IC-9700, IC-705): indirizzo, porta di controllo, utente e password di rete della radio. La radio accetta un solo collegamento: scollegala prima sul PC.</li>
+<li><strong>Rotore in rete</strong> (controller RemoteQTH): indirizzo e porta.</li>
+</ul>
+<p><strong>Radio</strong>: tocca la frequenza per scriverla, − e + per sintonizzare (il tasto <em>Passo</em> cambia il passo), modi, bande, volume, potenza e le principali regolazioni. <strong>Tieni premuto</strong> il grande tasto in basso per parlare; alzando il dito si torna in ricezione. Si torna in ricezione anche uscendo dall'app, spegnendo lo schermo o dopo 3 minuti. <strong>Rotore</strong>: STOP grande, bussola, direzioni pronte, gradi o locatore; uscendo dalla schermata il rotore si ferma. <strong>Antenna</strong>: bande, ±25 kHz, direzione, ritiro, sempre con conferma.</p>
+<p>Nell'app non ci sono waterfall, memorie e modi digitali. Le password restano sul telefono, cifrate. <strong>Provata solo con apparati simulati</strong>: la prima volta usala con carico fittizio o poca potenza, e con rotore e antenna in vista. Con una radio Icom in rete attiva nella radio il <em>Time-Out Timer</em>: se il telefono perde la rete mentre trasmetti è l'unica sicurezza.</p>
+
 <h2 id="rotore">11. Rotore</h2>
 <img src="img/it/rotore.png" alt="Rotore con la mappa azimutale">
 <p><strong>Vai</strong> a una direzione (clic sulla mappa per sceglierla, doppio clic per andarci), <strong>Antiorario / Orario</strong> girano solo finché tieni premuto (non in rete), <strong>STOP ROTORE</strong>, direzioni preferite modificabili. <strong>Parcheggia</strong> va alla posizione salvata solo quando lo premi, oppure alla chiusura del programma se attivi <strong>Parcheggia alla chiusura</strong> (di base spento; serve la posizione di parcheggio). Il programma aspetta che il rotore arrivi. Fine corsa e zone vietate vanno configurati nel controller.</p>
@@ -521,6 +534,7 @@ Questa configurazione <b>non è stata ancora provata dall'autore del programma c
 
 <h2 id="note">16. Note di rilascio</h2>
 <p>Tutte le versioni sono <strong>beta</strong> finché non vengono dichiarate stabili.</p>
+<h3>1.28.0 beta</h3><ul><li><strong>Nuova app Android «IU4QRW Remoto»</strong> per telefono e tablet, solo apparati remoti: stazione remota (radio, rotore, antenna), radio Icom in rete e rotore in rete, con tasti grandi. Provata con apparati simulati. Il programma per Windows non cambia.</li></ul>
 <h3>1.27.0 beta</h3><ul><li><strong>Rotore da Log4OM</strong>: il programma risponde al posto di PstRotator (scheda del rotore, sezione Log4OM, porta 12040, solo da questo PC). Da provare con Log4OM vero.</li><li><strong>TCI, audio in trasmissione</strong>: corretta la lettura dell'audio mandato da WSJT-X Improved e JTDX; al cambio di modo non risponde più con quello vecchio (WSJT-X segnalava «non è riuscito a impostare la modalità»).</li><li><strong>FT-991A con un programma TCI</strong>: dopo la trasmissione la scheda TX dice se l'audio del programma arriva alla radio. Il PC annota le trasmissioni TCI in <code>%AppData%\DualRigControl\tci-trasmissione.log</code>.</li><li><strong>Radio Icom in rete o tramite la stazione remota</strong>: il programma controlla da dove la radio prende l'audio (DATA MOD) e avvisa se trasmettendo non esce potenza; con <strong>Menu audio auto</strong> lo imposta lui.</li></ul>
 <h3>1.26.1 beta</h3><ul><li><strong>Modi digitali</strong>: nel manuale e nella guida il <strong>TCI</strong> è il collegamento consigliato, con <strong>WSJT-X Improved</strong> come programma supportato (provato con la v3.1.0 improved PLUS).</li><li><strong>FT-991A con WSJT-X</strong> (TCI o porta CAT): nei modi dati il filtro va a 3000 Hz alla scelta del modo e al cambio di banda, invece dei 500 Hz di serie della radio. Basta aggiornare il PC su cui gira WSJT-X (la base).</li></ul>
 <h3>1.26.0 beta</h3><ul><li><strong>Nuova radio: Icom IC-705</strong> (USB, Wi-Fi, stazione remota, simulatore): comandi, scope, memorie a gruppi, memorie sul PC, menu audio USB, porte CAT e modi digitali, secondo il manuale CI-V. Da provare su un IC-705 vero. La stazione remota va aggiornata per condividerlo.</li></ul>

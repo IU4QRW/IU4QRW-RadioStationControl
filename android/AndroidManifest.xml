@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <!-- Il rotore in rete parla HTTP semplice, solo nella rete privata o VPN. Le copie di backup di Android
+       escluderebbero comunque la chiave delle password: i dati dell'app non si copiano. -->
+  <application android:label="IU4QRW Remoto" android:icon="@drawable/icona" android:usesCleartextTraffic="true" android:allowBackup="false" android:enableOnBackInvokedCallback="false" />
+</manifest>

@@ -1,3 +1,2 @@
-• Rotore comandato da Log4OM: il programma risponde al posto di PstRotator (scheda del rotore, porta 12040).
-• TCI: corretti l'audio in trasmissione di WSJT-X Improved e il cambio di modo; con la FT-991A la scheda TX dice dove si ferma l'audio.
-• Icom in rete o tramite stazione remota: controllo del menu DATA MOD e avviso se non esce potenza. Basta aggiornare la base.
+• Nuova app Android «IU4QRW Remoto» (file .apk qui accanto): stazione remota, radio Icom e rotore in rete, con tasti grandi.
+• Il programma per Windows non cambia rispetto alla 1.27.0.

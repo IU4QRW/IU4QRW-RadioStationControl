@@ -25,6 +25,13 @@ modified or redistributed on their own.* (Elenco / list:
 L'installer è creato con **Inno Setup** © Jordan Russell, Martijn Laan (licenza Inno Setup,
 <https://jrsoftware.org/files/is/license.txt>). *The installer is built with Inno Setup.*
 
+## Nell'app Android / In the Android app
+
+| Componente / Component | Licenza / License | Testo / Text |
+|---|---|---|
+| .NET 10 runtime (Mono) e .NET for Android — © .NET Foundation and Contributors | MIT | sotto / below; `licenze/NET-ThirdPartyNotices.txt` |
+| System.IO.Ports 10.0.0, System.Security.Cryptography.ProtectedData 10.0.0 — © Microsoft Corporation | MIT | sotto / below |
+
 ## Dati / Data
 
 | Dati / Data | Licenza / License |
