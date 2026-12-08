@@ -11,10 +11,37 @@ and English.
 > **simulated** equipment: listen first, then test at minimum power into a dummy load with the radio's transmit
 > time limit on, and watch the antenna and rotator.
 
+There is also an **Android app** ("IU4QRW Remoto", in Italian) for phones and tablets, for remote devices only,
+with large buttons.
+
+## Screenshots
+
+The pictures show simulated equipment.
+
+### Windows program
+
+![Main window with the IC-9700 tab](manuale/img/en/principale.png)
+
+| FT-991A | Rotator with azimuthal map |
+|---|---|
+| ![FT-991A tab](manuale/img/en/ft991.png) | ![Rotator tab](manuale/img/en/rotore.png) |
+
+![Ultrabeam antenna tab](manuale/img/en/antenna.png)
+
+### Android app
+
+<p>
+  <img src="manuale/img/it/android-elenco.png" alt="Device list" width="24%">
+  <img src="manuale/img/it/android.png" alt="A radio screen" width="24%">
+  <img src="manuale/img/it/android-rotore.png" alt="Rotator" width="24%">
+  <img src="manuale/img/it/android-antenna.png" alt="Antenna" width="24%">
+</p>
+
 ## Download
 
-Get the `…-Setup.exe` file from the **[Releases](../../releases)** page. Releases marked **Pre-release** are
-**beta** (new, not yet verified); the others are **stable**. By default the program only looks for **stable**
+From the **[Releases](../../releases)** page get `…-Setup.exe` for Windows, or `IU4QRW-Remoto-…-Android.apk` for
+Android 8 or later (open it on the phone and allow the installation; away from home use the VPN). Releases marked
+**Pre-release** are **beta** (new, not yet verified); the others are **stable**. By default the program only looks for **stable**
 versions and just tells you; the **ⓘ Program** window lets you include betas and choose automatic download or
 installation. The installer is not code-signed. .NET is included.
 

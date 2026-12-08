@@ -1,2 +1,2 @@
-• New Android app "IU4QRW Remoto" (the .apk file here): remote station, Icom radios and rotator over the network, with large buttons.
-• The Windows program is unchanged since 1.27.0.
+• First stable version: Windows program and Android app "IU4QRW Remoto".
+• Android app: button to turn the radio off and on. New screenshots in the manual and on the project page.

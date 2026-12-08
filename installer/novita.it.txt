@@ -1,2 +1,2 @@
-• Nuova app Android «IU4QRW Remoto» (file .apk qui accanto): stazione remota, radio Icom e rotore in rete, con tasti grandi.
-• Il programma per Windows non cambia rispetto alla 1.27.0.
+• Prima versione stabile: programma per Windows e app Android «IU4QRW Remoto».
+• App Android: tasto per spegnere e riaccendere la radio. Nuove schermate nel manuale e nella pagina del progetto.

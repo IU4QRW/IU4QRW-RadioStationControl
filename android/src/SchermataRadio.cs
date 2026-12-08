@@ -26,7 +26,7 @@ public sealed class RadioScreen : Screen
 
     private TextView _status = null!, _frequency = null!, _meterText = null!, _notice = null!;
     private ProgressBar _meter = null!;
-    private Button _ptt = null!, _mute = null!, _step = null!, _usbAudio = null!, _powerOn = null!;
+    private Button _ptt = null!, _mute = null!, _step = null!, _usbAudio = null!, _power = null!;
     private LinearLayout _modes = null!, _bands = null!, _controls = null!;
     private readonly List<(int Value, Button Button)> _modeButtons = new();
     private readonly List<(RadioSwitch Switch, Button Button)> _switches = new();
@@ -38,7 +38,7 @@ public sealed class RadioScreen : Screen
     {
         var root = Ui.Column(App);
 
-        var header = new LinearLayout(App) { Orientation = Orientation.Horizontal };
+        var header = new LinearLayout(App) { Orientation = Orientation.Horizontal, BaselineAligned = false };
         header.SetPadding(Ui.Dp(App, 8), Ui.Dp(App, 4), Ui.Dp(App, 8), Ui.Dp(App, 4));
         header.AddView(Ui.Button(App, "‹", App.Home, 56, 26), new LinearLayout.LayoutParams(Ui.Dp(App, 64), ViewGroup.LayoutParams.WrapContent));
         var titles = Ui.Column(App);
@@ -47,6 +47,10 @@ public sealed class RadioScreen : Screen
         _status = Ui.Label(App, _state, 14, Ui.Muted);
         titles.AddView(_status);
         header.AddView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1));
+        // Accendi / Spegni, sempre in alto a destra.
+        _power = Ui.Button(App, "Spegni", TogglePower, 56, 17);
+        _power.Visibility = ViewStates.Gone;
+        header.AddView(_power, new LinearLayout.LayoutParams(Ui.Dp(App, 120), ViewGroup.LayoutParams.WrapContent));
         root.AddView(header);
 
         var body = Ui.Column(App, 8);
@@ -74,9 +78,6 @@ public sealed class RadioScreen : Screen
                 () => (_radio as YaesuSession)?.UseUsbAudio()));
         _usbAudio.Visibility = ViewStates.Gone;
         body.AddView(_usbAudio);
-        _powerOn = Ui.Button(App, "Accendi la radio", () => (_radio as YaesuSession)?.PowerOn());
-        _powerOn.Visibility = ViewStates.Gone;
-        body.AddView(_powerOn);
 
         _step = Ui.Button(App, "", NextStep, 76);
         ShowStep();
@@ -233,6 +234,25 @@ public sealed class RadioScreen : Screen
         _ptt.PerformHapticFeedback(FeedbackConstants.LongPress);
     }
 
+    private void TogglePower()
+    {
+        if (_radio is not { } radio) return;
+        if (radio.CanPowerOn)
+        {
+            radio.PowerOn();
+            App.Message("Accensione richiesta: aspetta qualche secondo.");
+            return;
+        }
+        if (!radio.CanPowerOff) return;
+        App.Ask("Spegnere la radio?",
+            $"{_device.Name} verrà spenta. Per riaccenderla serve che resti alimentata e raggiungibile.", "Spegni", () =>
+            {
+                if (!ReferenceEquals(radio, _radio)) return;
+                Talk(false);
+                radio.PowerOff();
+            });
+    }
+
     public override async void Shown()
     {
         if (_radio != null) return;
@@ -313,8 +333,15 @@ public sealed class RadioScreen : Screen
     {
         var radio = _radio;
         var online = radio?.Online == true;
-        Ui.Set(_status, radio == null ? _state : online ? "Collegato" : _state == "Collegato" ? "La radio non risponde" : _state);
+        Ui.Set(_status, radio == null ? _state : online ? "Collegato"
+            : radio is YaesuSession { PoweringOn: true } ? "Accensione in corso…"
+            : _state != "Collegato" ? _state
+            : radio.CanPowerOn ? "La radio non risponde (spenta?)" : "La radio non risponde");
         _status.SetTextColor(online ? Ui.Ok : Ui.Warn);
+        var canOn = radio?.CanPowerOn == true;
+        _power.Visibility = canOn || radio?.CanPowerOff == true ? ViewStates.Visible : ViewStates.Gone;
+        Ui.Set(_power, canOn ? "Accendi" : "Spegni");
+        Ui.Paint(_power, canOn ? Ui.Accent : Ui.Button_, canOn);
         if (radio == null)
         {
             _meter.Progress = 0;
@@ -332,7 +359,6 @@ public sealed class RadioScreen : Screen
         _notice.Visibility = radio.Notice.Length > 0 ? ViewStates.Visible : ViewStates.Gone;
         var yaesu = radio as YaesuSession;
         _usbAudio.Visibility = yaesu?.CanUseUsbAudio == true ? ViewStates.Visible : ViewStates.Gone;
-        _powerOn.Visibility = yaesu?.CanPowerOn == true ? ViewStates.Visible : ViewStates.Gone;
         foreach (var (value, button) in _modeButtons) Ui.Paint(button, value == radio.Mode ? Ui.Accent : Ui.Button_, value == radio.Mode);
         foreach (var (item, button) in _switches)
         {

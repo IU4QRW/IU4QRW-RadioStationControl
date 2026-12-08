@@ -45,6 +45,12 @@ public interface IRadioSession : IDisposable
     void SendAudio(byte[] pcm);
     bool HasTuner { get; }
     void Tune();
+    /// <summary>La radio è accesa e si ha il comando.</summary>
+    bool CanPowerOff { get; }
+    /// <summary>La radio non risponde (forse è spenta) e si può provare ad accenderla.</summary>
+    bool CanPowerOn { get; }
+    void PowerOff();
+    void PowerOn();
 }
 
 /// <summary>Radio Icom: via CI-V, direttamente in rete o tramite la stazione remota.</summary>
@@ -69,6 +75,10 @@ public sealed class IcomSession : IRadioSession
     private int _preamp, _attenuator, _blanker, _reduction;
     private string _notice = "";
     private int _poll;
+    private long _readyAt;
+
+    /// <summary>Quanti FE precedono l'accensione dal cavo USB (il numero per 115200 baud va bene anche più piano).</summary>
+    private const int WakePreambles = 180;
 
     /// <summary>Il valore del modo in elenco: codice CI-V, con 0x100 per i modi dati.</summary>
     private const int DataFlag = 0x100;
@@ -164,12 +174,17 @@ public sealed class IcomSession : IRadioSession
         if (_lan?.Session.DeclaredCivAddress is { } declared) candidates.Add(declared);
         candidates.Add(_profile.DefaultAddress);
         candidates.AddRange(_profile.AlternateAddresses);
+        var answered = false;
         foreach (var candidate in candidates.Distinct())
         {
             client.RadioAddress = candidate;
-            if (await client.RequestAsync(new byte[] { 0x19, 0x00 }, 900) != null) break;
+            answered = await client.RequestAsync(new byte[] { 0x19, 0x00 }, 900) != null;
+            if (answered) break;
         }
+        // Radio spenta: resta l'indirizzo più probabile, per poterla accendere.
+        if (!answered) client.RadioAddress = candidates[0];
         client.NextPoll = NextPoll;
+        _readyAt = Environment.TickCount64;
         if (_lan != null) await CheckAudioInputAsync(client);
     }
 
@@ -274,6 +289,27 @@ public sealed class IcomSession : IRadioSession
 
     public void Tune() => Command(0x1C, 0x01, 0x02);
 
+    private bool HasControl => _remote?.CanChangeMenus ?? true;
+    public bool CanPowerOff => Online && HasControl;
+    public bool CanPowerOn => !Online && HasControl && _client != null && _readyAt > 0 && Environment.TickCount64 - _readyAt > 2500;
+
+    public void PowerOff()
+    {
+        if (!CanPowerOff) return;
+        SetTransmit(false);
+        Command(0x18, 0x00);
+    }
+
+    public void PowerOn()
+    {
+        if (_client is not { } client) return;
+        // In rete basta il comando; dal cavo USB della stazione serve prima la «sveglia» di FE.
+        if (_lan != null) client.Post(new byte[] { 0x18, 0x01 });
+        else
+            client.WriteRaw(Enumerable.Repeat(CivFrame.Preamble, WakePreambles)
+                .Concat(CivFrame.Build(client.RadioAddress, client.ControllerAddress, new byte[] { 0x18, 0x01 })).ToArray());
+    }
+
     public void Dispose()
     {
         if (_closed) return;
@@ -353,8 +389,17 @@ public sealed class YaesuSession : IRadioSession
     /// <summary>La stazione può mettere l'audio USB nel menu della radio.</summary>
     public bool CanUseUsbAudio => Online && State is { AudioMenuControl: true, CanUseUsbAudio: true } && State.Role is not ("tune" or "listen");
     public void UseUsbAudio() => _link?.Send("audio-usb", value: 1);
-    public bool CanPowerOn => _state is { PowerControl: true, RadioOnline: false, PoweringOn: false };
+    public bool CanPowerOn => _state is { PowerControl: true, RadioOnline: false, PoweringOn: false } && State.Role is not ("tune" or "listen");
+    public bool CanPowerOff => _state is { PowerControl: true, RadioOnline: true, PoweringOn: false } && State.Role is not ("tune" or "listen");
+    public bool PoweringOn => _state?.PoweringOn == true;
     public void PowerOn() => _link?.Send("power", value: 1);
+
+    public void PowerOff()
+    {
+        // Prima in ricezione: la stazione ferma comunque tutto ciò che era partito da qui.
+        SetTransmit(false);
+        _link?.Send("power", value: 0);
+    }
     public int AudioRate => MuLaw.SampleRate;
     public event Action<byte[]>? Audio;
     public event Action<string>? Lost;

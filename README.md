@@ -11,9 +11,40 @@ facoltativa (CrowPanel). In italiano e in inglese.
 > solo con apparati **simulati**: la prima volta ascolta soltanto, poi prova a potenza minima su carico
 > fittizio, con il tempo massimo di trasmissione della radio attivo, e sorveglia antenna e rotore.
 
+C'è anche un'**app Android** («IU4QRW Remoto») per telefono e tablet, che comanda solo gli apparati remoti, con
+tasti grandi.
+
+## Schermate
+
+Le immagini mostrano apparati simulati.
+
+### Programma per Windows
+
+![Finestra principale con la scheda IC-9700](manuale/img/it/principale.png)
+
+| FT-991A | Rotore con la mappa azimutale |
+|---|---|
+| ![Scheda FT-991A](manuale/img/it/ft991.png) | ![Scheda del rotore](manuale/img/it/rotore.png) |
+
+![Scheda dell'antenna Ultrabeam](manuale/img/it/antenna.png)
+
+### App Android
+
+<p>
+  <img src="manuale/img/it/android-elenco.png" alt="Elenco degli apparati" width="24%">
+  <img src="manuale/img/it/android.png" alt="Schermata di una radio" width="24%">
+  <img src="manuale/img/it/android-rotore.png" alt="Rotore" width="24%">
+  <img src="manuale/img/it/android-antenna.png" alt="Antenna" width="24%">
+</p>
+
 ## Scaricare
 
-L'installer è nella pagina **[Releases](../../releases)** del progetto: scarica il file `…-Setup.exe`.
+Dalla pagina **[Releases](../../releases)** del progetto:
+
+* **Windows**: il file `…-Setup.exe`;
+* **Android** (8 o successivo): il file `IU4QRW-Remoto-…-Android.apk`; aprilo sul telefono e consenti
+  l'installazione. Fuori casa serve la VPN.
+
 
 * Le versioni con l'etichetta **Pre-release** sono **beta**: nuove e non ancora verificate.
 * Le versioni senza etichetta sono **stabili** (verificate).
@@ -28,6 +59,9 @@ Il **manuale utente**, con le **note di rilascio**, si apre dal programma con il
 **F1**. È anche qui: [`manuale/manuale-it.html`](manuale/manuale-it.html) (scaricalo e aprilo nel browser).
 
 ## Compilare
+
+L'app Android è nella cartella [`android`](android/) e si compila con `android\Crea app Android.ps1` (servono il
+carico di lavoro .NET «android», Java e l'Android SDK). Il programma per Windows:
 
 1. Apri `IU4QRW-RadioStationControl.slnx` con Visual Studio 2026 (carico di lavoro «Sviluppo di applicazioni
    desktop .NET», .NET 10) e premi **F5**.

@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>User manual — version 1.28.0 beta · <a href="manuale-it.html">Italiano</a></p>
+<p>User manual — version 1.28.1 (stable) · <a href="manuale-it.html">Italiano</a></p>
 
 <nav>
 <strong>Contents</strong>
@@ -181,15 +181,21 @@
 <p>Protections: back to receive after 1.5 s of silence from the base, on link loss, past the time limit, with STOP and when the station closes; VOX cannot be turned on remotely. The link is <strong>not encrypted</strong>: use only a VPN. If the remote PC freezes while transmitting, only the radio's own time limit stops it.</p>
 
 <h3 id="android">Android app "IU4QRW Remoto"</h3>
-<img src="img/it/android.png" alt="Android app: a radio screen (Italian)" style="max-width:260px">
-<p>For phones and tablets (Android 8 or later), <strong>remote devices only</strong>, with large buttons; the app is in Italian. Away from home turn on the VPN on the phone first. Copy <code>IU4QRW-Remoto-…-Android.apk</code> (on the GitHub releases page, next to the installer) to the phone, open it and allow the installation. Add a <strong>remote station</strong> (radios, rotator and antenna it shares), an <strong>Icom radio over the network</strong> (one network connection at a time) or a <strong>network rotator</strong>. Hold the big button to talk; releasing it, leaving the app, turning the screen off or 3 minutes return to receive. No waterfall, memories or digital modes. <strong>Tried with simulated devices only.</strong> With a network Icom, turn on the radio's Time-Out Timer.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start">
+<img src="img/it/android-elenco.png" alt="Android app: the device list (Italian)" style="width:23%;min-width:150px">
+<img src="img/it/android.png" alt="Android app: a radio screen (Italian)" style="width:23%;min-width:150px">
+<img src="img/it/android-rotore.png" alt="Android app: the rotator (Italian)" style="width:23%;min-width:150px">
+<img src="img/it/android-antenna.png" alt="Android app: the antenna (Italian)" style="width:23%;min-width:150px">
+</div>
+<p><em>Device list, radio, rotator and antenna (screens with simulated devices; the app is in Italian).</em></p>
+<p>For phones and tablets (Android 8 or later), <strong>remote devices only</strong>, with large buttons; the app is in Italian. Away from home turn on the VPN on the phone first. Copy <code>IU4QRW-Remoto-…-Android.apk</code> (on the GitHub releases page, next to the installer) to the phone, open it and allow the installation. Add a <strong>remote station</strong> (radios, rotator and antenna it shares), an <strong>Icom radio over the network</strong> (one network connection at a time) or a <strong>network rotator</strong>. Hold the big button to talk; releasing it (<strong>Spegni / Accendi</strong> (off / on) at the top right turns the radio off, with confirmation, or on), leaving the app, turning the screen off or 3 minutes return to receive. No waterfall, memories or digital modes. <strong>The off / on button has been tried with simulated radios only.</strong> With a network Icom, turn on the radio's Time-Out Timer.</p>
 
 <h2 id="rotator">11. Rotator</h2>
 <img src="img/en/rotore.png" alt="Rotator with azimuthal map">
 <p><strong>Go</strong> to a heading (click the map to choose, double-click to go), <strong>Counterclockwise / Clockwise</strong> turn only while held (not over the network), <strong>STOP ROTATOR</strong>, editable preset headings, <strong>Park</strong> only when pressed, or when the program closes if you turn on <strong>Park on close</strong> (off by default; the park position must be set). The program waits for the rotator to arrive. Set end stops in the controller. Enter the antenna position (locator or latitude, longitude) to get the map.</p><p><strong>Associated radios</strong>: in "Associated radios" (left column) tick the radios that use this rotator. A small widget (heading, ◀ 10°, 10° ▶, degrees + Go, locator + Point + Long, STOP) appears on their tab so you can point without changing tabs. If you remove or rename a radio the list follows.</p>
 <p><strong>Point a locator</strong>: type the locator of the station you want to call (for example <code>JN61fv</code>, or latitude and longitude) and press <strong>Point</strong> (or Enter). The program works out the heading from the antenna position (set in the Map section) and sends the rotator; the heading and distance appear under the field. <strong>Long path</strong> uses the opposite heading.</p>
 <p>Network control (RemoteQTH, port 88): the controller asks for no password, so anyone on the same network or VPN can move the antenna; if the network drops, STOP is sent when it returns. Movement and STOP have been checked on the real rotator.</p>
-<p><strong>Control from Log4OM</strong>: this program answers in place of PstRotator. Close PstRotator, press <strong>Control from Log4OM</strong> in the rotator tab (default port <strong>12040</strong>); in Log4OM keep the rotator type <strong>PstRotator</strong>, with its outbound UDP connection set to <code>127.0.0.1</code> and the same port. It accepts azimuth, locator, STOP, park and position requests, from this PC only, and is off until you turn it on. With two rotators, turn it on for the one Log4OM should move. <strong>Not yet tried with the real Log4OM.</strong></p>
+<p><strong>Control from Log4OM</strong>: this program answers in place of PstRotator. Close PstRotator, press <strong>Control from Log4OM</strong> in the rotator tab (default port <strong>12040</strong>); in Log4OM keep the rotator type <strong>PstRotator</strong>, with its outbound UDP connection set to <code>127.0.0.1</code> and the same port. It accepts azimuth, locator, STOP, park and position requests, from this PC only, and is off until you turn it on. With two rotators, turn it on for the one Log4OM should move.</p>
 
 <h2 id="antenna">12. Ultrabeam antenna (RCU-06)</h2>
 <img src="img/en/antenna.png" alt="Antenna tab in demo mode">
@@ -226,12 +232,13 @@
 <tr><td>No Icom USB waterfall</td><td>115200 baud and “Unlink from [REMOTE]”.</td></tr>
 <tr><td>FT-991A transmits without voice</td><td>USB audio menu (section 6), Modulation test, chosen microphone, Windows microphone privacy.</td></tr>
 <tr><td>Cannot reach the remote station</td><td>VPN, station started, same version on both PCs, password, firewall.</td></tr>
-<tr><td>No update found</td><td>If only betas exist, turn on “Beta versions too”.</td></tr>
+<tr><td>No update found</td><td>Beta versions (new, not yet verified) arrive only with “Beta versions too” turned on.</td></tr>
 </table>
 <p>Settings and memories are in <code>%AppData%\DualRigControl</code> and survive uninstalling.</p>
 
 <h2 id="notes">16. Release notes</h2>
-<p>All versions are <strong>beta</strong> until declared stable.</p>
+<p><strong>1.28.1</strong> is the <strong>first stable version</strong>. Versions marked "beta" are new and not yet verified.</p>
+<h3>1.28.1 — first stable version</h3><ul><li><strong>First stable version</strong> of the Windows program and of the Android app.</li><li><strong>Android app</strong>: <strong>off / on</strong> button on the radio screen (Icom and FT-991A). The Windows program is unchanged.</li></ul>
 <h3>1.28.0 beta</h3><ul><li><strong>New Android app "IU4QRW Remoto"</strong> for phones and tablets, remote devices only: remote station (radios, rotator, antenna), Icom radios and rotator over the network, with large buttons. Tried with simulated devices. The Windows program is unchanged.</li></ul>
 <h3>1.27.0 beta</h3><ul><li><strong>Rotator from Log4OM</strong>: the program answers in place of PstRotator (rotator tab, Log4OM section, port 12040, this PC only). Still to be tried with the real Log4OM.</li><li><strong>TCI transmit audio</strong>: fixed how the audio from WSJT-X Improved and JTDX is read; a mode change is no longer answered with the old mode (WSJT-X reported it could not set the mode).</li><li><strong>FT-991A with a TCI program</strong>: after a transmission the TX tab says whether the program's audio reaches the radio. The PC logs TCI transmissions in <code>%AppData%\DualRigControl\tci-trasmissione.log</code>.</li><li><strong>Icom radios over the network or through the remote station</strong>: the program checks where the radio takes its audio from (DATA MOD) and warns when a transmission gives no power; with <strong>Auto audio menu</strong> it sets it.</li></ul>
 <h3>1.26.1 beta</h3><ul><li><strong>Digital modes</strong>: the manual now recommends <strong>TCI</strong>, with <strong>WSJT-X Improved</strong> as the supported program (tried with v3.1.0 improved PLUS).</li><li><strong>FT-991A with WSJT-X</strong> (TCI or CAT port): in data modes the filter goes to 3000 Hz when the mode is chosen and on band changes, instead of the radio's 500 Hz default. Updating the PC running WSJT-X (the base) is enough.</li></ul>
