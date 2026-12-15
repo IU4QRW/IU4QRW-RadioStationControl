@@ -32,7 +32,10 @@ premere né girare, inviato quando il dito si alza. Premendo la manopola il dito
 
 I dati vengono dal repository pubblico di Elecrow (`CrowPanel-1.46inch-HMI-ESP32-Rotary-Display`): stessi GPIO del 1.28"
 (schermo SPI 10/11/3/9/14, tocco I2C 6/7 con reset 13, retroilluminazione 46, encoder 45/42 e pulsante 41, LED 48),
-ma schermo ST77961 da 360×360 (LovyanGFX `Panel_ST77961`, senza inversione, ordine RGB) e otto LED. Il disegno è
+ma schermo da 360×360 (senza inversione, ordine RGB) e otto LED. **Dalla 1.6.1** il firmware ha un pilota proprio
+per questo schermo (`Panel_CrowPanel146` nel sorgente): la sequenza di avvio è quella del progetto di Elecrow, NON
+quella di `Panel_ST77961` della libreria LovyanGFX pubblica (con quella, segnalato il 15/12/2026 su un 1.46" vero,
+lo schermo restava scuro). Il pin 17 va portato alto, come fa Elecrow. Il disegno è
 pensato per 240 punti e per il 1.46" si scala di 1,5 (misure e testi). Elecrow indica per il suo firmware flash DIO
 a 80 MHz: il pacchetto 1.46" si compila così. **Non è stato provato con la scheda vera**: l'encoder, il tocco
 e il disegno sono quelli del 1.28" adattati. Il programma legge il modello dalla riga `K1 BOARD`.
@@ -62,6 +65,10 @@ lettura nel verso opposto si conta nel verso in corso; se anche la successiva è
 che oscilla, lento, veloce, mezzo scatto, avanti e indietro, letture sbagliate di B, inversione senza fermarsi,
 livello di riposo da imparare) e il gesto sullo schermo su un dito finto, e risponde `K1 SELFTEST ok`; lo fa
 anche `--manopola prova`. `--manopola registra` controlla che la registrazione arrivi intera.
+
+**CrowPanel 1.46"** (segnalazione del 15/12/2026): sul pezzo vero uno scatto fisico fa cambiare A **una** volta
+sola, quindi dalla 1.6.2 il firmware compilato per il 1.46" conta **ogni cambio di A** come un passo
+(`EncoderDecoder::pairs = false`); il 1.28" resta a coppie. Le prove di `K1 SELFTEST?` coprono anche questo caso.
 
 La versione 1.0.0 aspettava 4 variazioni per scatto contando anche B; dalla 1.1.0 alla 1.3.0 si contava un passo
 a ogni cambio di A, cioè due per scatto sul pezzo vero.

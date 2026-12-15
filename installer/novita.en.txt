@@ -1,2 +1,1 @@
-• First stable version: Windows program and Android app "IU4QRW Remoto".
-• Android app: button to turn the radio off and on. New screenshots in the manual and on the project page.
+• CrowPanel 1.46" knob: fixed the screen staying dark, and one physical click is now one tuning step (firmware 1.6.2): reinstall the firmware from the Knob window.

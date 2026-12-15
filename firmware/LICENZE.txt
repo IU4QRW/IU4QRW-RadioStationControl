@@ -11,7 +11,8 @@ Il firmware (sorgente: firmware/CrowPanelKnob/CrowPanelKnob.ino) si compila con 
 2. ESP-IDF, di Espressif Systems (incluso nel core Arduino)
    Licenza Apache 2.0 - https://github.com/espressif/esp-idf
 
-3. LovyanGFX 1.3.1 - https://github.com/lovyan03/LovyanGFX
+3. LovyanGFX 1.3.1 (nel firmware per il 1.46" la sequenza di avvio dello schermo e' quella pubblicata da Elecrow
+   nel suo progetto di esempio per quella scheda, con la stessa licenza FreeBSD della libreria) - https://github.com/lovyan03/LovyanGFX
    Si riportano di seguito le licenze del suo file license.txt.
 
 --- Adafruit_ILI9341 ---

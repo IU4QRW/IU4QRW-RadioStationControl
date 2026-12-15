@@ -262,8 +262,8 @@ public static partial class SelfTest
         L.Use(L.Italian);
         Check(oldFirmware == 0 && italian == 1 && LanguageLines("K1 LANG EN") == 1 &&
               KnobProtocol.Language("it") == "K1 LANG IT" && KnobProtocol.Language("en") == "K1 LANG EN" &&
-              FirmwarePackage.Embedded.Version == "1.6.0",
-            "la manopola riceve la lingua del programma (IT o EN) a ogni collegamento, dal firmware 1.5.0; il pacchetto incluso è la 1.6.0");
+              FirmwarePackage.Embedded.Version == "1.6.2",
+            "la manopola riceve la lingua del programma (IT o EN) a ogni collegamento, dal firmware 1.5.0; il pacchetto incluso è la 1.6.2");
 
         // Secondo modello (CrowPanel 1,46"): lo dichiara la manopola stessa e il firmware proposto è quello giusto.
         var package128 = FirmwarePackage.For(KnobModels.CrowPanel128);
@@ -274,7 +274,7 @@ public static partial class SelfTest
         knob.Handle(new KnobEvent(KnobEventKind.Board, Text: "128"));
         var back = knob.Model.Id == "128" && ReferenceEquals(knob.Package(), package128);
         knob.Model = KnobModels.CrowPanel146;
-        var chosen = settings.Model == "146" && knob.BundledVersion == "1.6.0";
+        var chosen = settings.Model == "146" && knob.BundledVersion == "1.6.2";
         knob.Model = KnobModels.CrowPanel128;
         Check(startedWith128 && switched && back && chosen && package128.Version == package146.Version && package128.Parts.Count == 4 && package146.Parts.Count == 4 &&
               !package128.Parts[3].Data.AsSpan().SequenceEqual(package146.Parts[3].Data) &&

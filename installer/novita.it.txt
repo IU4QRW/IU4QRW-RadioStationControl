@@ -1,2 +1,1 @@
-• Prima versione stabile: programma per Windows e app Android «IU4QRW Remoto».
-• App Android: tasto per spegnere e riaccendere la radio. Nuove schermate nel manuale e nella pagina del progetto.
+• Manopola CrowPanel 1.46": corretto lo schermo che restava scuro e ora uno scatto fisico è un passo di sintonia (firmware 1.6.2): reinstalla il firmware dalla finestra Manopola.

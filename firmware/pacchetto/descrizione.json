@@ -1,7 +1,7 @@
 {
     "prodotto":  "CrowPanel 1.28 Rotary - manopola VFO",
     "modello":  "128",
-    "versione":  "1.6.0",
+    "versione":  "1.6.2",
     "chip":  "ESP32-S3",
     "flashByte":  16777216,
     "parti":  [
@@ -26,8 +26,8 @@
                   {
                       "file":  "programma.bin",
                       "indirizzo":  65536,
-                      "byte":  489472,
-                      "sha256":  "4f7c75295df65d7c65d2900b2cae5b6658fa60e141119886060ee90912a840f9"
+                      "byte":  489920,
+                      "sha256":  "0f9dfdbd6bd32564848750e8b4cd8dca6d029eb1e763628c40e59646beab434a"
                   }
               ]
 }

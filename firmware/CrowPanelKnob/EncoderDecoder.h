@@ -57,6 +57,9 @@ struct EncoderDecoder {
   bool restLevel = false;        // livello di A a riposo (imparato)
   uint8_t votes[2] = {0, 0};     // quante volte la manopola si e' fermata con A a 0 e a 1
   int8_t half = 0;               // verso del primo cambio dello scatto in corso (0 = a riposo)
+  // Vero (CrowPanel 1.28"): uno scatto fisico fa cambiare A due volte e si conta a coppie. Falso (CrowPanel
+  // 1.46", segnalato il 15/12/2026): uno scatto fisico fa cambiare A una volta sola, quindi ogni cambio e' un passo.
+  bool pairs = true;
 
   void begin(bool rawA, bool rawB) {
     a.begin(rawA);
@@ -107,6 +110,7 @@ struct EncoderDecoder {
       run = (int8_t)step;
       runLength = 1;
     }
+    if (!pairs) return step;
     // A coppie: il primo cambio lascia il riposo, il secondo lo ritrova.
     if (nowA != restLevel) {
       half = (int8_t)step;
