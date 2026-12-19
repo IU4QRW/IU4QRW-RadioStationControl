@@ -56,6 +56,12 @@ public sealed class RadioProfile
     /// <summary>Con <see cref="LongMemory"/>: dopo il blocco di ricezione c'è quello di trasmissione (IC-705).</summary>
     public bool MemoryHasTransmitSide { get; init; }
     public int FirstMemoryChannel { get; init; } = 1;
+    /// <summary>Con memorie normali (non lunghe): il canale ha un solo blocco di frequenza, senza quello di trasmissione (IC-7760).</summary>
+    public bool MemorySingleSide { get; init; }
+    /// <summary>Scritta dell'attenuatore, quando non è quella solita (20 dB in HF, 10 dB in VHF/UHF).</summary>
+    public string? AttenuatorLabel { get; init; }
+    /// <summary>Tensione e corrente lette con la scala del finale a 48 V dell'IC-7760.</summary>
+    public bool DeckSupply { get; init; }
 
     public ModeDef? Mode(byte code) => Modes.FirstOrDefault(m => m.Code == code);
 
@@ -161,8 +167,47 @@ public sealed class RadioProfile
         Storage.DeviceKind.Ic7300Mk2 => Ic7300(),
         Storage.DeviceKind.Ic7300 => Ic7300Original(),
         Storage.DeviceKind.Ic705 => Ic705(),
+        Storage.DeviceKind.Ic7760 => Ic7760(),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, L.T("Non è una radio Icom.")),
     };
+
+    /// <summary>
+    /// IC-7760 (manuale CI-V Icom): indirizzo B2h, HF e 50 MHz, 200 W, doppio ricevitore (MAIN/SUB come l'IC-9700),
+    /// controller e finale (RF deck) collegati fra loro. Il PC si collega alla presa USB B del controller. Memorie 01–99 più P1 e P2 (canali 100 e 101 come sull'IC-7300),
+    /// con un solo blocco di frequenza e nomi di 10 caratteri (canale di 25 byte). L'accordatore è interno; l'attenuatore
+    /// va a passi di 3 dB (18 dB).
+    /// </summary>
+    public static RadioProfile Ic7760()
+    {
+        var hf = Ic7300();
+        return new RadioProfile
+        {
+            Id = "ic7760",
+            Name = "IC-7760",
+            Subtitle = "HF · 50 MHz · 200 W",
+            DefaultAddress = 0xB2,
+            // In rete il controller si comporta da server remoto Icom (RS-BA1): stesso protocollo delle altre Icom.
+            HasLan = true,
+            Modes = CommonModes,
+            Bands = hf.Bands.Where(b => b.Name != "4").ToArray(),
+            Coverage = new (long, long)[] { (30_000, 60_000_000) },
+            MemoryGroups = new[] { new MemoryGroupDef(L.T("Memorie"), 0) },
+            HasTuner = true,
+            HasDeltaTx = true,
+            HasDualReceiver = true,
+            HasAudioPeakFilter = true,
+            DeckSupply = true,
+            MaximumWatts = 200,
+            MemoryNameLength = 10,
+            MemorySingleSide = true,
+            FirstMemoryChannel = 1,
+            LastMemoryChannel = 101,
+            AttenuatorValue = 0x18,
+            AttenuatorLabel = "18 dB",
+            IpPlusCommand = new byte[] { 0x16, 0x65 },
+            TimeOutTimerCommand = new byte[] { 0x1A, 0x05, 0x00, 0x56 },
+        };
+    }
 
     public static RadioProfile Ic9700() => new()
     {

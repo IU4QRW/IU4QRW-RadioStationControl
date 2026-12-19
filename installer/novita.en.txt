@@ -1,1 +1,1 @@
-• CrowPanel 1.46" knob: fixed the screen staying dark, and one physical click is now one tuning step (firmware 1.6.2): reinstall the firmware from the Knob window.
+• New radio: Icom IC-7760 (USB cable to the controller, network over the controller's LAN cable, remote station, simulator): MAIN/SUB, scope, memories, audio menu, TCI port 40005. To be tried on a real radio. If you share the radio from a remote station, update the station too.

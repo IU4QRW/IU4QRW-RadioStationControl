@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.Json;
 using System.Windows.Threading;
 using DualRigControl.Civ;
+using DualRigControl.Sim;
 using DualRigControl.Storage;
 using DualRigControl.ViewModels;
 
@@ -82,6 +83,78 @@ public static partial class SelfTest
         Check(rows.Count == 4 && rows[0].Label == "144 C1" && rows[0].HasData && radio.MemoryStatus.Contains("non si cancellano", StringComparison.Ordinal),
             "canali di chiamata letti, e non cancellabili");
         radio.Disconnect();
+    }
+
+    private static async Task TestIc7760(Dispatcher dispatcher)
+    {
+        var profile = RadioProfile.Ic7760();
+        Report.AppendLine("IC-7760");
+        var record = new MemoryRecord { Channel = 7, FrequencyHz = 14_074_000, Mode = 1, Filter = 2, DataValue = 1, ToneType = 1, RepeaterTone = 100.0, Name = "Dieci lett" };
+        var command = record.WriteCommand(profile);
+        Check(MemoryRecord.DataLength(profile) == 25 && command.Length == 2 + 2 + 25 && command[2..4] is [0x00, 0x07] &&
+              MemoryRecord.Parse(profile, command) is { Complete: true, Channel: 7, FrequencyHz: 14_074_000, DataValue: 1, ToneType: 1 } back &&
+              back.Name == "Dieci lett" && back.RepeaterTone == 100.0 && back.TransmitBlock == null,
+            "canale di memoria di 25 byte, un solo blocco, nome di 10 caratteri (dal manuale CI-V)");
+        Check(MemoryRecord.Address(profile, 0, 100) is [0x01, 0x00] && profile.ChannelLabel(100) == "P1" && profile.ChannelLabel(101) == "P2",
+            "P1 e P2 sono i canali 01 00 e 01 01");
+        Check(profile.DefaultAddress == 0xB2 && profile.MaxPowerWatts(14_000_000) == 200 && profile.MaxPowerWatts(50_100_000) == 200 &&
+              profile.CanReceive(7_100_000) && profile.CanReceive(50_100_000) && !profile.CanReceive(144_000_000) && profile.HasLan &&
+              profile.HasDualReceiver && Same(profile.TimeOutTimerCommand, 0x1A, 0x05, 0x00, 0x56) && profile.AttenuatorValue == 0x18,
+            "indirizzo B2h, 200 W, HF e 6 m, doppio ricevitore, timer di trasmissione del suo modello");
+        var menu = IcomAudioMenu.For(profile)!;
+        Check(Same(menu.Items[0].Code, 0x1A, 0x05, 0x01, 0x29) && menu.Items[0].Wanted == 1 && menu.Items[0].IsAccepted(4) &&
+              Same(menu.Items[1].Code, 0x1A, 0x05, 0x01, 0x30) && Same(menu.Items[2].Code, 0x1A, 0x05, 0x01, 0x03) &&
+              Same(menu.LevelCode!, 0x1A, 0x05, 0x01, 0x05),
+            "menu audio USB dal manuale CI-V");
+        var lanMenu = IcomAudioMenu.ForNetwork(profile)!;
+        Check(lanMenu.IsNetwork && lanMenu.Items.Count == 2 && Same(lanMenu.Items[0].Code, 0x1A, 0x05, 0x01, 0x29) && lanMenu.Items[0].Wanted == 9 &&
+              Same(lanMenu.Items[1].Code, 0x1A, 0x05, 0x01, 0x30) && lanMenu.Items[0].Describe(9) == "LAN" && Same(lanMenu.LevelCode!, 0x1A, 0x05, 0x01, 0x28),
+            "menu audio di rete: ingresso LAN = 9, livello «LAN MOD»");
+        Check(Math.Abs(Scales.DeckVolts(151) - 44) < 0.01 && Math.Abs(Scales.DeckVolts(211) - 52) < 0.01 &&
+              Math.Abs(Scales.DeckAmps(77) - 5) < 0.01 && Math.Abs(Scales.DeckAmps(165) - 10) < 0.01,
+            "scale di tensione e corrente del finale");
+
+        var app = new AppSettings();
+        var device = DeviceCatalog.Create(DeviceKind.Ic7760, new List<DeviceSettings>());
+        using var radio = new RadioViewModel(profile, device.Radio!, app, dispatcher, device);
+        radio.Confirm = (_, _) => true;
+        radio.Connect();
+        await Until(() => radio.LinkState == LinkState.Online, 4000);
+        Check(DeviceCatalog.IsIcom(DeviceKind.Ic7760) && DeviceCatalog.Info(DeviceKind.Ic7760).DataKey == "ic7760" &&
+              radio.LinkState == LinkState.Online && radio.IpPlus != null && radio.HasTuner && radio.HasDualReceiver &&
+              radio.Ports.Any(p => p.Port == RadioViewModel.LanPort) && radio.Attenuator.Options[1].Label == "18 dB",
+            "si aggiunge come le altre Icom, con MAIN/SUB e attenuatore da 18 dB");
+        await TestRadio(radio, 14_250_000, 50);
+        radio.Tune(7_100_000);
+        await Task.Delay(600);
+        radio.ReceiverCommand.Execute("1");
+        await Task.Delay(800);
+        radio.Tune(3_700_000);
+        await Task.Delay(800);
+        radio.ReceiverCommand.Execute("0");
+        await Task.Delay(1200);
+        Check(radio.Frequency == 7_100_000 && radio.RfPower.Display.Contains(" W", StringComparison.Ordinal) && radio.BandText.Contains("40", StringComparison.Ordinal),
+            "MAIN e SUB tengono ognuno la sua frequenza");
+        radio.Disconnect();
+
+        // Collegamento di rete con un controller finto (stesso protocollo delle altre Icom).
+        using var server = new FakeLanRadio(profile, "operatore", "Segreta-123");
+        using var lanRadio = new RadioViewModel(profile, new RadioSettings(), app, dispatcher);
+        lanRadio.Confirm = (_, _) => true;
+        lanRadio.AudioEnabled = false;
+        lanRadio.Settings.Port = RadioViewModel.LanPort;
+        lanRadio.Settings.NetHost = "127.0.0.1";
+        lanRadio.Settings.NetPort = server.ControlPort;
+        lanRadio.Settings.NetUser = "operatore";
+        lanRadio.SetNetPassword("Segreta-123");
+        lanRadio.Connect();
+        await Until(() => lanRadio.LinkState == LinkState.Online, 15000);
+        await Task.Delay(1500);
+        lanRadio.Tune(14_195_000);
+        await Task.Delay(1500);
+        Check(lanRadio.LinkState == LinkState.Online && lanRadio.Frequency == 14_195_000 && lanRadio.HelpText.Contains("Network Control", StringComparison.Ordinal),
+            "IC-7760 in rete: collegata, sintonia e guida di rete");
+        lanRadio.Disconnect();
     }
 
     private static async Task TestDevices(Dispatcher dispatcher)

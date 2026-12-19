@@ -108,7 +108,7 @@ public sealed partial class RadioViewModel
             ? Choice(L.T("Preamplificatore"), new byte[] { 0x16, 0x02 }, new Option("OFF", 0), new Option("ON", 1))
             : Choice(L.T("Preamplificatore"), new byte[] { 0x16, 0x02 }, new Option("OFF", 0), new Option("AMP 1", 1), new Option("AMP 2", 2));
         Attenuator = Choice(L.T("Attenuatore"), new byte[] { 0x11 },
-            new Option("OFF", 0), new Option(Profile.IsVhfUhf ? "10 dB" : "20 dB", Profile.AttenuatorValue));
+            new Option("OFF", 0), new Option(Profile.AttenuatorLabel ?? (Profile.IsVhfUhf ? "10 dB" : "20 dB"), Profile.AttenuatorValue));
         Agc = Choice("AGC", new byte[] { 0x16, 0x12 }, new Option("FAST", 1), new Option("MID", 2), new Option("SLOW", 3));
         Agc.SetDefault(2);
         AgcTime = Add(new StepParam(L.T("Costante AGC"), new byte[] { 0x1A, 0x04 }, 6, 13, i => Scales.AgcTime(i, ModeName)));

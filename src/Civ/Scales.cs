@@ -57,6 +57,10 @@ public static class Scales
     public static double PortableVolts(int raw) => Interpolate(raw, (0, 0), (75, 5), (241, 16));
     public static double PortableAmps(int raw) => Interpolate(raw, (0, 0), (121, 2), (241, 4));
 
+    // IC-7760: finale a 48 V, scale dal suo manuale CI-V (Vd 0 V, 151 = 44 V, 211 = 52 V; Id 0 A, 77 = 5 A, 165 = 10 A, 241 = 15 A).
+    public static double DeckVolts(int raw) => Interpolate(raw, (0, 0), (151, 44), (211, 52), (255, 60));
+    public static double DeckAmps(int raw) => Interpolate(raw, (0, 0), (77, 5), (165, 10), (241, 15), (255, 16));
+
     public static double CwPitchHz(int raw) => 300 + raw * 600 / 255.0;
 
     public static double KeySpeedWpm(int raw) => 6 + raw * 42 / 255.0;

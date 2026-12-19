@@ -9,6 +9,7 @@ namespace DualRigControl.Civ;
 ///   IC-9700 (64 byte): split | freq[5] modo filtro dati duplex+tono dsql tono[3] tsql[3] dtcs[3]
 ///                      codice-DV offset[3] UR[8] R1[8] R2[8] | nome[16]
 ///   IC-705 (111 byte): come il 9700 ma con un secondo blocco di 47 byte per la trasmissione.
+///   IC-7760 (25 byte): selezione | freq[5] modo filtro dati+tono tono[3] tsql[3] | nome[10], un solo blocco.
 /// </summary>
 public sealed record MemoryRecord
 {
@@ -52,7 +53,7 @@ public sealed record MemoryRecord
     public static int DataLength(RadioProfile profile) =>
         profile.LongMemory
             ? 1 + LongSideLength * (profile.MemoryHasTransmitSide ? 2 : 1) + profile.MemoryNameLength
-            : 1 + 2 * SideLength7300 + profile.MemoryNameLength;
+            : 1 + (profile.MemorySingleSide ? 1 : 2) * SideLength7300 + profile.MemoryNameLength;
 
     /// <summary>Indirizzo del canale: [gruppo di 1 o 2 byte] + numero canale in BCD.</summary>
     public static byte[] Address(RadioProfile profile, int group, int channel)
@@ -120,7 +121,7 @@ public sealed record MemoryRecord
                 ToneType = data[8] & 0x0F,
                 RepeaterTone = CivBcd.DecodeTone(data.Slice(9, 3)),
                 SquelchTone = CivBcd.DecodeTone(data.Slice(12, 3)),
-                TransmitBlock = data.Slice(1 + SideLength7300, SideLength7300).ToArray(),
+                TransmitBlock = profile.MemorySingleSide ? null : data.Slice(1 + SideLength7300, SideLength7300).ToArray(),
                 Name = name,
             };
         }
@@ -176,7 +177,7 @@ public sealed record MemoryRecord
         var data = new List<byte> { SplitSelect };
         data.AddRange(side);
         // IC-7300 e IC-705 hanno un secondo blocco per la frequenza di trasmissione.
-        if (!profile.LongMemory || profile.MemoryHasTransmitSide)
+        if (profile.LongMemory ? profile.MemoryHasTransmitSide : !profile.MemorySingleSide)
             data.AddRange(TransmitBlock != null && TransmitBlock.Length == side.Count ? TransmitBlock : side);
         data.AddRange(Fixed(Name, profile.MemoryNameLength));
         return data.ToArray();

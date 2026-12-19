@@ -1,1 +1,1 @@
-• Manopola CrowPanel 1.46": corretto lo schermo che restava scuro e ora uno scatto fisico è un passo di sintonia (firmware 1.6.2): reinstalla il firmware dalla finestra Manopola.
+• Nuova radio: Icom IC-7760 (cavo USB sul controller, rete via cavo LAN del controller, stazione remota, simulatore): MAIN/SUB, scope, memorie, menu audio, TCI porta 40005. Da provare su una radio vera. Se condividi la radio da una stazione remota, aggiorna anche la stazione.

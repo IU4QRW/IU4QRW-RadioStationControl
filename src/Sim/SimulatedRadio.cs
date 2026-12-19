@@ -68,7 +68,14 @@ public sealed class SimulatedRadio : ICivTransport
                 new Band { Vfos = new[] { V(144_300_000, 0x01), V(145_500_000, 0x05) } },
                 new Band { Vfos = new[] { V(432_200_000, 0x01), V(433_500_000, 0x05) } },
             }
-            : new[] { new Band { Vfos = new[] { V(14_074_000, 0x01, 1), V(7_100_000, 0x00) } } };
+            : profile.HasDualReceiver
+                // IC-7760: MAIN e SUB, ognuno con i suoi VFO A e B.
+                ? new[]
+                {
+                    new Band { Vfos = new[] { V(14_074_000, 0x01, 1), V(7_100_000, 0x00) } },
+                    new Band { Vfos = new[] { V(7_030_000, 0x03), V(3_573_000, 0x01) } },
+                }
+                : new[] { new Band { Vfos = new[] { V(14_074_000, 0x01, 1), V(7_100_000, 0x00) } } };
         // L'IC-705 parte dal gruppo di memorie 00.
         if (profile.FirstMemoryChannel == 0) (_bands[0].MemoryGroup, _bands[0].MemoryChannel) = (0, 0);
         _scopeSpan[0] = profile.IsVhfUhf ? 50_000 : 10_000;
@@ -544,8 +551,8 @@ public sealed class SimulatedRadio : ICivTransport
             0x12 => _transmitting ? 18 + _random.Next(6) : 0,
             0x13 => _transmitting ? (int)(80 * wave) : 0,
             0x14 => _transmitting && _values["16 44"][0] != 0 ? (int)(120 * wave) : 0,
-            0x15 => (_profile.PortableSupply ? 205 : 163) + _random.Next(3),
-            0x16 => _transmitting ? (int)(30 + power / 255.0 * (_profile.PortableSupply ? 80 : 160) * wave) : 14,
+            0x15 => (_profile.PortableSupply ? 205 : _profile.DeckSupply ? 151 : 163) + _random.Next(3),
+            0x16 => _transmitting ? (int)(30 + power / 255.0 * (_profile.PortableSupply ? 80 : _profile.DeckSupply ? 130 : 160) * wave) : 14,
             _ => 0,
         };
         return CivBcd.EncodeLevel(Math.Clamp(raw, 0, 255));

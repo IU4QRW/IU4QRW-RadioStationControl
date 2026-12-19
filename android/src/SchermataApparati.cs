@@ -176,7 +176,7 @@ public sealed class LanSetupScreen : SetupScreen
     protected override void Fill(LinearLayout column)
     {
         column.AddView(Ui.Label(App, "La radio accetta un solo collegamento di rete: scollegala sul PC prima di usarla qui.", 15, Ui.Warn));
-        var kinds = new[] { (DeviceKind.Ic7300Mk2, "IC-7300MK2"), (DeviceKind.Ic9700, "IC-9700"), (DeviceKind.Ic705, "IC-705") };
+        var kinds = new[] { (DeviceKind.Ic7300Mk2, "IC-7300MK2"), (DeviceKind.Ic9700, "IC-9700"), (DeviceKind.Ic705, "IC-705"), (DeviceKind.Ic7760, "IC-7760") };
         var buttons = new List<Button>();
         void Choose(DeviceKind kind)
         {

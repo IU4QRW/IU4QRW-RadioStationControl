@@ -602,8 +602,8 @@ public sealed partial class RadioViewModel
     public string AlcText => IsTransmitting ? $"{Math.Round(Scales.AlcPercent(_alcRaw))}%" : "—";
     public double CompValue => Math.Clamp(_compRaw / 241.0, 0, 1);
     public string CompText => IsTransmitting ? $"{Math.Round(Scales.CompDb(_compRaw))} dB" : "—";
-    public string VoltageText => _vdRaw == 0 ? "— V" : $"{(Profile.PortableSupply ? Scales.PortableVolts(_vdRaw) : Scales.Volts(_vdRaw)):0.0} V";
-    public string CurrentText => _idRaw == 0 ? "— A" : $"{(Profile.PortableSupply ? Scales.PortableAmps(_idRaw) : Scales.Amps(_idRaw)):0.0} A";
+    public string VoltageText => _vdRaw == 0 ? "— V" : $"{(Profile.PortableSupply ? Scales.PortableVolts(_vdRaw) : Profile.DeckSupply ? Scales.DeckVolts(_vdRaw) : Scales.Volts(_vdRaw)):0.0} V";
+    public string CurrentText => _idRaw == 0 ? "— A" : $"{(Profile.PortableSupply ? Scales.PortableAmps(_idRaw) : Profile.DeckSupply ? Scales.DeckAmps(_idRaw) : Scales.Amps(_idRaw)):0.0} A";
 
     private void UpdateMainMeter()
     {

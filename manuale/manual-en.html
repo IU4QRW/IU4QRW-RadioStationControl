@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>User manual — version 1.28.2 (stable) · <a href="manuale-it.html">Italiano</a></p>
+<p>User manual — version 1.29.0 (beta) · <a href="manuale-it.html">Italiano</a></p>
 
 <nav>
 <strong>Contents</strong>
@@ -74,6 +74,7 @@
 <tr><td>IC-9700, IC-7300MK2</td><td>COM port (USB), network (LAN cable), remote station, simulator</td></tr>
 <tr><td>IC-7300</td><td>COM port (USB), remote station, simulator (not tested on a real radio)</td></tr>
 <tr><td>IC-705</td><td>COM port (USB), Wi-Fi network, remote station, simulator</td></tr>
+<tr><td>IC-7760</td><td>COM port (controller USB), network (controller LAN cable), remote station, simulator</td></tr>
 <tr><td>FT-991A</td><td>COM port on this PC, remote station, simulated</td></tr>
 <tr><td>Ultrabeam antenna</td><td>COM port, remote station, simulated</td></tr>
 <tr><td>Rotator</td><td>COM port (GS-232), network (RemoteQTH controller), remote station, simulated</td></tr>
@@ -82,10 +83,10 @@
 
 <h2 id="icom">5. Icom radios</h2>
 <h3>USB</h3>
-<p><em>Radio settings</em>: on Icom radios the program <strong>never changes</strong> the menu unless you turn on "Auto audio menu" (IC-7300, IC-7300MK2, IC-9700 and IC-705 over the USB cable only, see below); the other settings below must be made by hand. The <strong>?</strong> button lists them. On the FT-991A too the program can manage the audio menu (see "Auto audio menu").</p>
+<p><em>Radio settings</em>: on Icom radios the program <strong>never changes</strong> the menu unless you turn on "Auto audio menu" (IC-7300, IC-7300MK2, IC-9700, IC-705 and IC-7760 over the USB cable only, see below); the other settings below must be made by hand. The <strong>?</strong> button lists them. On the FT-991A too the program can manage the audio menu (see "Auto audio menu").</p>
 <p>On the radio: <em>CI-V USB Port</em> = <em>Unlink from [REMOTE]</em>, <em>CI-V USB Baud Rate</em> = 115200, <em>CI-V Transceive</em> = ON, <em>USB SEND/Keying</em> = OFF. Press <strong>Detect</strong>, or choose the COM port and press <strong>Connect</strong>. The <strong>?</strong> button lists the settings.</p>
-<p><strong>PC audio over the USB cable</strong>: the radio shows Windows a sound device ("USB Audio CODEC"). In the <strong>USB audio from the radio</strong> row choose the input device (what the radio receives) and the output device (the voice towards the radio), then connect: you listen to the radio on the speaker chosen above, and when you transmit from here (program PTT or VOX) the PC microphone voice goes to the radio. On the radio, <em>MENU → SET → Connectors → MOD Input</em>: <em>DATA OFF MOD</em> = USB (for data modes, <em>DATA MOD</em> = USB) and <em>USB AF/IF Output → Output Select</em> = AF. With the IC-7300, IC-7300MK2, IC-9700 and IC-705 the program <strong>checks</strong> these three items by itself as soon as the radio answers and, if one is wrong, says so next to the audio sliders (with the USB output level at zero it tells you to raise it); with <strong>Auto audio menu</strong> it sets them. Adjust levels with the sliders and with the radio's <em>USB AF Output Level</em> and <em>USB MOD Level</em> (check the names in its manual). With two radios or several USB devices the devices are all called "USB Audio CODEC" with a number: choose the right one once, the program remembers it. Not tested with a real radio.</p>
-<p><strong>Audio menu check over the network and through the remote station</strong>: as soon as the radio answers, the program reads where it takes the transmit audio from. Over the network (IC-7300MK2, IC-9700, IC-705) <em>DATA OFF MOD</em> and <em>DATA MOD</em> must be <strong>LAN</strong> (WLAN on the IC-705); through the remote station, where the radio is on a cable, <strong>USB</strong>. If not, it says so in the connection rows; with <strong>Auto audio menu</strong> it sets it and puts it back when you disconnect (remotely only if you control the radio). If a digital program (TCI) keys the radio and no power comes out, the bottom line says what to check.</p>
+<p><strong>PC audio over the USB cable</strong>: the radio shows Windows a sound device ("USB Audio CODEC"). In the <strong>USB audio from the radio</strong> row choose the input device (what the radio receives) and the output device (the voice towards the radio), then connect: you listen to the radio on the speaker chosen above, and when you transmit from here (program PTT or VOX) the PC microphone voice goes to the radio. On the radio, <em>MENU → SET → Connectors → MOD Input</em>: <em>DATA OFF MOD</em> = USB (for data modes, <em>DATA MOD</em> = USB) and <em>USB AF/IF Output → Output Select</em> = AF. With the IC-7300, IC-7300MK2, IC-9700, IC-705 and IC-7760 the program <strong>checks</strong> these three items by itself as soon as the radio answers and, if one is wrong, says so next to the audio sliders (with the USB output level at zero it tells you to raise it); with <strong>Auto audio menu</strong> it sets them. Adjust levels with the sliders and with the radio's <em>USB AF Output Level</em> and <em>USB MOD Level</em> (check the names in its manual). With two radios or several USB devices the devices are all called "USB Audio CODEC" with a number: choose the right one once, the program remembers it. Not tested with a real radio.</p>
+<p><strong>Audio menu check over the network and through the remote station</strong>: as soon as the radio answers, the program reads where it takes the transmit audio from. Over the network (IC-7300MK2, IC-9700, IC-705, IC-7760) <em>DATA OFF MOD</em> and <em>DATA MOD</em> must be <strong>LAN</strong> (WLAN on the IC-705); through the remote station, where the radio is on a cable, <strong>USB</strong>. If not, it says so in the connection rows; with <strong>Auto audio menu</strong> it sets it and puts it back when you disconnect (remotely only if you control the radio). If a digital program (TCI) keys the radio and no power comes out, the bottom line says what to check.</p>
 <h3>Network (LAN cable)</h3>
 <ol>
 <li>MENU → SET → Network: fixed IP address, <em>Network Control</em> ON, create <em>Network User1</em>; note the three ports (usually 50001–50003).</li>
@@ -104,6 +105,15 @@
 <li><strong>Tuner</strong>: only with the AH-705 connected.</li>
 <li>The radio does not offer IP+, APF and AFC to a computer: these controls do not appear. The proposed TCI port is <b>40004</b>.</li>
 <li>Commands follow the Icom CI-V manual and have been tried on a real IC-705. Check power and antenna before transmitting.</li>
+</ul>
+
+<h3>IC-7760</h3>
+<p>Add it from <strong>Devices</strong>: CI-V address <strong>B2h</strong>, HF and 50 MHz, <strong>200 W</strong>, two receivers (<strong>MAIN</strong> and <strong>SUB</strong>, as on the IC-9700). The USB cable goes into the <strong>[USB B]</strong> socket of the <em>controller</em> (not the RF deck): Windows shows two virtual COM ports and <strong>Detect</strong> finds the CI-V one. The controller and the RF deck must already be connected and paired. The radio settings are those under "USB"; for USB audio: <em>MOD Input → DATA OFF MOD</em> and <em>DATA1 MOD</em> = USB, <em>USB AF/IF Output → Output Select</em> = AF.</p>
+<ul>
+<li><strong>Radio memories</strong>: channels 001–099 plus P1 and P2 (the scan edges); a single group, 10-character names, one frequency block only (the memory has no split).</li>
+<li><strong>Over the network</strong> (controller LAN cable): on the controller <em>MENU → SET → Network → Remote Settings</em>, <em>Network Control</em> ON, create <em>Network User1</em> (name and password, the password at least 8 characters) and note the three UDP ports (control, serial, audio); then <em>MOD Input</em>: <em>DATA OFF MOD</em> = LAN (for digital modes also <em>DATA1 MOD</em> = LAN). In the program: Port = <strong>Network (LAN cable)</strong>, address, ports, user and password. Icom's manuals do not describe the network packets: the program uses the same protocol as the other Icom radios (the controller accepts RS-BA1). <strong>Not tested on a real radio.</strong></li>
+<li>Meters: power up to 200 W, deck voltage and current with the scales of its CI-V manual; 18 dB attenuator; built-in tuner; the proposed TCI port is <b>40005</b>.</li>
+<li><strong>Not tested on a real radio</strong>: commands follow the Icom CI-V manual. Check power and antenna before transmitting.</li>
 </ul>
 
 <h2 id="ft991a">6. Yaesu FT-991A</h2>
@@ -138,7 +148,7 @@
 <h3>Recommended: TCI</h3>
 <p><strong>Supported program: WSJT-X Improved</strong> (DG2YCB's project on SourceForge); the official WSJT-X has no TCI. Tried with <strong>WSJT-X v3.1.0 improved PLUS</strong> and the FT-991A on the remote station. Real JTDX and MSHV have not been tested yet: make the first transmissions into a dummy load or at minimum power.</p>
 <ol>
-<li>Connect the radio and press <strong>TCI</strong> (default port: IC-9700 40001, IC-7300 and MK2 40002, FT-991A 40003, IC-705 40004). Keep <strong>PTT from programs</strong> on. Do not press Digital modes.</li>
+<li>Connect the radio and press <strong>TCI</strong> (default port: IC-9700 40001, IC-7300 and MK2 40002, FT-991A 40003, IC-705 40004, IC-7760 40005). Keep <strong>PTT from programs</strong> on. Do not press Digital modes.</li>
 <li>The radio's DATA MOD must take the audio from where it arrives (USB with a cable at the station, LAN over the network; FT-991A in a station: "Automatic PC audio"). On the FT-991A the filter also goes to 3000 Hz in data modes.</li>
 <li>WSJT-X Improved, Settings, Radio: Rig = <strong>TCI Client RX1</strong>, TCI Server = <code>localhost:port</code>, PTT = CAT, Mode = Data/Pkt, Split = Fake It; press Test CAT. If the Audio tab offers TCI audio, choose it.</li>
 <li>Into a dummy load or at low power, press Tune and keep the ALC low with the Pwr slider.</li>
@@ -238,6 +248,8 @@
 
 <h2 id="notes">16. Release notes</h2>
 <p><strong>1.28.1</strong> is the <strong>first stable version</strong>. Versions marked "beta" are new and not yet verified.</p>
+<h3>1.29.0 — new radio: Icom IC-7760</h3><ul><li><strong>New radio: Icom IC-7760</strong> (controller COM port, remote station, simulator): controls, MAIN/SUB, scope, memories 001–099 with P1 and P2, PC memories, USB audio menu, CAT ports and digital modes (TCI port 40005), following the CI-V manual. Direct network connection (controller LAN cable) too. To be tried on a real IC-7760. Update the remote station to share it.</li></ul>
+
 <h3>1.28.2 — 1.46" knob</h3><ul><li><strong>CrowPanel 1.46" knob</strong>: the screen stayed dark after installing the firmware. Fixed (firmware 1.6.2, with Elecrow's screen start-up sequence). Also, on the 1.46" <strong>one physical click is one tuning step</strong> (it used to take two). Press <strong>Install firmware</strong> again. The 1.28" is unchanged.</li></ul>
 <h3>1.28.1 — first stable version</h3><ul><li><strong>First stable version</strong> of the Windows program and of the Android app.</li><li><strong>Android app</strong>: <strong>off / on</strong> button on the radio screen (Icom and FT-991A). The Windows program is unchanged.</li></ul>
 <h3>1.28.0 beta</h3><ul><li><strong>New Android app "IU4QRW Remoto"</strong> for phones and tablets, remote devices only: remote station (radios, rotator, antenna), Icom radios and rotator over the network, with large buttons. Tried with simulated devices. The Windows program is unchanged.</li></ul>

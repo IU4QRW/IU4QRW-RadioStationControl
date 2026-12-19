@@ -4,7 +4,7 @@ namespace DualRigControl.Civ;
 
 /// <summary>
 /// Una voce del menu della radio (comando CI-V 1A 05) che serve all'audio USB.
-/// I codici e i valori vengono dai manuali CI-V Icom dell'IC-7300, IC-7300MK2, IC-9700 e IC-705.
+/// I codici e i valori vengono dai manuali CI-V Icom dell'IC-7300, IC-7300MK2, IC-9700, IC-705 e IC-7760.
 /// </summary>
 public sealed record AudioMenuItem(string Name, byte[] Code, byte Wanted, byte[] Accepted, string[] Values)
 {
@@ -66,6 +66,25 @@ public sealed class IcomAudioMenu
 
     private static readonly byte[] Ic705Level = { 0x1A, 0x05, 0x01, 0x10 };
 
+    private static readonly string[] Ic7760Inputs =
+        { "MIC", "USB", "LINE-IN", "ACC", "MIC,USB", "MIC,LINE-IN", "MIC,ACC", "MIC,USB,ACC", "MIC,LINE-IN,ACC", "LAN" };
+
+    /// <summary>
+    /// IC-7760: 1A 05 01 29 (DATA OFF MOD) e 01 30 (DATA1 MOD): 0 MIC, 1 USB, 2 LINE-IN, 3 ACC, 4 MIC+USB … 9 LAN;
+    /// 01 03 uscita USB AF/IF (0 AF), 01 05 livello dell'uscita AF.
+    /// </summary>
+    private static readonly AudioMenuItem[] Ic7760 =
+    {
+        new("MOD Input > DATA OFF MOD", new byte[] { 0x1A, 0x05, 0x01, 0x29 }, 1, new byte[] { 1, 4, 7 }, Ic7760Inputs),
+        new("MOD Input > DATA1 MOD", new byte[] { 0x1A, 0x05, 0x01, 0x30 }, 1, new byte[] { 1, 4, 7 }, Ic7760Inputs),
+        new("USB AF/IF Output > Output Select", new byte[] { 0x1A, 0x05, 0x01, 0x03 }, 0, new byte[] { 0 }, AfIf),
+    };
+
+    private static readonly byte[] Ic7760Level = { 0x1A, 0x05, 0x01, 0x05 };
+
+    /// <summary>IC-7760: 1A 05 01 28, «LAN MOD Level».</summary>
+    private static readonly byte[] Ic7760LanLevel = { 0x1A, 0x05, 0x01, 0x28 };
+
     /// <summary>IC-7300MK2: 1A 05 00 83, «LAN MOD Level».</summary>
     private static readonly byte[] Mk2LanLevel = { 0x1A, 0x05, 0x00, 0x83 };
 
@@ -94,6 +113,7 @@ public sealed class IcomAudioMenu
             "ic7300" => new IcomAudioMenu(Lan(Mk2, 5, "LAN"), Mk2LanLevel, true),
             "ic9700" => new IcomAudioMenu(Lan(Ic9700, 5, "LAN"), null, true),
             "ic705" => new IcomAudioMenu(Lan(Ic705, 3, "WLAN"), null, true),
+            "ic7760" => new IcomAudioMenu(Lan(Ic7760, 9, "LAN"), Ic7760LanLevel, true),
             _ => null,
         };
     }
@@ -110,6 +130,7 @@ public sealed class IcomAudioMenu
         "ic7300old" => new IcomAudioMenu(Ic7300Old, Ic7300OldLevel),
         "ic9700" => new IcomAudioMenu(Ic9700, Ic9700Level),
         "ic705" => new IcomAudioMenu(Ic705, Ic705Level),
+        "ic7760" => new IcomAudioMenu(Ic7760, Ic7760Level),
         _ => null,
     };
 

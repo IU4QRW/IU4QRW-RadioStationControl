@@ -36,7 +36,7 @@ public sealed partial class RadioViewModel : ObservableObject, IDeviceViewModel,
             Id = profile.Id, Name = profile.Name, DataKey = profile.Id, Radio = settings,
             Kind = profile.Id switch
             {
-                "ic9700" => DeviceKind.Ic9700, "ic7300" => DeviceKind.Ic7300Mk2, "ic705" => DeviceKind.Ic705, _ => DeviceKind.Ic7300,
+                "ic9700" => DeviceKind.Ic9700, "ic7300" => DeviceKind.Ic7300Mk2, "ic705" => DeviceKind.Ic705, "ic7760" => DeviceKind.Ic7760, _ => DeviceKind.Ic7300,
             },
         };
         Station = new StationTarget(settings, Device.Kind);

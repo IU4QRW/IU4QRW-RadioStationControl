@@ -38,6 +38,7 @@ public partial class RadioView : UserControl
         "ic9700" => Color.FromRgb(0xF5, 0xA5, 0x24),
         "ic7300" => Color.FromRgb(0x38, 0xBD, 0xF8),
         "ic705" => Color.FromRgb(0xA7, 0x8B, 0xFA),
+        "ic7760" => Color.FromRgb(0xF4, 0x72, 0xB6),
         _ => Color.FromRgb(0x2D, 0xD4, 0xBF),
     };
 
