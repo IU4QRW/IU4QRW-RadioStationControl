@@ -262,6 +262,11 @@ public partial class App : Application
         // Le schede IC-705 e IC-7760 si aggiungono solo quando si vuole fotografarle («--tab 705», «--tab 7760»).
         if (tab == "705") Add(DeviceKind.Ic705);
         if (tab == "7760") Add(DeviceKind.Ic7760);
+        if (tab == "digitali")
+        {
+            var digital = Add(DeviceKind.DigitalModes).DigitalModes!;
+            (digital.Radio, digital.MyCall, digital.MyGrid, digital.Monitor) = (mk2.Id, "IU4QRW", "JN54", true);
+        }
         // «--remoteview» mostra la scelta della stazione remota nelle schede, senza collegare nulla.
         if (remoteFields)
         {
@@ -281,11 +286,13 @@ public partial class App : Application
         DeviceKind? kind = wanted switch
         {
             "antenna" => DeviceKind.Ultrabeam, "rotore" => DeviceKind.Rotator, "ft991" => DeviceKind.Ft991a,
-            "7300" => DeviceKind.Ic7300Mk2, "7300old" => DeviceKind.Ic7300, "9700" => DeviceKind.Ic9700, "705" => DeviceKind.Ic705, "7760" => DeviceKind.Ic7760, _ => null,
+            "7300" => DeviceKind.Ic7300Mk2, "7300old" => DeviceKind.Ic7300, "9700" => DeviceKind.Ic9700, "705" => DeviceKind.Ic705, "7760" => DeviceKind.Ic7760, "digitali" => DeviceKind.DigitalModes, _ => null,
         };
         if (kind == null) return;
         var index = _model!.Devices.ToList().FindIndex(d => d.Device.Kind == kind);
         if (index >= 0) _model.SelectedTab = index;
+        // Per la fotografia della scheda dei modi digitali: qualche messaggio di esempio.
+        if (kind == DeviceKind.DigitalModes && _model.Devices.OfType<DigitalModesViewModel>().FirstOrDefault() is { } digital) digital.ShowDemo();
     }
 
     /// <summary>Salva la modalità, chiude tutto e riapre il programma.</summary>

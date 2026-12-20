@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ft8Decoder/Ft8Decoder.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Ft8Bench/Ft8Bench.csproj" />
+    <Project Path="tools/Ft8Listen/Ft8Listen.csproj" />
+  </Folder>
+</Solution>

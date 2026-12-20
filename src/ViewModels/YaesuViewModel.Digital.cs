@@ -51,6 +51,15 @@ public sealed partial class YaesuViewModel : ITciRadio, IDigitalAudio
 
     public int Drive => (int)Math.Clamp(Math.Round(Power), 0, 100);
 
+    /// <summary>Nei modi dati la larghezza va a 3000 Hz (come per il cambio di modo o di banda chiesto da un programma).</summary>
+    public void TciSetDigitalBandwidth()
+    {
+        if (IsOnline) _ = WidenDataFilterAsync();
+    }
+
+    /// <summary>La FT-991A riceve da 30 kHz a 56 MHz, da 118 a 164 MHz e da 420 a 470 MHz.</summary>
+    public bool CanReceive(long hz) => hz is >= 30_000 and <= 56_000_000 or >= 118_000_000 and <= 164_000_000 or >= 420_000_000 and <= 470_000_000;
+
     // ---------- Filtro largo nei modi dati chiesti da un programma ----------
 
     /// <summary>Nei modi dati la larghezza «di serie» della FT-991A è 500 Hz; la voce 17 di «SH0» è 3000 Hz (manuale CAT 1711-D).</summary>

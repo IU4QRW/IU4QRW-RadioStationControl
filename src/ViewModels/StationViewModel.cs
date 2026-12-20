@@ -221,7 +221,7 @@ public sealed partial class StationViewModel : ObservableObject, IDisposable
     private string _message = "";
     private string _clientText = L.T("Stazione ferma");
     private SharedDeviceViewModel? _selected;
-    private DeviceKindInfo _kindToAdd = DeviceCatalog.Kinds[0];
+    private DeviceKindInfo _kindToAdd = DeviceCatalog.SharableKinds[0];
 
     [DllImport("kernel32.dll")]
     private static extern uint SetThreadExecutionState(uint flags);
@@ -283,7 +283,7 @@ public sealed partial class StationViewModel : ObservableObject, IDisposable
     public Func<string, string, bool> Confirm { get; set; } = (_, _) => false;
     public StationHost? Host => _host;
     public string Addresses { get; }
-    public IReadOnlyList<DeviceKindInfo> Kinds => DeviceCatalog.Kinds;
+    public IReadOnlyList<DeviceKindInfo> Kinds => DeviceCatalog.SharableKinds;
 
     public DeviceKindInfo KindToAdd { get => _kindToAdd; set { if (value != null) Set(ref _kindToAdd, value); } }
 

@@ -24,6 +24,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _dispatcher = dispatcher;
         foreach (var device in settings.Devices!) Devices.Add(Create(device));
         foreach (var antenna in Antennas) antenna.RadiosChanged();
+        DigitalRadiosChanged();
         Settings.SelectedTab = Math.Clamp(Settings.SelectedTab, 0, Math.Max(0, Devices.Count - 1));
         UpdateTabSelection();
         RefreshRotorLinks();
@@ -102,6 +103,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private IReadOnlyList<AntennaRadio> AntennaRadios() =>
         Devices.Where(d => d is IAntennaRadio).Select(d => new AntennaRadio(d.Device.Id, (IAntennaRadio)d)).ToList();
 
+    /// <summary>Le radio che la scheda «Modi digitali» può usare (Icom e FT-991A).</summary>
+    private IReadOnlyList<DigitalRadio> DigitalRadios() =>
+        Devices.Where(d => d is Digital.ITciRadio).Select(d => new DigitalRadio(d.Device.Id, d.TabName, (Digital.ITciRadio)d)).ToList();
+
+    private void DigitalRadiosChanged()
+    {
+        foreach (var tab in Devices.OfType<DigitalModesViewModel>()) tab.RadiosChanged();
+    }
+
     private string? AntennaBlock(IAntennaRadio radio) =>
         Antennas.Select(a => a.TransmitBlockReason(radio)).FirstOrDefault(reason => reason != null);
 
@@ -131,6 +141,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 antenna.IsPortInUse = port => UsedByOther(antenna, port);
                 antenna.BaseId = () => Settings.BaseId;
                 model = antenna;
+                break;
+            case DeviceKind.DigitalModes:
+                model = new DigitalModesViewModel(device, Settings, _dispatcher, DigitalRadios);
                 break;
             default:
                 var radio = new RadioViewModel(RadioProfile.For(device.Kind), device.Radio!, Settings, _dispatcher, device);
@@ -316,6 +329,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         RefreshRotorLinks();
         UpdateTabSelection();
         foreach (var antenna in Antennas) antenna.RadiosChanged();
+        DigitalRadiosChanged();
         Raise(nameof(HasNoDevices));
         Raise(nameof(AnyTransmitting));
         Save();

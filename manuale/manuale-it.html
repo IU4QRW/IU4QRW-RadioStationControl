@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>Manuale utente — versione 1.29.0 (beta) · <a href="manual-en.html">English</a></p>
+<p>Manuale utente — versione 1.30.0 (beta) · <a href="manual-en.html">English</a></p>
 
 <nav>
 <strong>Indice</strong>
@@ -90,6 +90,7 @@
 <tr><td>IC-705</td><td>porta COM (USB), rete Wi-Fi, stazione remota, simulatore</td></tr>
 <tr><td>IC-7760</td><td>porta COM (USB del controller), rete (cavo LAN del controller), stazione remota, simulatore</td></tr>
 <tr><td>FT-991A</td><td>porta COM di questo PC, stazione remota, simulata</td></tr>
+<tr><td>Modi digitali (FT8 e FT4)</td><td>nessun collegamento: usa una radio già configurata, che scegli nella scheda</td></tr>
 <tr><td>Antenna Ultrabeam</td><td>porta COM, stazione remota, simulata</td></tr>
 <tr><td>Rotore</td><td>porta COM (GS-232), rete (controller RemoteQTH), stazione remota, simulato</td></tr>
 </table>
@@ -162,7 +163,21 @@
 <p>Per i modi digitali (TCI, consigliato, con WSJT-X Improved, JTDX e MSHV; in alternativa il pulsante <strong>Modi digitali</strong> con VB-CABLE A+B) vedi il capitolo <a href="#digitali">Modi digitali</a>.</p>
 
 <h2 id="digitali">9. Modi digitali (WSJT-X, JTDX, MSHV)</h2>
-<p>La stessa guida, da stampare, &egrave; in <a href="Guida-WSJT-X-VB-CABLE.pdf">Guida-WSJT-X-VB-CABLE.pdf</a> nella cartella del manuale (la apre anche il pulsante <strong>Guida</strong> sotto l'audio di ogni radio).</p>
+<h3>La scheda «Modi digitali» (FT8 e FT4, senza altri programmi)</h3>
+<img src="img/it/digitali.png" alt="Scheda Modi digitali con messaggi di esempio">
+<p>Da <strong>Dispositivi</strong> aggiungi <em>Modi digitali (FT8 e FT4, come WSJT-X)</em>: nasce una scheda che decodifica e trasmette <strong>FT8</strong> e <strong>FT4</strong> da sola, con la libreria Ft8Decoder (scritta in C# dal codice di WSJT-X 3.0.2; il progetto, sorgenti compresi, sta nella cartella <em>lib/FT8Decoder</em> del codice del programma) e <strong>una delle radio già configurate</strong> (Icom o FT-991A), che scegli in alto nella scheda: la scheda ne usa frequenza, PTT e audio, gli stessi del server TCI. Se togli la radio dai dispositivi, la scheda resta senza radio.</p>
+<ol>
+<li>In alto scegli la <strong>Radio</strong> e il <strong>Modo</strong>, scrivi <strong>Nominativo</strong> e <strong>Locatore</strong>, poi accendi <strong>Ascolta</strong>. La radio deve avere l'audio sul PC: la scheda audio USB scelta nella sua scheda, o il collegamento di rete o della stazione remota (se la radio non manda audio la scheda lo scrive accanto alla frequenza).</li>
+<li>Scegli la <strong>Regione</strong> IARU (1 Europa e Africa, 2 Americhe, 3 Asia e Pacifico): decide le bande mostrate e i loro limiti (per esempio il 40 m arriva a 7,200 MHz in regione 1 e 3, a 7,300 in regione 2; il 6 m a 52 MHz in regione 1). Sono limiti generali dei piani di banda: controlla quelli della tua licenza. Ci sono anche le bande alte: <strong>4 m</strong> (solo regione 1), <strong>2 m</strong>, <strong>70 cm</strong> e <strong>23 cm</strong>, e per ogni radio compaiono solo le bande che riceve (l'IC-9700 ha 2 m, 70 cm e 23 cm, l'IC-7300MK2 i 4 m). Su 4 m, 70 cm e 23 cm la frequenza FT4 proposta è quella FT8: controlla il piano di banda. I tasti delle bande portano la radio sulla frequenza di chiamata del modo (con <strong>Imposta la radio</strong> acceso anche in USB-D e con la larghezza di banda giusta per FT8 e FT4, 3000 Hz); passando sul tasto si vedono i limiti della banda. Nella casella <strong>kHz</strong> puoi scrivere un'altra frequenza e premere Invio: se è fuori dalle bande della regione non viene cambiata.</li>
+<li>Il waterfall mostra l'audio da 0 a 3000 Hz, una riga ogni 0,15 s, con <strong>Contrasto</strong> e <strong>Luminosità</strong> regolabili: clic = frequenza di ricezione, Maiusc+clic = trasmissione, Ctrl+clic = tutte e due.</li>
+<li><strong>Band Activity</strong> elenca tutti i messaggi decodificati (verde: CQ, rosso: per te); a destra i messaggi per te, del corrispondente e vicini alla frequenza di ricezione. <strong>Doppio clic</strong> su un messaggio: sceglie quella stazione e usa la sequenza automatica nel periodo opposto (rapporto, R+rapporto, RR73, 73). Con <strong>Trasmetti subito alla selezione</strong> acceso si va subito in trasmissione; <strong>spento</strong> il contatto si sceglie soltanto e si trasmette quando premi <strong>Abilita TX</strong> (premuto di nuovo, disabilita). <strong>CQ</strong> chiama CQ (nel periodo pari o dispari scelto) e risponde a chi chiama; <strong>Chiama</strong> aspetta di sentire il nominativo scritto e lo chiama.</li>
+<li><strong>Sequenza del QSO</strong>: i sei passi <strong>Tx1…Tx6</strong> (chiamata con locatore, rapporto, R+rapporto, RR73, 73, CQ) mostrano i messaggi per il corrispondente scelto e il passo in corso è evidenziato. Un clic su un passo lo sceglie a mano: la sequenza trasmette quello e poi prosegue da lì (serve prima un corrispondente, tranne per Tx6).</li>
+<li>Prima di trasmettere premi <strong>Tune</strong> e regola <strong>Livello</strong> guardando potenza e ALC della radio (un secondo clic lo ferma). <strong>STOP TX</strong> interrompe tutto; la trasmissione si ferma anche dopo 6 minuti senza risposte (come il «Tx watchdog» di WSJT-X).</li>
+<li>I QSO completati vanno nel file ADIF <em>Documenti\IU4QRW Radio station Control\Registro QSO digitali.adi</em> (pulsante <strong>Registro</strong>), da importare negli altri registri. Con <strong>Log4OM</strong> acceso ogni QSO viene anche <strong>mandato a Log4OM</strong> con i messaggi UDP di WSJT-X («QSO registrato» e «ADIF registrato»), all'indirizzo scritto accanto (di base <em>127.0.0.1:2237</em>, cioè questo PC). In Log4OM attiva l'integrazione con WSJT-X sulla stessa porta (<em>Impostazioni → integrazione con altri programmi</em>; i nomi possono differire). Il collegamento a Log4OM non è stato provato con il programma vero; lo stesso messaggio lo leggono anche GridTracker e JTAlert.</li>
+</ol>
+<p><strong>Attenzione</strong>: il PC deve avere l'ora esatta (sincronizzata con NTP) e la trasmissione richiede che «PTT dai programmi» sia attivo nella scheda della radio. Non usare la scheda e un programma con TCI sulla stessa radio nello stesso momento. <strong>Non provata con una radio vera</strong>: fai le prime trasmissioni su carico fittizio o a potenza minima.</p>
+<h3>Con altri programmi (WSJT-X Improved, JTDX, MSHV)</h3>
+<p>La guida di questo capitolo, da stampare, &egrave; in <a href="Guida-WSJT-X-VB-CABLE.pdf">Guida-WSJT-X-VB-CABLE.pdf</a> nella cartella del manuale (la apre anche il pulsante <strong>Guida</strong> sotto l'audio di ogni radio).</p>
 <div class="guida">
 <div class="box ok"><b>Quale strada scegliere?</b><br>
 • <b>TCI, la scelta consigliata</b>: <b>WSJT-X Improved</b>, JTDX, MSHV. Niente cavi virtuali né porte COM: seguite la parte <b>A</b>.<br>
@@ -550,6 +565,8 @@ Questa configurazione <b>non è stata ancora provata dall'autore del programma c
 
 <h2 id="note">16. Note di rilascio</h2>
 <p>La <strong>1.28.1</strong> è la <strong>prima versione stabile</strong>. Le versioni indicate come «beta» sono nuove e non ancora verificate.</p>
+<h3>1.30.0 — scheda Modi digitali (FT8 e FT4)</h3><ul><li><strong>Nuova scheda «Modi digitali»</strong> (si aggiunge da Dispositivi): decodifica e trasmette <strong>FT8 e FT4</strong> come WSJT-X, con waterfall, Band Activity, risposta automatica ai QSO e registro ADIF. Si sceglie <strong>quale radio usare</strong> fra quelle configurate (Icom o FT-991A). Bande e limiti per <strong>regione IARU</strong>, waterfall con contrasto e luminosità, scelta se <strong>trasmettere subito</strong> o aspettare «Abilita TX», passi <strong>Tx1…Tx6</strong> visibili e modificabili, QSO mandati anche a <strong>Log4OM</strong>. Usa la libreria Ft8Decoder (dal codice di WSJT-X 3.0.2). Da provare con una radio vera, sul carico fittizio o a potenza minima.</li></ul>
+
 <h3>1.29.0 — nuova radio: Icom IC-7760</h3><ul><li><strong>Nuova radio: Icom IC-7760</strong> (porta COM del controller, stazione remota, simulatore): comandi, MAIN/SUB, scope, memorie 001–099 con P1 e P2, memorie sul PC, menu audio USB, porte CAT e modi digitali (TCI porta 40005), secondo il manuale CI-V. Anche il collegamento di rete diretto (cavo LAN del controller). Da provare su un IC-7760 vero. La stazione remota va aggiornata per condividerlo.</li></ul>
 
 <h3>1.28.2 — manopola 1.46"</h3><ul><li><strong>Manopola CrowPanel 1.46"</strong>: lo schermo restava scuro dopo l'installazione del firmware. Corretto (firmware 1.6.2, con la sequenza di avvio dello schermo di Elecrow). Inoltre sul 1.46" <strong>uno scatto fisico è un passo di sintonia</strong> (prima ne servivano due). Premi di nuovo <strong>Installa il firmware</strong>. Il 1.28" non cambia.</li></ul>

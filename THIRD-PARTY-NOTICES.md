@@ -16,6 +16,8 @@ are in the `licenze` folder, installed with the program.*
 | `D3DCompiler_47_cor3.dll` — © Microsoft | Windows SDK License | <https://learn.microsoft.com/legal/windows-sdk/license> |
 | System.IO.Ports 10.0.0 — © Microsoft Corporation | MIT | sotto / below |
 | NAudio.Core, NAudio.WinMM e NAudio.Wasapi 2.2.1 — © Mark Heath 2023 | MIT | sotto / below |
+| FT8Decoder (`lib/FT8Decoder`, con i sorgenti): decodifica e codifica FT8, FT4 e altri modi in C#, e il sottoinsieme non modificato dei sorgenti Fortran di WSJT-X 3.0.2 (`native/wsjtx`) — © Joe Taylor K1JT e il gruppo di sviluppo di WSJT-X | GPL 3.0 | `LICENSE` |
+| FFTW 3 (`lib/FT8Decoder/native/fftw/libfftw3f-3.dll`, la stessa di WSJT-X) — © Matteo Frigo e Massachusetts Institute of Technology | GPL 2 o successiva / or later | <https://www.fftw.org/> |
 
 I file di Microsoft elencati sopra si possono usare solo alle condizioni di Microsoft: non vanno modificati né
 distribuiti da soli. *The Microsoft files listed above may only be used under Microsoft's terms: they must not be

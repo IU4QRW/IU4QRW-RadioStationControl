@@ -1,0 +1,2 @@
+﻿Sottoinsieme di WSJT-X 3.0.2 (https://github.com/WSJTX/wsjtx, tag v3.0.2, wsjtx-3.0.2-src.tar.gz SHA256 574AEE4A36C58C4DFEDA4F2D659E74542212D4D9C25BFC040FEBA47C9F2B15D7).
+File copiati senza modifiche. Licenza GPLv3 (vedi COPYING).

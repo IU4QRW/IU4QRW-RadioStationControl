@@ -18,6 +18,7 @@
 !/android/
 !/installer/
 !/firmware/
+!/lib/
 
 # --- Esclusioni anche dentro le cartelle ammesse qui sopra ---
 
@@ -29,6 +30,8 @@ obj/
 /installer/output/
 *.exe
 *.dll
+# FFTW (GPL), che la libreria dei modi digitali carica: l'unica DLL che sta nell'archivio.
+!/lib/FT8Decoder/native/fftw/libfftw3f-3.dll
 *.pdb
 *.msi
 *.zip

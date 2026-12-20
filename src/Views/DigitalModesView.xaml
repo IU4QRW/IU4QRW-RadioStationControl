@@ -1,0 +1,246 @@
+<UserControl x:Class="DualRigControl.Views.DigitalModesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:DualRigControl.Localization"
+             xmlns:c="clr-namespace:DualRigControl.Controls">
+    <!-- Modi digitali (FT8 e FT4) come WSJT-X: radio, banda, waterfall, messaggi ricevuti, risposta e registro dei QSO. -->
+    <Grid Margin="10,8,10,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="160"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Radio, modo, nominativo -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Padding="10,6" Margin="0,0,0,8">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Margin="14,0,0,0" VerticalAlignment="Center" MinWidth="150">
+                    <TextBlock Text="{Binding UtcText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="22" HorizontalAlignment="Right"/>
+                    <ProgressBar Minimum="0" Maximum="1" Value="{Binding PeriodProgress, Mode=OneWay}" Height="4" Margin="0,2,0,0"
+                                 Foreground="{DynamicResource AccentBrush}" Background="{StaticResource ControlBrush}" BorderThickness="0"/>
+                    <TextBlock Text="UTC" Style="{StaticResource Caption}" HorizontalAlignment="Right" Margin="0,2,0,0"/>
+                </StackPanel>
+                <WrapPanel>
+                    <TextBlock Text="{l:T 'Radio'}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox Width="170" ItemsSource="{Binding RadioChoices, Mode=OneWay}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                              SelectedValue="{Binding RadioKey}" Margin="0,0,12,0" AutomationProperties.Name="{l:T 'Radio usata per i modi digitali'}"
+                              ToolTip="{l:T 'La radio che la scheda usa: frequenza, PTT e audio'}"/>
+                    <TextBlock Text="{l:T 'Modo'}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox Width="70" ItemsSource="{Binding ModeChoices, Mode=OneWay}" SelectedItem="{Binding ModeName}" Margin="0,0,12,0"
+                              AutomationProperties.Name="{l:T 'Modo digitale'}"/>
+                    <TextBlock Text="{l:T 'Regione'}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox Width="170" ItemsSource="{Binding RegionChoices, Mode=OneWay}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                              SelectedValue="{Binding Region}" Margin="0,0,12,0" AutomationProperties.Name="{l:T 'Regione IARU'}"
+                              ToolTip="{l:T 'La regione IARU decide le bande e i loro limiti'}"/>
+                    <TextBlock Text="{l:T 'Nominativo'}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBox Width="96" MaxLength="13" CharacterCasing="Upper" Text="{Binding MyCall, UpdateSourceTrigger=LostFocus}" Margin="0,0,12,0"
+                             AutomationProperties.Name="{l:T 'Il tuo nominativo'}"/>
+                    <TextBlock Text="{l:T 'Locatore'}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBox Width="64" MaxLength="6" CharacterCasing="Upper" Text="{Binding MyGrid, UpdateSourceTrigger=LostFocus}" Margin="0,0,12,0"
+                             AutomationProperties.Name="{l:T 'Il tuo locatore'}"/>
+                    <ToggleButton Content="{l:T 'Ascolta'}" IsChecked="{Binding Monitor}" Width="82" Margin="0,0,8,0"
+                                  ToolTip="{l:T 'Decodifica i segnali che la radio manda al PC'}"/>
+                    <ToggleButton Content="{l:T 'Imposta la radio'}" IsChecked="{Binding SetRadio}" Margin="0,0,0,0"
+                                  ToolTip="{l:T 'Scegliendo una banda la radio va sulla frequenza dei modi digitali, in USB-D'}"/>
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Bande -->
+        <DockPanel Grid.Row="1" Margin="0,0,0,8">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding RadioText, Mode=OneWay}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+            <TextBlock DockPanel.Dock="Left" Text="kHz" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBox DockPanel.Dock="Left" Width="92" Text="{Binding DialText, UpdateSourceTrigger=LostFocus}" Margin="0,0,12,0" FontFamily="{StaticResource NumberFont}"
+                     PreviewKeyDown="CommitOnEnter"
+                     IsEnabled="{Binding HasRadio, Mode=OneWay}" AutomationProperties.Name="{l:T 'Frequenza della radio in kHz'}"
+                     ToolTip="{l:T 'La frequenza della radio in kHz: scrivila e premi Invio. Deve stare dentro le bande della regione IARU scelta'}"/>
+            <ItemsControl ItemsSource="{Binding Bands, Mode=OneWay}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding ButtonText}" MinWidth="42" Margin="0,0,4,0" Padding="6,0"
+                                Command="{Binding DataContext.BandCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                ToolTip="{Binding RangeText}"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DockPanel>
+
+        <!-- Waterfall -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0" Margin="0,0,0,8" ClipToBounds="True">
+            <Grid>
+                <c:DigitalWaterfall x:Name="Waterfall" RxHz="{Binding RxHz, Mode=OneWay}" TxHz="{Binding TxHz, Mode=OneWay}"
+                                    Contrast="{Binding WaterfallContrast, Mode=OneWay}" Brightness="{Binding WaterfallBrightness, Mode=OneWay}"
+                                    ToolTip="{l:T 'Clic: frequenza di ricezione · Maiusc+clic: trasmissione · Ctrl+clic: tutte e due'}"/>
+                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,6,0" Padding="8,4" CornerRadius="4" Background="#B0101820">
+                    <StackPanel>
+                        <DockPanel>
+                            <TextBlock Text="{l:T 'Contrasto'}" Style="{StaticResource Caption}" Width="74" VerticalAlignment="Center"/>
+                            <Slider Minimum="0" Maximum="100" Width="110" Value="{Binding WaterfallContrast}" VerticalAlignment="Center"
+                                    AutomationProperties.Name="{l:T 'Contrasto del waterfall'}"/>
+                        </DockPanel>
+                        <DockPanel Margin="0,2,0,0">
+                            <TextBlock Text="{l:T 'Luminosità'}" Style="{StaticResource Caption}" Width="74" VerticalAlignment="Center"/>
+                            <Slider Minimum="0" Maximum="100" Width="110" Value="{Binding WaterfallBrightness}" VerticalAlignment="Center"
+                                    AutomationProperties.Name="{l:T 'Luminosità del waterfall'}"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Messaggi -->
+        <Grid Grid.Row="3" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.5*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="1.1*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="0.9*" MinWidth="230"/>
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="8,6">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{l:T 'BAND ACTIVITY'}" FontWeight="Bold" Margin="0,0,0,4"
+                               ToolTip="{l:T 'Tutti i messaggi decodificati. Doppio clic su un messaggio: rispondi a quella stazione'}"/>
+                    <DataGrid x:Name="BandGrid" ItemsSource="{Binding BandActivity}" IsReadOnly="True" MouseDoubleClick="BandDoubleClick"
+                              AutomationProperties.Name="{l:T 'Messaggi ricevuti'}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="{l:T 'ORA'}" Width="60"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <TextBlock Text="{Binding Time}" Foreground="{Binding Brush}" FontFamily="Consolas"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="dB" Width="40"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <TextBlock Text="{Binding Snr}" Foreground="{Binding Brush}" FontFamily="Consolas"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="DT" Width="40"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <TextBlock Text="{Binding Dt}" Foreground="{Binding Brush}" FontFamily="Consolas"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Hz" Width="46"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <TextBlock Text="{Binding Hz}" Foreground="{Binding Brush}" FontFamily="Consolas"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="{l:T 'MESSAGGIO'}" Width="*"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <TextBlock Text="{Binding Message}" Foreground="{Binding Brush}" FontFamily="Consolas"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="8,6">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{l:T 'FREQUENZA DI RICEZIONE'}" FontWeight="Bold" Margin="0,0,0,4"
+                               ToolTip="{l:T 'I messaggi per te, del corrispondente e vicini alla frequenza di ricezione'}"/>
+                    <DataGrid x:Name="RxGrid" ItemsSource="{Binding RxFrequency}" IsReadOnly="True" MouseDoubleClick="RxDoubleClick"
+                              AutomationProperties.Name="{l:T 'Messaggi sulla frequenza di ricezione'}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="{l:T 'ORA'}" Width="60"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <TextBlock Text="{Binding Time}" Foreground="{Binding Brush}" FontFamily="Consolas"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="dB" Width="40"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <TextBlock Text="{Binding Snr}" Foreground="{Binding Brush}" FontFamily="Consolas"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="{l:T 'MESSAGGIO'}" Width="*"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <TextBlock Text="{Binding Message}" Foreground="{Binding Brush}" FontFamily="Consolas"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="4" Style="{StaticResource Card}" Padding="8,6">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                        <Button DockPanel.Dock="Right" Content="{l:T 'Registro'}" Command="{Binding OpenLogCommand}" Padding="8,0" MinHeight="22"
+                                ToolTip="{l:T 'Mostra il file ADIF dei QSO, da importare nel registro di stazione'}"/>
+                        <TextBlock Text="{l:T 'QSO REGISTRATI'}" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DataGrid ItemsSource="{Binding Qsos}" IsReadOnly="True" AutomationProperties.Name="{l:T 'QSO registrati'}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{l:T 'ORA'}" Binding="{Binding Time, Mode=OneWay}" Width="46"/>
+                            <DataGridTextColumn Header="{l:T 'NOMINATIVO'}" Binding="{Binding Call, Mode=OneWay}" Width="*"/>
+                            <DataGridTextColumn Header="{l:T 'INVIATO'}" Binding="{Binding Sent, Mode=OneWay}" Width="62"/>
+                            <DataGridTextColumn Header="{l:T 'RICEV.'}" Binding="{Binding Received, Mode=OneWay}" Width="56"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- Trasmissione -->
+        <Border Grid.Row="4" Style="{StaticResource Card}" Padding="10,8">
+            <StackPanel>
+                <WrapPanel>
+                    <TextBlock Text="{l:T 'Chiama'}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBox Width="96" MaxLength="13" CharacterCasing="Upper" Text="{Binding DxCall, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"
+                             AutomationProperties.Name="{l:T 'Nominativo da chiamare'}"/>
+                    <Button Content="{l:T 'Chiama'}" Command="{Binding CallCommand}" Margin="0,0,14,0" Padding="12,0"
+                            ToolTip="{l:T 'Aspetta di sentire la stazione e la chiama nel periodo giusto'}"/>
+                    <TextBlock Text="Rx Hz" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBox Width="52" Text="{Binding RxHzText, UpdateSourceTrigger=LostFocus}" Margin="0,0,10,0" AutomationProperties.Name="{l:T 'Frequenza audio di ricezione'}"/>
+                    <TextBlock Text="Tx Hz" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBox Width="52" Text="{Binding TxHzText, UpdateSourceTrigger=LostFocus}" Margin="0,0,10,0" AutomationProperties.Name="{l:T 'Frequenza audio di trasmissione'}"/>
+                    <ToggleButton Content="{l:T 'CQ nel periodo pari'}" IsChecked="{Binding TxEven}" Margin="0,0,14,0" Padding="10,0"
+                                  ToolTip="{l:T 'Acceso: i tuoi CQ partono nei periodi pari (:00 e :30 in FT8); spento: nei dispari'}"/>
+                    <TextBlock Text="{l:T 'Livello'}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <Slider Minimum="1" Maximum="100" Width="110" Value="{Binding TxLevel}" VerticalAlignment="Center" Margin="0,0,14,0"
+                            AutomationProperties.Name="{l:T 'Livello dell\'audio trasmesso'}"
+                            ToolTip="{l:T 'Livello dell\'audio mandato alla radio: regolalo guardando l\'ALC e la potenza della radio'}"/>
+                    <ToggleButton Content="{l:T 'Dopo il QSO richiama CQ'}" IsChecked="{Binding ContinueCq}" Padding="10,0" Margin="0,0,14,0"/>
+                    <ToggleButton Content="{l:T 'Trasmetti subito alla selezione'}" IsChecked="{Binding AutoTx}" Padding="10,0" Margin="0,0,14,0"
+                                  ToolTip="{l:T 'Acceso: con il doppio clic su un messaggio si va subito in trasmissione. Spento: scegli il contatto e trasmetti solo quando premi «Abilita TX»'}"/>
+                    <ToggleButton Content="{l:T 'Log4OM'}" IsChecked="{Binding Log4Om}" Padding="10,0" Margin="0,0,6,0"
+                                  ToolTip="{l:T 'Ogni QSO registrato va anche a Log4OM con i messaggi UDP di WSJT-X (in Log4OM: integrazione con WSJT-X, porta 2237)'}"/>
+                    <TextBox Width="130" Text="{Binding Log4OmAddress, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T 'Indirizzo e porta di Log4OM'}"
+                             ToolTip="{l:T 'Indirizzo:porta di Log4OM (di base 127.0.0.1:2237, il PC stesso)'}"/>
+                </WrapPanel>
+                <TextBlock Text="{l:T 'SEQUENZA DEL QSO · clic su un passo per trasmettere quello'}" Style="{StaticResource Caption}" Margin="0,10,0,4"/>
+                <ItemsControl ItemsSource="{Binding Steps}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" Columns="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Margin="0,0,4,0" Padding="6,3" HorizontalContentAlignment="Left"
+                                    Command="{Binding DataContext.SelectStepCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                                <Setter Property="Foreground" Value="{StaticResource OnAccentBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Step}" FontWeight="Bold" FontSize="11"/>
+                                    <TextBlock Text="{Binding Text}" FontFamily="Consolas" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <DockPanel Margin="0,8,0,0">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="{l:T 'Pulisci'}" Command="{Binding ClearCommand}" Margin="0,0,6,0" Padding="12,0"/>
+                        <Button Command="{Binding EnableTxCommand}" Width="104" Margin="0,0,6,0"
+                                ToolTip="{l:T 'Abilita o disabilita la trasmissione della sequenza scelta, dal prossimo periodo'}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                    <Setter Property="Content" Value="{l:T 'Abilita TX'}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding TxEnabled}" Value="True">
+                                            <Setter Property="Content" Value="{l:T 'TX abilitato'}"/>
+                                            <Setter Property="Background" Value="{StaticResource WarnBrush}"/>
+                                            <Setter Property="Foreground" Value="{StaticResource OnAccentBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Content="CQ" Command="{Binding CqCommand}" Style="{StaticResource PrimaryButton}" Width="64" Margin="0,0,6,0"
+                                ToolTip="{l:T 'Chiama CQ e risponde a chi chiama'}"/>
+                        <Button Content="Tune" Command="{Binding TuneCommand}" Width="64" Margin="0,0,6,0"
+                                ToolTip="{l:T 'Un tono fisso alla frequenza di trasmissione, per regolare livello e ALC. Un secondo clic lo ferma'}"/>
+                        <Button Content="{l:T 'STOP TX'}" Command="{Binding HaltCommand}" Background="{StaticResource DangerBrush}" Foreground="White" Width="86"
+                                ToolTip="{l:T 'Interrompe la trasmissione e la sequenza del QSO'}"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding PeriodText, Mode=OneWay}" DockPanel.Dock="Bottom" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding NextText, Mode=OneWay}" FontFamily="Consolas" FontSize="13" Foreground="{StaticResource WarnBrush}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding Status, Mode=OneWay}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

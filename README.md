@@ -4,7 +4,7 @@
 
 Un'unica finestra per più apparati della stazione radio (Windows 10/11 a 64 bit, C#, WPF): **IC-9700**,
 **IC-7300MK2**, **IC-7300**, **IC-705**, **IC-7760**, **Yaesu FT-991A**, antenna **Ultrabeam** e **rotore**, anche in una **stazione
-remota** collegata con una VPN (più utenti insieme, con accesso completo o in sola ricezione), con porte CAT per Log4OM, WSJT-X e altri programmi e una manopola VFO
+remota** collegata con una VPN (più utenti insieme, con accesso completo o in sola ricezione), con porte CAT per Log4OM, WSJT-X e altri programmi, una scheda **FT8 e FT4** in stile WSJT-X e una manopola VFO
 facoltativa (CrowPanel). In italiano e in inglese.
 
 > ⚠️ Il programma può mandare una radio in trasmissione e muovere antenne. Molte funzioni sono state provate

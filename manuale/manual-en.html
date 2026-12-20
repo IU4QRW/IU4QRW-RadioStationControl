@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>User manual — version 1.29.0 (beta) · <a href="manuale-it.html">Italiano</a></p>
+<p>User manual — version 1.30.0 (beta) · <a href="manuale-it.html">Italiano</a></p>
 
 <nav>
 <strong>Contents</strong>
@@ -76,6 +76,7 @@
 <tr><td>IC-705</td><td>COM port (USB), Wi-Fi network, remote station, simulator</td></tr>
 <tr><td>IC-7760</td><td>COM port (controller USB), network (controller LAN cable), remote station, simulator</td></tr>
 <tr><td>FT-991A</td><td>COM port on this PC, remote station, simulated</td></tr>
+<tr><td>Digital modes (FT8 and FT4)</td><td>no connection: uses a radio you have already set up, chosen in the tab</td></tr>
 <tr><td>Ultrabeam antenna</td><td>COM port, remote station, simulated</td></tr>
 <tr><td>Rotator</td><td>COM port (GS-232), network (RemoteQTH controller), remote station, simulated</td></tr>
 </table>
@@ -144,6 +145,20 @@
 <p>For digital modes see <a href="#digital">Digital modes</a>. <strong>PTT from programs</strong> allows or forbids transmission from other programs. Real virtual ports and real programs have not been tested yet.</p>
 
 <h2 id="digital">9. Digital modes (WSJT-X Improved, JTDX, MSHV)</h2>
+<h3>The "Digital modes" tab (FT8 and FT4, no other program)</h3>
+<img src="img/en/digitali.png" alt="Digital modes tab with example messages">
+<p>From <strong>Devices</strong> add <em>Digital modes (FT8 and FT4, like WSJT-X)</em>: a tab that decodes and transmits <strong>FT8</strong> and <strong>FT4</strong> by itself, with the Ft8Decoder library (written in C# from the WSJT-X 3.0.2 code; the project, sources included, is in the <em>lib/FT8Decoder</em> folder of the program's code) and <strong>one of the radios you have already set up</strong> (Icom or FT-991A), which you choose at the top of the tab: the tab uses its frequency, PTT and audio, the same ones as the TCI server. If you remove the radio from the devices, the tab is left without a radio.</p>
+<ol>
+<li>At the top choose the <strong>Radio</strong> and the <strong>Mode</strong>, enter <strong>Callsign</strong> and <strong>Locator</strong>, then turn on <strong>Listen</strong>. The radio must have its audio on the PC: the USB sound device chosen in its tab, or the network link or remote station (if the radio sends no audio the tab says so next to the frequency).</li>
+<li>Choose the IARU <strong>Region</strong> (1 Europe and Africa, 2 Americas, 3 Asia and Pacific): it decides which bands are shown and their limits (for example 40 m goes to 7.200 MHz in regions 1 and 3, to 7.300 in region 2; 6 m to 52 MHz in region 1). These are general band-plan limits: check those of your licence. The higher bands are there too: <strong>4 m</strong> (region 1 only), <strong>2 m</strong>, <strong>70 cm</strong> and <strong>23 cm</strong>, and for each radio only the bands it receives are shown (the IC-9700 has 2 m, 70 cm and 23 cm, the IC-7300MK2 has 4 m). On 4 m, 70 cm and 23 cm the proposed FT4 frequency is the FT8 one: check the band plan. The band buttons put the radio on the calling frequency of the mode (with <strong>Set the radio</strong> on, in USB-D too and with the right bandwidth for FT8 and FT4, 3000 Hz); hover a button to see the band limits. In the <strong>kHz</strong> box you can type another frequency and press Enter: if it is outside the region's bands it is not changed.</li>
+<li>The waterfall shows the audio from 0 to 3000 Hz, one line every 0.15 s, with adjustable <strong>Contrast</strong> and <strong>Brightness</strong>: click = receive frequency, Shift+click = transmit, Ctrl+click = both.</li>
+<li><strong>Band Activity</strong> lists all decoded messages (green: CQ, red: for you); on the right the messages for you, from your correspondent and near the receive frequency. <strong>Double-click</strong> a message: it chooses that station and uses the automatic sequence in the opposite period (report, R+report, RR73, 73). With <strong>Transmit on selection</strong> on, it goes straight to transmit; <strong>off</strong>, the contact is only chosen and you transmit when you press <strong>Enable TX</strong> (pressed again, it disables). <strong>CQ</strong> calls CQ (in the even or odd period you choose) and answers whoever calls; <strong>Call</strong> waits to hear the callsign you typed and calls it.</li>
+<li><strong>QSO sequence</strong>: the six steps <strong>Tx1…Tx6</strong> (call with locator, report, R+report, RR73, 73, CQ) show the messages for the chosen correspondent, and the current step is highlighted. A click on a step chooses it by hand: the sequence transmits that one and then goes on from there (a correspondent is needed first, except for Tx6).</li>
+<li>Before transmitting press <strong>Tune</strong> and set <strong>Level</strong> while watching the radio's power and ALC (a second click stops it). <strong>STOP TX</strong> stops everything; transmission also stops after 6 minutes without answers (like WSJT-X's "Tx watchdog").</li>
+<li>Completed QSOs go into the ADIF file <em>Documents\IU4QRW Radio station Control\Registro QSO digitali.adi</em> (<strong>Log</strong> button), to import into other logs. With <strong>Log4OM</strong> on, every QSO is also <strong>sent to Log4OM</strong> with WSJT-X UDP messages ("QSO logged" and "Logged ADIF") at the address typed next to it (default <em>127.0.0.1:2237</em>, this PC). In Log4OM turn on the WSJT-X integration on the same port (<em>Settings → integration with other programs</em>; names may differ). The Log4OM link has not been tested with the real program; GridTracker and JTAlert read the same message.</li>
+</ol>
+<p><strong>Mind</strong>: the PC clock must be exact (synchronised with NTP) and transmitting needs "PTT from programs" on in the radio's tab. Do not use the tab and a TCI program on the same radio at the same time. <strong>Not tested with a real radio</strong>: make the first transmissions into a dummy load or at minimum power.</p>
+<h3>With other programs (WSJT-X Improved, JTDX, MSHV)</h3>
 <p>The third row under the audio of every radio has <strong>Digital modes</strong>, <strong>TCI</strong> (with its port) and <strong>Guide</strong> (the Italian step-by-step PDF). <strong>TCI is the recommended connection</strong>: commands and audio go over one link inside the PC, with no virtual cables and no COM ports.</p>
 <h3>Recommended: TCI</h3>
 <p><strong>Supported program: WSJT-X Improved</strong> (DG2YCB's project on SourceForge); the official WSJT-X has no TCI. Tried with <strong>WSJT-X v3.1.0 improved PLUS</strong> and the FT-991A on the remote station. Real JTDX and MSHV have not been tested yet: make the first transmissions into a dummy load or at minimum power.</p>
@@ -248,6 +263,8 @@
 
 <h2 id="notes">16. Release notes</h2>
 <p><strong>1.28.1</strong> is the <strong>first stable version</strong>. Versions marked "beta" are new and not yet verified.</p>
+<h3>1.30.0 — Digital modes tab (FT8 and FT4)</h3><ul><li><strong>New "Digital modes" tab</strong> (add it from Devices): decodes and transmits <strong>FT8 and FT4</strong> like WSJT-X, with waterfall, Band Activity, automatic QSO answers and an ADIF log. You choose <strong>which radio to use</strong> among the configured ones (Icom or FT-991A). Bands and limits by <strong>IARU region</strong>, waterfall with contrast and brightness, a choice between <strong>transmitting at once</strong> or waiting for "Enable TX", visible and editable <strong>Tx1…Tx6</strong> steps, QSOs also sent to <strong>Log4OM</strong>. It uses the Ft8Decoder library (from the WSJT-X 3.0.2 code). To be tried with a real radio, into a dummy load or at minimum power.</li></ul>
+
 <h3>1.29.0 — new radio: Icom IC-7760</h3><ul><li><strong>New radio: Icom IC-7760</strong> (controller COM port, remote station, simulator): controls, MAIN/SUB, scope, memories 001–099 with P1 and P2, PC memories, USB audio menu, CAT ports and digital modes (TCI port 40005), following the CI-V manual. Direct network connection (controller LAN cable) too. To be tried on a real IC-7760. Update the remote station to share it.</li></ul>
 
 <h3>1.28.2 — 1.46" knob</h3><ul><li><strong>CrowPanel 1.46" knob</strong>: the screen stayed dark after installing the firmware. Fixed (firmware 1.6.2, with Elecrow's screen start-up sequence). Also, on the 1.46" <strong>one physical click is one tuning step</strong> (it used to take two). Press <strong>Install firmware</strong> again. The 1.28" is unchanged.</li></ul>

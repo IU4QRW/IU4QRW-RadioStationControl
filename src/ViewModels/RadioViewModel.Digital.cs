@@ -1,3 +1,4 @@
+using System.Windows.Threading;
 using DualRigControl.Civ;
 using DualRigControl.Digital;
 using DualRigControl.Localization;
@@ -42,6 +43,30 @@ public sealed partial class RadioViewModel : ITciRadio, IDigitalAudio
     };
 
     public int Drive => (int)Math.Round(RfPower.Value * 100 / 255.0);
+
+    public bool CanReceive(long hz) => Profile.CanReceive(hz);
+
+    /// <summary>Larghezza di banda dei modi digitali: 3000 Hz (indice 34 di «1A 03»: 600 Hz + 100 Hz per ogni passo dal 10).</summary>
+    public const int DigitalWidthIndex = 34;
+
+    private DispatcherTimer? _bandwidthTimer;
+
+    /// <summary>
+    /// Dopo il cambio di modo la radio ha bisogno di un momento: la larghezza si manda quando il modo è già quello dati
+    /// (solo dove il modo ha una larghezza regolabile: non in FM).
+    /// </summary>
+    public void TciSetDigitalBandwidth()
+    {
+        if (LinkState != LinkState.Online) return;
+        _bandwidthTimer?.Stop();
+        _bandwidthTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(600), DispatcherPriority.Normal, (_, _) =>
+        {
+            _bandwidthTimer?.Stop();
+            if (LinkState != LinkState.Online || !HasFilterWidth) return;
+            FilterWidth.Restore(Math.Min(DigitalWidthIndex, FilterWidth.Maximum));
+        }, _dispatcher);
+        _bandwidthTimer.Start();
+    }
 
     public void TciSetFrequency(long hz)
     {

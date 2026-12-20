@@ -4,7 +4,7 @@
 
 One window for the equipment of an amateur radio station (Windows 10/11 64-bit, C#, WPF): **IC-9700**,
 **IC-7300MK2**, **IC-7300**, **IC-705**, **IC-7760**, **Yaesu FT-991A**, **Ultrabeam** antenna and **rotator**, also at a **remote site**
-over a VPN (several users at once, full or receive-only access), with CAT ports for Log4OM, WSJT-X and other programs and an optional CrowPanel VFO knob. Italian
+over a VPN (several users at once, full or receive-only access), with CAT ports for Log4OM, WSJT-X and other programs, a WSJT-X-style **FT8 and FT4** tab and an optional CrowPanel VFO knob. Italian
 and English.
 
 > ⚠️ The program can put a radio on the air and move antennas. Many features have been tested only with

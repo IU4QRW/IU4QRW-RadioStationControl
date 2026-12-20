@@ -171,6 +171,8 @@ public static partial class SelfTest
 
             await TestDigitalModes(dispatcher);
 
+            await TestDigitalTab(dispatcher);
+
             await TestLog4OmRotor(dispatcher);
 
             await TestLocalAutoAudio(dispatcher);

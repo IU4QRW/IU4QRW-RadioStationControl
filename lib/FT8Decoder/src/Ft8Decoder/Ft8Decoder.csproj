@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>Ft8Decoder</RootNamespace>
+    <Description>Decoder FT8 per .NET basato su WSJT-X 3.0.2 (GPLv3)</Description>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <NoWarn>$(NoWarn);CS1574;CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ft8Bench" />
+  </ItemGroup>
+
+  <!-- FFTW 3 (la stessa DLL di WSJT-X): serve sempre, sta in native\fftw. -->
+  <ItemGroup>
+    <None Include="..\..\native\fftw\libfftw3f-3.dll" Link="runtimes\win-x64\native\libfftw3f-3.dll" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="runtimes\win-x64\native\" />
+  </ItemGroup>
+
+  <!-- La DLL del codice Fortran di WSJT-X (solo per i confronti con WsjtxFt8Decoder e WsjtxReference): si crea con
+       native\build.ps1 (serve gfortran) e, se c'è, viene copiata accanto al programma. Il decoder in C# non la usa. -->
+  <ItemGroup Condition="Exists('..\..\native\bin\ft8wsjtx.dll')">
+    <None Include="..\..\native\bin\ft8wsjtx.dll" Link="runtimes\win-x64\native\ft8wsjtx.dll" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="runtimes\win-x64\native\" />
+  </ItemGroup>
+
+</Project>

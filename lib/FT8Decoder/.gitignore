@@ -1,0 +1,7 @@
+bin/
+obj/
+!native/bin/
+.vs/
+*.user
+*.mod
+*.o

@@ -1,1 +1,2 @@
-• New radio: Icom IC-7760 (USB cable to the controller, network over the controller's LAN cable, remote station, simulator): MAIN/SUB, scope, memories, audio menu, TCI port 40005. To be tried on a real radio. If you share the radio from a remote station, update the station too.
+• New "Digital modes" tab (add it from Devices): decodes and transmits FT8 and FT4 like WSJT-X, with a clearer waterfall, HF, VHF and UHF bands per IARU region, automatic or manual answers to QSOs, editable sequence steps, an ADIF log and sending to Log4OM. You choose which of the configured radios to use. To be tried with a real radio, into a dummy load or at minimum power.
+• Choosing a band (or typing the frequency) puts the radio in USB-D with the right bandwidth, 3000 Hz.

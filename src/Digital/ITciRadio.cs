@@ -21,6 +21,10 @@ public interface ITciRadio
     string TciMode { get; }
     /// <summary>Potenza da 0 a 100.</summary>
     int Drive { get; }
+    /// <summary>La radio riceve questa frequenza (per mostrare le sole bande che ha).</summary>
+    bool CanReceive(long hz);
+    /// <summary>Mette nella radio la larghezza di banda per FT8 e FT4 (3 kHz, filtro 1) nel modo dati in corso.</summary>
+    void TciSetDigitalBandwidth();
     /// <summary>La frequenza dell'audio della radio (Hz); 0 se questa radio non ha audio sul PC.</summary>
     int ProgramAudioRate { get; }
     /// <summary>L'audio ricevuto (16 bit mono) e la sua frequenza, da qualunque thread.</summary>

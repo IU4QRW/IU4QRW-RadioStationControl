@@ -43,6 +43,28 @@
             </StackPanel>
         </DataTemplate>
 
+        <DataTemplate x:Key="DigitalHeader">
+            <StackPanel VerticalAlignment="Center" Width="118">
+                <TextBlock Text="{Binding TabName, Mode=OneWay}" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                <DockPanel Margin="0,2,0,0">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding HeaderText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="13" VerticalAlignment="Center"/>
+                    <Border CornerRadius="3" Padding="5,0,5,1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#2A3344"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsListening}" Value="True"><Setter Property="Background" Value="#17603F"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding IsTransmitting}" Value="True"><Setter Property="Background" Value="{StaticResource DangerBrush}"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding BadgeText, Mode=OneWay}" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                    </Border>
+                </DockPanel>
+                <TextBlock Text="WSJT-X" Style="{StaticResource Caption}" Margin="0,1,0,0"/>
+            </StackPanel>
+        </DataTemplate>
+
         <DataTemplate x:Key="RotorHeader">
             <!-- Spento o assente: la scheda si stringe, per lasciare spazio alle altre. -->
             <StackPanel VerticalAlignment="Center">
