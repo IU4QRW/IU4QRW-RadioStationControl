@@ -145,6 +145,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             case DeviceKind.DigitalModes:
                 model = new DigitalModesViewModel(device, Settings, _dispatcher, DigitalRadios);
                 break;
+            case DeviceKind.Log4OmFollow:
+                var follow = new Log4OmFollowViewModel(device, _dispatcher);
+                follow.Cat.IsRadioPort = IsApparatusPort;
+                follow.Cat.StationPorts = AllCatPorts;
+                model = follow;
+                break;
             default:
                 var radio = new RadioViewModel(RadioProfile.For(device.Kind), device.Radio!, Settings, _dispatcher, device);
                 // La porta CI-V di una radio, o di un altro apparato, non va usata per le porte CAT.
@@ -166,6 +172,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private bool IsApparatusPort(string port) => port.Length > 0 && Devices.Any(d => d switch
     {
         RadioViewModel r => SamePort(r.Settings.Port, port),
+        // La scheda «Log4OM» ha solo porte CAT per programmi: non sono porte di un apparato.
+        Log4OmFollowViewModel => false,
         LinkedDeviceViewModel l => l.Device.Yaesu is { Link: LinkKind.Com } y && SamePort(y.ComPort, port) ||
                                    l.Device.Rotor is { Link: LinkKind.Com } t && SamePort(t.ComPort, port),
         _ => d.ComPorts.Any(p => SamePort(p, port)),
@@ -301,6 +309,22 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         for (var i = 0; i < Devices.Count; i++)
             if (Devices[i] is IAutoMuteDevice device) device.IsTabSelected = i == Settings.SelectedTab;
+        RetargetFollowers();
+    }
+
+    /// <summary>
+    /// Le schede «Log4OM» seguono la radio della scheda aperta; sulle schede che non sono radio restano sull'ultima
+    /// (o, se non c'è più, sulla prima radio).
+    /// </summary>
+    private void RetargetFollowers()
+    {
+        var radios = Devices.OfType<Digital.ITciRadio>().ToList();
+        var selected = Settings.SelectedTab >= 0 && Settings.SelectedTab < Devices.Count ? Devices[Settings.SelectedTab] as Digital.ITciRadio : null;
+        foreach (var follower in Devices.OfType<Log4OmFollowViewModel>())
+        {
+            var kept = follower.Followed is { } old && radios.Contains(old) ? old : null;
+            follower.Follow(selected ?? kept ?? radios.FirstOrDefault());
+        }
     }
 
     /// <summary>Le radio per la scheda del rotore (Icom e FT-991A), con il nome della loro scheda.</summary>

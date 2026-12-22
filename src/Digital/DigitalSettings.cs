@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace DualRigControl.Digital;
 
 /// <summary>Modi digitali di una radio: il pulsante «Modi digitali» e il server TCI.</summary>
@@ -49,6 +51,15 @@ public sealed class DigitalModesSettings
     /// <summary>Il waterfall: contrasto e luminosità, da 0 a 100.</summary>
     public int WaterfallContrast { get; set; } = 65;
     public int WaterfallBrightness { get; set; } = 50;
+    /// <summary>Per modo (FT8, Q65…): periodo T/R in secondi, sottomodo (0 = A) e tolleranza in frequenza «F Tol» scelti; senza voce, quelli di partenza.</summary>
+    public Dictionary<string, int> TrPeriods { get; set; } = new();
+    public Dictionary<string, int> SubModes { get; set; } = new();
+    public Dictionary<string, int> FTols { get; set; } = new();
+    /// <summary>Il rapporto da mandare (il «Rapporto» di WSJT-X); senza valore si manda quello misurato sul segnale.</summary>
+    public int? Report { get; set; }
+    /// <summary>MSK144: decodifica anche i messaggi brevi (MSK40, «Sh») e quelli fra altre stazioni («SWL»).</summary>
+    public bool ShortMessages { get; set; } = true;
+    public bool Swl { get; set; }
 }
 
 public sealed class PreviousAudio

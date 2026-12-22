@@ -1,4 +1,4 @@
-<UserControl x:Class="DualRigControl.Views.DigitalModesView"
+﻿<UserControl x:Class="DualRigControl.Views.DigitalModesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:DualRigControl.Localization"
@@ -28,8 +28,9 @@
                               SelectedValue="{Binding RadioKey}" Margin="0,0,12,0" AutomationProperties.Name="{l:T 'Radio usata per i modi digitali'}"
                               ToolTip="{l:T 'La radio che la scheda usa: frequenza, PTT e audio'}"/>
                     <TextBlock Text="{l:T 'Modo'}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <ComboBox Width="70" ItemsSource="{Binding ModeChoices, Mode=OneWay}" SelectedItem="{Binding ModeName}" Margin="0,0,12,0"
-                              AutomationProperties.Name="{l:T 'Modo digitale'}"/>
+                    <ComboBox Width="104" ItemsSource="{Binding ModeChoices, Mode=OneWay}" SelectedItem="{Binding ModeName}" Margin="0,0,12,0"
+                              AutomationProperties.Name="{l:T 'Modo digitale'}"
+                              ToolTip="{l:T 'FT8, FT4, JT65, JT9, Q65, FST4 e MSK144: si riceve e si trasmette. WSPR e FST4W: solo ricezione'}"/>
                     <TextBlock Text="{l:T 'Regione'}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                     <ComboBox Width="170" ItemsSource="{Binding RegionChoices, Mode=OneWay}" DisplayMemberPath="Label" SelectedValuePath="Key"
                               SelectedValue="{Binding Region}" Margin="0,0,12,0" AutomationProperties.Name="{l:T 'Regione IARU'}"
@@ -73,7 +74,18 @@
             <Grid>
                 <c:DigitalWaterfall x:Name="Waterfall" RxHz="{Binding RxHz, Mode=OneWay}" TxHz="{Binding TxHz, Mode=OneWay}"
                                     Contrast="{Binding WaterfallContrast, Mode=OneWay}" Brightness="{Binding WaterfallBrightness, Mode=OneWay}"
+                                    PeriodSeconds="{Binding PeriodSeconds, Mode=OneWay}" FastMode="{Binding FastGraph, Mode=OneWay}"
                                     ToolTip="{l:T 'Clic: frequenza di ricezione · Maiusc+clic: trasmissione · Ctrl+clic: tutte e due'}"/>
+                <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,20,0,0" Padding="8,3" CornerRadius="4" Background="#B0101820" IsHitTestVisible="False">
+                    <StackPanel>
+                        <TextBlock FontFamily="Consolas" FontSize="16" FontWeight="Bold" Foreground="#3DD68C" AutomationProperties.Name="{l:T 'Frequenza audio di ricezione'}">
+                            <Run Text="RX "/><Run Text="{Binding RxHz, Mode=OneWay}"/><Run Text=" Hz"/>
+                        </TextBlock>
+                        <TextBlock FontFamily="Consolas" FontSize="16" FontWeight="Bold" Foreground="#FF4D52" AutomationProperties.Name="{l:T 'Frequenza audio di trasmissione'}">
+                            <Run Text="TX "/><Run Text="{Binding TxHz, Mode=OneWay}"/><Run Text=" Hz"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
                 <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,6,0" Padding="8,4" CornerRadius="4" Background="#B0101820">
                     <StackPanel>
                         <DockPanel>
@@ -115,8 +127,10 @@
                                 <TextBlock Text="{Binding Dt}" Foreground="{Binding Brush}" FontFamily="Consolas"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                             <DataGridTemplateColumn Header="Hz" Width="46"><DataGridTemplateColumn.CellTemplate><DataTemplate>
                                 <TextBlock Text="{Binding Hz}" Foreground="{Binding Brush}" FontFamily="Consolas"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="{l:T 'MESSAGGIO'}" Width="*"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                            <DataGridTemplateColumn Header="{l:T 'MESSAGGIO'}" Width="2*" MinWidth="120"><DataGridTemplateColumn.CellTemplate><DataTemplate>
                                 <TextBlock Text="{Binding Message}" Foreground="{Binding Brush}" FontFamily="Consolas"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="{l:T 'PAESE'}" Width="*" MinWidth="70"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <TextBlock Text="{Binding Country}" Foreground="{Binding CountryBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Country}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -132,8 +146,10 @@
                                 <TextBlock Text="{Binding Time}" Foreground="{Binding Brush}" FontFamily="Consolas"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                             <DataGridTemplateColumn Header="dB" Width="40"><DataGridTemplateColumn.CellTemplate><DataTemplate>
                                 <TextBlock Text="{Binding Snr}" Foreground="{Binding Brush}" FontFamily="Consolas"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="{l:T 'MESSAGGIO'}" Width="*"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                            <DataGridTemplateColumn Header="{l:T 'MESSAGGIO'}" Width="2*" MinWidth="120"><DataGridTemplateColumn.CellTemplate><DataTemplate>
                                 <TextBlock Text="{Binding Message}" Foreground="{Binding Brush}" FontFamily="Consolas"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="{l:T 'PAESE'}" Width="*" MinWidth="70"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                <TextBlock Text="{Binding Country}" Foreground="{Binding CountryBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Country}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -167,9 +183,9 @@
                     <Button Content="{l:T 'Chiama'}" Command="{Binding CallCommand}" Margin="0,0,14,0" Padding="12,0"
                             ToolTip="{l:T 'Aspetta di sentire la stazione e la chiama nel periodo giusto'}"/>
                     <TextBlock Text="Rx Hz" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <TextBox Width="52" Text="{Binding RxHzText, UpdateSourceTrigger=LostFocus}" Margin="0,0,10,0" AutomationProperties.Name="{l:T 'Frequenza audio di ricezione'}"/>
+                    <TextBox Width="52" Text="{Binding RxHzText, UpdateSourceTrigger=LostFocus}" Margin="0,0,10,0" PreviewKeyDown="CommitOnEnter" AutomationProperties.Name="{l:T 'Frequenza audio di ricezione'}" ToolTip="{l:T 'Da 0 a 3000 Hz. Anche con un clic sul waterfall'}"/>
                     <TextBlock Text="Tx Hz" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <TextBox Width="52" Text="{Binding TxHzText, UpdateSourceTrigger=LostFocus}" Margin="0,0,10,0" AutomationProperties.Name="{l:T 'Frequenza audio di trasmissione'}"/>
+                    <TextBox Width="52" Text="{Binding TxHzText, UpdateSourceTrigger=LostFocus}" Margin="0,0,10,0" PreviewKeyDown="CommitOnEnter" AutomationProperties.Name="{l:T 'Frequenza audio di trasmissione'}" ToolTip="{l:T 'Da 0 a 3000 Hz. Anche con Maiusc+clic sul waterfall'}"/>
                     <ToggleButton Content="{l:T 'CQ nel periodo pari'}" IsChecked="{Binding TxEven}" Margin="0,0,14,0" Padding="10,0"
                                   ToolTip="{l:T 'Acceso: i tuoi CQ partono nei periodi pari (:00 e :30 in FT8); spento: nei dispari'}"/>
                     <TextBlock Text="{l:T 'Livello'}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -183,6 +199,38 @@
                                   ToolTip="{l:T 'Ogni QSO registrato va anche a Log4OM con i messaggi UDP di WSJT-X (in Log4OM: integrazione con WSJT-X, porta 2237)'}"/>
                     <TextBox Width="130" Text="{Binding Log4OmAddress, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T 'Indirizzo e porta di Log4OM'}"
                              ToolTip="{l:T 'Indirizzo:porta di Log4OM (di base 127.0.0.1:2237, il PC stesso)'}"/>
+                </WrapPanel>
+                <WrapPanel Margin="0,8,0,0">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,14,0" Visibility="{Binding HasFTol, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                        <TextBlock Text="F Tol" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox Width="52" Text="{Binding FTolText, UpdateSourceTrigger=LostFocus}" PreviewKeyDown="CommitOnEnter"
+                                 AutomationProperties.Name="{l:T 'Tolleranza in frequenza'}"
+                                 ToolTip="{l:T 'Tolleranza in frequenza intorno a Rx, in Hz: quanto lontano il decoder cerca i segnali'}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,14,0" Visibility="{Binding HasPeriods, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                        <TextBlock Text="T/R" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox Width="82" ItemsSource="{Binding PeriodChoices, Mode=OneWay}" SelectedItem="{Binding PeriodChoice}" ItemStringFormat="{}{0} s"
+                                  AutomationProperties.Name="{l:T 'Periodo di trasmissione e ricezione'}"
+                                  ToolTip="{l:T 'Periodo di trasmissione e ricezione (T/R), in secondi. Cambiandolo si ferma la trasmissione'}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,14,0" Visibility="{Binding HasSubModes, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                        <TextBlock Text="{l:T 'Sottomodo'}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox Width="56" ItemsSource="{Binding SubModeChoices, Mode=OneWay}" SelectedItem="{Binding SubModeName}"
+                                  AutomationProperties.Name="{l:T 'Sottomodo'}"
+                                  ToolTip="{l:T 'Sottomodo (A, B, C…): la spaziatura dei toni. Cambiandolo si ferma la trasmissione'}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,14,0">
+                        <TextBlock Text="{l:T 'Rapporto'}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox Width="52" Text="{Binding ReportText, UpdateSourceTrigger=LostFocus}" PreviewKeyDown="CommitOnEnter"
+                                 AutomationProperties.Name="{l:T 'Rapporto da mandare'}"
+                                 ToolTip="{l:T 'Il rapporto da mandare, da -50 a +49. Vuoto: quello misurato sul segnale del corrispondente'}"/>
+                    </StackPanel>
+                    <ToggleButton Content="Sh" IsChecked="{Binding ShortMessages}" Padding="10,0" Margin="0,0,8,0"
+                                  Visibility="{Binding IsMsk144, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
+                                  ToolTip="{l:T 'MSK144: decodifica anche i messaggi brevi (MSK40)'}"/>
+                    <ToggleButton Content="SWL" IsChecked="{Binding Swl}" Padding="10,0" Margin="0,0,8,0"
+                                  Visibility="{Binding IsMsk144, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
+                                  ToolTip="{l:T 'MSK144: decodifica anche i messaggi brevi fra altre stazioni'}"/>
                 </WrapPanel>
                 <TextBlock Text="{l:T 'SEQUENZA DEL QSO · clic su un passo per trasmettere quello'}" Style="{StaticResource Caption}" Margin="0,10,0,4"/>
                 <ItemsControl ItemsSource="{Binding Steps}">

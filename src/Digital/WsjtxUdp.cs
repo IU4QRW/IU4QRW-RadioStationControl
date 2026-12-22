@@ -56,6 +56,40 @@ public static class WsjtxUdp
         return data;
     }
 
+    public const int StatusType = 1;
+
+    /// <summary>
+    /// Tipo 1, «Stato»: come WSJT-X dice a Log4OM (e agli altri) su che frequenza è e chi sta chiamando. Con il
+    /// nominativo (e, se noto, il locatore) del corrispondente Log4OM può cercarlo e dare il puntamento dell'antenna.
+    /// </summary>
+    public static byte[] Status(string id, ulong dialHz, string mode, string dxCall, string dxGrid, bool txEnabled, bool transmitting,
+        bool decoding, uint rxHz, uint txHz, string myCall, string myGrid, uint periodSeconds)
+    {
+        var data = Header(StatusType, id);
+        U64(data, dialHz);
+        Text(data, mode);
+        Text(data, dxCall);
+        Text(data, "");                 // rapporto
+        Text(data, mode);               // modo di trasmissione
+        data.Add((byte)(txEnabled ? 1 : 0));
+        data.Add((byte)(transmitting ? 1 : 0));
+        data.Add((byte)(decoding ? 1 : 0));
+        U32(data, rxHz);
+        U32(data, txHz);
+        Text(data, myCall);
+        Text(data, myGrid);
+        Text(data, dxGrid);
+        data.Add(0);                    // Tx watchdog
+        Text(data, "");                 // sotto-modo
+        data.Add(0);                    // modo veloce
+        data.Add(0);                    // operazione speciale: nessuna
+        U32(data, 0xFFFFFFFF);          // tolleranza di frequenza: non indicata
+        U32(data, periodSeconds);
+        Text(data, "Default");          // nome della configurazione
+        Text(data, "");                 // messaggio in trasmissione
+        return data.ToArray();
+    }
+
     /// <summary>Tipo 12: la riga ADIF del QSO, con l'intestazione che WSJT-X mette davanti.</summary>
     public static byte[] LoggedAdif(string id, string adifRecord, string programId)
     {
@@ -107,6 +141,35 @@ public static class WsjtxUdp
         var id = Read();
         if (id == null) return null;
         return (type, id, type == LoggedAdifType ? Read() : null);
+    }
+
+    /// <summary>Per le prove: dal messaggio «Stato» la frequenza, il nominativo e il locatore del corrispondente.</summary>
+    public static (ulong DialHz, string DxCall, string DxGrid)? ParseStatus(byte[] packet)
+    {
+        if (packet.Length < 16 || BinaryPrimitives.ReadUInt32BigEndian(packet) != Magic ||
+            BinaryPrimitives.ReadUInt32BigEndian(packet.AsSpan(8)) != StatusType) return null;
+        var position = 12;
+        string? Read()
+        {
+            if (position + 4 > packet.Length) return null;
+            var length = (int)BinaryPrimitives.ReadUInt32BigEndian(packet.AsSpan(position));
+            position += 4;
+            if (length < 0 || position + length > packet.Length) return null;
+            var text = Encoding.UTF8.GetString(packet, position, length);
+            position += length;
+            return text;
+        }
+        if (Read() == null || position + 8 > packet.Length) return null;
+        var dial = BinaryPrimitives.ReadUInt64BigEndian(packet.AsSpan(position));
+        position += 8;
+        Read();                                             // modo
+        var dx = Read();
+        Read(); Read();                                     // rapporto, modo di trasmissione
+        position += 3;                                      // abilitata, trasmette, decodifica
+        position += 8;                                      // RX DF, TX DF
+        Read(); Read();                                     // i miei dati
+        var grid = Read();
+        return dx == null || grid == null ? null : (dial, dx, grid);
     }
 
     /// <summary>Manda i messaggi a <paramref name="host"/>:<paramref name="port"/>. Falso se non si riesce (indirizzo non valido, rete assente).</summary>

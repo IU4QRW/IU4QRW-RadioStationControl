@@ -23,6 +23,11 @@ public partial class DigitalModesView : UserControl
             _model = DataContext as DigitalModesViewModel;
             if (_model == null) return;
             _model.Spectrum += OnSpectrum;
+            _model.Confirm = (title, message) => System.Windows.Window.GetWindow(this) is { } owner
+                ? System.Windows.MessageBox.Show(owner, message, title, System.Windows.MessageBoxButton.YesNo,
+                    System.Windows.MessageBoxImage.Question, System.Windows.MessageBoxResult.Yes) == System.Windows.MessageBoxResult.Yes
+                : System.Windows.MessageBox.Show(message, title, System.Windows.MessageBoxButton.YesNo,
+                    System.Windows.MessageBoxImage.Question, System.Windows.MessageBoxResult.Yes) == System.Windows.MessageBoxResult.Yes;
             Follow(_model.BandActivity, BandGrid);
             Follow(_model.RxFrequency, RxGrid);
         };

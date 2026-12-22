@@ -65,6 +65,14 @@
             </StackPanel>
         </DataTemplate>
 
+        <DataTemplate x:Key="FollowHeader">
+            <StackPanel VerticalAlignment="Center" Width="118">
+                <TextBlock Text="{Binding TabName, Mode=OneWay}" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding FollowedText, Mode=OneWay}" FontFamily="{StaticResource NumberFont}" FontSize="13" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding FollowedName, Mode=OneWay}" Style="{StaticResource Caption}" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+        </DataTemplate>
+
         <DataTemplate x:Key="RotorHeader">
             <!-- Spento o assente: la scheda si stringe, per lasciare spazio alle altre. -->
             <StackPanel VerticalAlignment="Center">

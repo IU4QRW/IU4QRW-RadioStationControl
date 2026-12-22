@@ -6,7 +6,17 @@ namespace DualRigControl.Digital;
 /// <summary>Una banda con le frequenze di chiamata dei modi digitali (le stesse proposte da WSJT-X).</summary>
 public sealed record DigitalBand(string Name, long Ft8Hz, long Ft4Hz, long LowHz, long HighHz, string Unit = "m")
 {
-    public long DialHz(DigitalMode mode) => mode == DigitalMode.Ft4 ? Ft4Hz : Ft8Hz;
+    /// <summary>
+    /// La frequenza di chiamata abituale del modo in questa banda (come le propone WSJT-X). 0 = nessuna proposta (per
+    /// esempio Q65 e FST4, che si usano su frequenze concordate: la radio si sintonizza a mano).
+    /// </summary>
+    public long DialHz(DigitalMode mode) => mode switch
+    {
+        DigitalMode.Ft8 => Ft8Hz,
+        DigitalMode.Ft4 => Ft4Hz,
+        DigitalMode.Jt65 or DigitalMode.Jt9 or DigitalMode.Wspr or DigitalMode.Fst4W or DigitalMode.Msk144 => DigitalBands.Preset(Name + Unit, mode),
+        _ => 0,
+    };
 
     /// <summary>La banda come si scrive in un file ADIF («20m», «70cm»).</summary>
     public string Adif => Name + Unit;
@@ -43,6 +53,37 @@ public static class DigitalBands
         new("70", 432_174_000, 432_174_000, 420_000_000, 450_000_000, "cm"),
         new("23", 1_296_174_000, 1_296_174_000, 1_240_000_000, 1_300_000_000, "cm"),
     };
+
+    /// <summary>JT65, JT9 e WSPR: le frequenze di chiamata (dial) abituali per banda, come le elenca WSJT-X. FST4W usa quelle del WSPR.</summary>
+    private static readonly Dictionary<string, (long Jt65, long Jt9, long Wspr, long Msk144)> Presets = new()
+    {
+        ["160m"] = (1_838_000, 1_839_000, 1_836_600, 0),
+        ["80m"] = (3_570_000, 3_572_000, 3_568_600, 0),
+        ["60m"] = (5_357_000, 5_357_000, 5_287_200, 0),
+        ["40m"] = (7_076_000, 7_078_000, 7_038_600, 0),
+        ["30m"] = (10_138_000, 10_140_000, 10_138_700, 0),
+        ["20m"] = (14_076_000, 14_078_000, 14_095_600, 0),
+        ["17m"] = (18_102_000, 18_104_000, 18_104_600, 0),
+        ["15m"] = (21_076_000, 21_078_000, 21_094_600, 0),
+        ["12m"] = (24_917_000, 24_919_000, 24_924_600, 0),
+        ["10m"] = (28_076_000, 28_078_000, 28_124_600, 0),
+        ["6m"] = (50_276_000, 50_312_000, 50_293_000, 50_260_000),
+        ["4m"] = (0, 0, 70_091_000, 0),
+        ["2m"] = (144_120_000, 0, 144_489_000, 144_360_000),
+        ["70cm"] = (0, 0, 432_300_000, 432_350_000),
+        ["23cm"] = (0, 0, 1_296_500_000, 0),
+    };
+
+    /// <summary>La frequenza di chiamata di JT65, JT9, WSPR o FST4W in una banda («20m»), 0 se non ce n'è una.</summary>
+    public static long Preset(string band, DigitalMode mode) =>
+        Presets.TryGetValue(band, out var p) ? mode switch
+        {
+            DigitalMode.Jt65 => p.Jt65,
+            DigitalMode.Jt9 => p.Jt9,
+            DigitalMode.Wspr or DigitalMode.Fst4W => p.Wspr,
+            DigitalMode.Msk144 => p.Msk144,
+            _ => 0,
+        } : 0;
 
     /// <summary>La banda dei 4 m (70 MHz) c'è solo nella regione IARU 1 e in alcuni Paesi.</summary>
     private static bool InRegion(string band, int region) => band != "4" || ValidRegion(region) == 1;

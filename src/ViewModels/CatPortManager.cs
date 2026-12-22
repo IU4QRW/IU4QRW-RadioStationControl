@@ -83,6 +83,9 @@ public sealed class CatPortManager : ObservableObject
     }
 
     public string Name => _radio.Name;
+
+    /// <summary>Il tasto «PTT dai programmi» si mostra (non nella scheda «Log4OM», che non trasmette mai).</summary>
+    public bool ShowPtt { get; init; } = true;
     public string CatHelpText => _radio.CatHelpText;
     public bool ShowEcho => _radio.ShowCatEcho;
 

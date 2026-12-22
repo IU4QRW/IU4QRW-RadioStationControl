@@ -28,6 +28,20 @@ public sealed class CatPortSettings
     public bool Enabled { get; set; }
 }
 
+/// <summary>La scheda «Log4OM»: le porte CAT su cui un programma legge frequenza e modo della radio selezionata.</summary>
+public sealed class FollowSettings
+{
+    public List<CatPortSettings> CatPorts { get; set; } = new();
+    /// <summary>
+    /// Il server TCI che segue la radio selezionata (Log4OM: «CAT Engine» TCIProtocol): acceso, e la porta. Di base 40100:
+    /// la 50001 proposta da Log4OM è usata da AnyDesk.
+    /// </summary>
+    public bool TciEnabled { get; set; } = true;
+    public int TciPort { get; set; } = DefaultTciPort;
+
+    public const int DefaultTciPort = 40100;
+}
+
 public sealed class RadioSettings : IStationAddress
 {
     // Radio collegata via USB a una stazione remota (Port = "STAZIONE").

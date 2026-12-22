@@ -118,6 +118,11 @@ public sealed class Ft8QsoSequencer
     /// <summary>Tx4 = RR73 (predefinito) oppure RRR, che si ripete finche' non arriva 73.</summary>
     public bool UseRR73 { get; set; } = true;
 
+    /// <summary>
+    /// Il rapporto da mandare scelto dall'operatore (il «Rapporto» di WSJT-X); null = quello misurato sul segnale ricevuto.
+    /// </summary>
+    public int? ReportOverride { get; set; }
+
     /// <summary>Trasmissioni uguali senza risposta prima di rinunciare (come il limite di WSJT-X).</summary>
     public int MaxRepeats { get; set; } = 5;
 
@@ -318,7 +323,9 @@ public sealed class Ft8QsoSequencer
             }
             else _repeats = 0;
 
-            if (State is Ft8QsoState.Rogers or Ft8QsoState.SignOff) Log(periodStartUtc);
+            // Si registra solo con la conferma del corrispondente: RRR o RR73 ricevuto (SignOff), oppure il suo 73
+            // o il silenzio dopo il nostro RR73 (vedi Advance e Finish). Trasmettere RR73 non basta.
+            if (State == Ft8QsoState.SignOff) Log(periodStartUtc);
             _lastTxPeriod = periodStartUtc;
             return Request(periodStartUtc);
         }
@@ -361,7 +368,7 @@ public sealed class Ft8QsoSequencer
     {
         if (_logged || DxCall == null || _sentReport == null) return;
         _logged = true;
-        QsoLogged?.Invoke(new Ft8QsoLog(DxCall, DxGrid, _sentReport.Value, _rcvdReport, _startUtc, now.AddSeconds(Ft8Period.PeriodSeconds(Mode, TrPeriod)),
+        QsoLogged?.Invoke(new Ft8QsoLog(DxCall, DxGrid, ReportOverride ?? _sentReport.Value, _rcvdReport, _startUtc, now.AddSeconds(Ft8Period.PeriodSeconds(Mode, TrPeriod)),
                                         TxFrequencyHz, DxFrequencyHz ?? 0));
     }
 
@@ -448,6 +455,7 @@ public sealed class Ft8QsoSequencer
     private (string Msg, string Step) Compose(Ft8QsoState state, string dx, int sentReport)
     {
         string me = MyCall;
+        sentReport = ReportOverride ?? sentReport;
         static string R(int r) => Math.Clamp(r, -50, 49).ToString("+00;-00", CultureInfo.InvariantCulture);
         bool myStd = IsStandardCall(me);
         bool compound = !myStd || (dx.Length > 0 && !IsStandardCall(dx));

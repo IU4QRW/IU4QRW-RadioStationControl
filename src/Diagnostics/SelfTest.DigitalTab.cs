@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows.Threading;
 using DualRigControl.Civ;
 using DualRigControl.Digital;
@@ -11,9 +11,9 @@ namespace DualRigControl.Diagnostics;
 /// <summary>Prove della scheda «Modi digitali» (FT8 e FT4 con la libreria Ft8Decoder).</summary>
 public static partial class SelfTest
 {
-    private static short[] Ft8Block(string text, DigitalMode mode, float hz, double seconds, double offset)
+    private static short[] Ft8Block(string text, DigitalMode mode, float hz, double seconds, double offset, int trPeriod = 0, int subMode = 0)
     {
-        var message = new Ft8Encoder(mode) { MyCall = "K1ABC" }.Encode(text);
+        var message = new Ft8Encoder(mode, trPeriod, subMode) { MyCall = "K1ABC" }.Encode(text);
         var wave = Ft8Encoder.Synthesize(message, hz, 12000);
         var samples = new short[(int)(seconds * 12000)];
         var noise = new Random(5);
@@ -21,6 +21,105 @@ public static partial class SelfTest
         var start = (int)(offset * 12000);
         for (var i = 0; i < wave.Length && start + i < samples.Length; i++) samples[start + i] += (short)(wave[i] * 6000);
         return samples;
+    }
+
+    /// <summary>Un segnale del modo dato (un periodo intero, a rate 12000) iniettato come se arrivasse dalla radio.</summary>
+    private static async Task<bool> DecodesMode(DigitalModesViewModel tab, string key, string text, float hz)
+    {
+        tab.ModeName = key;
+        var info = DigitalModeCatalog.Find(key);
+        var seconds = (int)info.PeriodSeconds;
+        var period = Ft8Period.StartOf(DateTime.UtcNow.AddMinutes(-10), info.Mode, info.TrPeriod);
+        var block = Ft8Block(text, info.Mode, hz, seconds, info.Mode == DigitalMode.Wspr ? 1.0 : 0.5, info.TrPeriod, info.SubMode);
+        for (var second = 0; second <= seconds; second++)
+        {
+            var part = new short[12000];
+            Array.Copy(block, second * 12000, part, 0, Math.Min(12000, Math.Max(0, block.Length - second * 12000)));
+            tab.InjectSamples(part, period.AddSeconds(second));
+        }
+        return await Until(() => tab.BandActivity.Any(r => r.Message.Contains(text, StringComparison.Ordinal)), 90000);
+    }
+
+    private static async Task TestOtherModes(DigitalModesViewModel tab, RadioViewModel radio)
+    {
+        var keys = DigitalModeCatalog.Keys;
+        Check(keys.Length == 9 && keys.Contains("MSK144") && keys.Contains("JT65") && keys.Contains("Q65") && keys.Contains("WSPR") &&
+              DigitalModeCatalog.Find("sconosciuto").Key == "FT8" && tab.ModeChoices.Length == keys.Length &&
+              DigitalModeCatalog.All.Where(m => !m.CanTransmit).Select(m => m.Key).SequenceEqual(new[] { "WSPR", "FST4W" }),
+            "elenco dei modi: FT8, FT4, JT65, JT9, Q65, FST4 (anche in trasmissione), WSPR e FST4W (solo ricezione)");
+        var allPresets = true;
+        foreach (var band in DigitalBands.All)
+            foreach (var mode in new[] { DigitalMode.Jt65, DigitalMode.Jt9, DigitalMode.Wspr, DigitalMode.Msk144 })
+            {
+                var hz = band.DialHz(mode);
+                if (hz != 0 && (hz < band.LowHz || hz > band.HighHz)) allPresets = false;
+            }
+        Check(allPresets && DigitalBands.All.First(b => b.Name == "20").DialHz(DigitalMode.Jt65) == 14_076_000 &&
+              DigitalBands.All.First(b => b.Name == "20").DialHz(DigitalMode.Wspr) == 14_095_600 &&
+              DigitalBands.All.First(b => b.Name == "20").DialHz(DigitalMode.Q65) == 0,
+            "frequenze di chiamata di JT65, JT9 e WSPR dentro le bande; Q65 e FST4 senza frequenza fissa");
+
+        // Le bande portano la radio sulla frequenza del modo; senza frequenza fissa resta dov'è.
+        var twenty = DigitalBands.All.First(b => b.Name == "20");
+        tab.ModeName = "JT65";
+        tab.BandCommand.Execute(twenty);
+        await Until(() => radio.Frequency == 14_076_000, 4000);
+        var jt65 = radio.Frequency == 14_076_000 && tab.HeaderText == "JT65 20 m" && Math.Abs(tab.PeriodSeconds - 60) < 0.01;
+        tab.ModeName = "Q65";
+        tab.BandCommand.Execute(twenty);
+        await Task.Delay(300);
+        var q65 = radio.Frequency == 14_076_000 && tab.Status.Contains("Q65", StringComparison.Ordinal) && Math.Abs(tab.PeriodSeconds - 30) < 0.01;
+        tab.ModeName = "WSPR";
+        tab.BandCommand.Execute(twenty);
+        await Until(() => radio.Frequency == 14_095_600, 4000);
+        tab.CallCq();
+        Check(jt65 && q65 && radio.Frequency == 14_095_600 && !tab.CanTransmit && !tab.TxEnabled && tab.Status.Contains("soltanto", StringComparison.Ordinal),
+            "JT65 e WSPR vanno sulla loro frequenza; Q65 non sposta la radio; il WSPR si riceve soltanto");
+
+        // Decodifica vera di un segnale sintetico per ogni modo (60 s in JT65, 30 s in Q65...).
+        tab.AutoTx = false;
+        var started = DateTime.UtcNow;
+        var decoded = new List<string>();
+        foreach (var (key, text, hz) in new[]
+                 {
+                     ("JT65", "CQ K1ABC FN42", 1200f), ("JT9", "CQ W9XYZ EN37", 1000f), ("Q65", "CQ N0ABC EM28", 1500f),
+                     ("FST4", "CQ VE3ABC FN25", 1400f), ("WSPR", "K1ABC FN42 37", 1500f), ("MSK144", "CQ HB9ABC JN47", 1500f),
+                 })
+            if (await DecodesMode(tab, key, text, hz)) decoded.Add(key);
+        Check(decoded.Count == 6, $"decodifica di JT65, JT9, Q65, FST4, WSPR e MSK144 (riusciti: {string.Join(", ", decoded)}; {(DateTime.UtcNow - started).TotalSeconds:0} s)");
+        var wspr = tab.BandActivity.LastOrDefault(r => r.Message.Contains("FN42 37", StringComparison.Ordinal));
+        Check(wspr is { Country: "United States" } && tab.BandActivity.Any(r => r.Message.StartsWith("CQ W9XYZ", StringComparison.Ordinal) && r.Kind == DecodeKind.Cq),
+            $"WSPR: nazione dal primo nominativo; JT9: CQ riconosciuto (WSPR: «{wspr?.Message}» {wspr?.Country}; righe: {string.Join(" | ", tab.BandActivity.Select(r => r.Message + "/" + r.Kind))})");
+        // Parametri del modo: periodo T/R, sottomodo, F Tol, Sh e SWL; il Fast Graph solo in MSK144.
+        tab.ModeName = "Q65";
+        var periods = tab.HasPeriods && tab.PeriodChoices.SequenceEqual(new[] { 15, 30, 60, 120, 300 }) && tab.PeriodChoice == 30;
+        tab.PeriodChoice = 45;
+        var refused = tab.PeriodChoice == 30;
+        tab.PeriodChoice = 60;
+        var changed = tab.PeriodChoice == 60 && Math.Abs(tab.PeriodSeconds - 60) < 0.01;
+        tab.SubModeName = "C";
+        var sub = tab.HasSubModes && tab.SubModeName == "C" && tab.SubModeChoices.Length == 5;
+        var tol = tab.HasFTol && tab.FTol == 50;
+        tab.FTolText = "80";
+        var tol80 = tab.FTol == 80;
+        tab.FTolText = "5000";
+        var tolMax = tab.FTol == 1000;
+        tab.ModeName = "FST4";
+        var other = tab.PeriodChoice == 60 && tab.PeriodChoices.Contains(1800) && !tab.HasSubModes && tab.FTol == 100;
+        tab.ModeName = "Q65";
+        var remembered = tab.PeriodChoice == 60 && tab.SubModeName == "C" && tab.FTol == 1000;
+        tab.ModeName = "FT8";
+        var plain = !tab.HasPeriods && !tab.HasFTol && !tab.HasSubModes && !tab.FastGraph && !tab.IsMsk144;
+        tab.ModeName = "MSK144";
+        var msk = tab.FastGraph && tab.IsMsk144 && tab.HasFTol && tab.FTol == 100 && tab.PeriodChoices.SequenceEqual(new[] { 5, 10, 15, 30 }) &&
+                  tab.ShortMessages && !tab.Swl && DigitalBands.All.First(b => b.Name == "2").DialHz(DigitalMode.Msk144) == 144_360_000;
+        Check(periods && refused && changed && sub && tol && tol80 && tolMax && other && remembered && plain && msk,
+            $"parametri del modo: T/R, sottomodo e F Tol per modo e ricordati; Fast Graph e Sh/SWL solo in MSK144; 2 m MSK144 su 144,360 " +
+            $"({periods} {refused} {changed} {sub} {tol} {tol80} {tolMax} {other} {remembered} {plain} {msk})");
+        tab.ModeName = "FT8";
+        tab.BandCommand.Execute(twenty);
+        await Task.Delay(300);
+        tab.AutoTx = true;
     }
 
     private static async Task TestDigitalTab(Dispatcher dispatcher)
@@ -59,6 +158,26 @@ public static partial class SelfTest
         Check(total >= 400 * 480 - 10 && Math.Abs(expected - (firsts.Count - 1) * 0.04) < 0.05,
             "audio della radio portato a 12000 Hz con ore stabili");
 
+        // Decodifiche sbagliate: ignorate (testo libero e «R locatore»; a priori di bassa qualità); i messaggi veri restano.
+        Ft8Decode Dec(string text, int ap = 0, float quality = 0.8f) => new(-17, 0.1f, 1500, 0, ap, quality, text);
+        Check(DigitalModesViewModel.IsDoubtful(Dec("IU4QRW 8T4YPT R BF92"), Ft8ParsedMessage.Parse("IU4QRW 8T4YPT R BF92")) &&
+              DigitalModesViewModel.IsDoubtful(Dec("K1ABC W9XYZ -12", 2, 0.1f), Ft8ParsedMessage.Parse("K1ABC W9XYZ -12")) &&
+              !DigitalModesViewModel.IsDoubtful(Dec("K1ABC W9XYZ -12", 2, 0.5f), Ft8ParsedMessage.Parse("K1ABC W9XYZ -12")) &&
+              !DigitalModesViewModel.IsDoubtful(Dec("CQ DX JA1XYZ PM95"), Ft8ParsedMessage.Parse("CQ DX JA1XYZ PM95")) &&
+              !DigitalModesViewModel.IsDoubtful(Dec("OK3MB SV0LS RR73"), Ft8ParsedMessage.Parse("OK3MB SV0LS RR73")),
+            "decodifiche dubbie ignorate: testo libero, «R locatore» e a priori di bassa qualità; messaggi standard tenuti");
+
+        // La nazione DXCC dal prefisso (elenco cty.dat incluso), anche per i portatili.
+        Check(Dxcc.Count > 1000 && Dxcc.Country("IU4QRW") == "Italy" && Dxcc.Country("K1ABC") == "United States" &&
+              Dxcc.Country("JA1XYZ") == "Japan" && Dxcc.Country("IS0ABC") == "Sardinia" && Dxcc.Country("DL1ABC/P") == "Fed. Rep. of Germany" &&
+              Dxcc.Country("PJ4/K1ABC") != Dxcc.Country("K1ABC") && Dxcc.Country("<IU4QRW>") == "Italy" &&
+              Dxcc.Country("") == null && Dxcc.Country(null) == null,
+            "nazione DXCC dal nominativo: prefisso più lungo, isole, portatili e nominativi tra <>");
+        Check(new DecodeRow(DateTime.UtcNow, Dec("CQ DX JA1XYZ PM95"), DecodeKind.Cq).Country == "Japan" &&
+              new DecodeRow(DateTime.UtcNow, Dec("K1ABC IU4QRW JN54"), DecodeKind.Sent).Country == "United States" &&
+              new DecodeRow(DateTime.UtcNow, Dec("IU4QRW OK2XYZ JN89"), DecodeKind.ToMe).Country == "Czech Republic",
+            "nella lista dei messaggi si vede la nazione del mittente (di chi si chiama, per i nostri messaggi)");
+
         // La radio simulata, la scheda e un segnale FT8 vero.
         var app = new AppSettings { Devices = new() };
         using var radio = new RadioViewModel(RadioProfile.Ic7300(), new RadioSettings { Port = "" }, app, dispatcher) { AudioEnabled = false };
@@ -74,6 +193,17 @@ public static partial class SelfTest
         tab.MyGrid = "jn54";
         Check(tab.HasRadio && tab.MyCall == "IU4QRW" && device.DigitalModes!.Radio == "r1" && device.DigitalModes.MyGrid == "JN54",
             "la scheda ricorda radio, nominativo e locatore");
+
+        // Le frequenze audio di Rx e Tx si scelgono da 0 a 3000 Hz (scritte o con il clic) e si leggono in numeri.
+        tab.RxHzText = "0";
+        tab.TxHzText = "3000";
+        var edges = tab.RxHz == 0 && tab.TxHz == 3000 && tab.RxHzText == "0" && tab.TxHzText == "3000";
+        tab.RxHzText = "3500";
+        tab.TxHzText = "-20";
+        var clamped = tab.RxHz == 3000 && tab.TxHz == 0;
+        tab.SetFrequencies(1234, true, true);
+        Check(edges && clamped && tab.RxHz == 1234 && tab.TxHz == 1234, "Rx e Tx Hz: da 0 a 3000 Hz, oltre i limiti si ferma al limite");
+        tab.SetFrequencies(1500, true, true);
 
         tab.BandCommand.Execute(DigitalBands.All.First(b => b.Name == "20"));
         await Task.Delay(400);
@@ -115,6 +245,12 @@ public static partial class SelfTest
         Check(tx1 is { Step: "Tx1", IsCurrent: true } && tx1.Message == "K1ABC IU4QRW JN54" &&
               tab.Steps[1].Message.StartsWith("K1ABC IU4QRW ", StringComparison.Ordinal) && tab.Steps[5].Message == "CQ IU4QRW JN54",
             "i passi Tx1…Tx6 mostrano i messaggi, con quello in corso evidenziato");
+        // «Rapporto»: un numero scelto a mano al posto di quello misurato; vuoto torna al misurato.
+        tab.ReportText = "-5";
+        var fixedReport = tab.Steps[1].Message == "K1ABC IU4QRW -05" && tab.Steps[2].Message == "K1ABC IU4QRW R-05" && tab.ReportText == "-05";
+        tab.ReportText = "";
+        Check(fixedReport && tab.ReportText == "" && tab.Steps[1].Message != "K1ABC IU4QRW -05",
+            "«Rapporto» scelto a mano nei messaggi Tx2 e Tx3; vuoto torna a quello misurato");
         tab.ToggleEnableTx();
         Check(tab.TxEnabled, "«Abilita TX» abilita la trasmissione");
         tab.SelectStepCommand.Execute(tab.Steps[2]);
@@ -196,6 +332,36 @@ public static partial class SelfTest
                 "QSO registrato: file ADIF e messaggi UDP di WSJT-X (QSO registrato e ADIF registrato) per Log4OM");
             Check(first.Length > 60 && first[0] == 0xAD && first[1] == 0xBC && first[2] == 0xCB && first[3] == 0xDA && first[7] == 2 && first[11] == 5,
                 "intestazione dei messaggi: numero magico, schema 2, tipo 5");
+
+            // Il corrispondente che si sta chiamando va a Log4OM (messaggio «Stato») perché ne trovi il locatore.
+            tab.AutoTx = false;
+            tab.CallStation("K1ABC");
+            (ulong DialHz, string DxCall, string DxGrid)? statusSeen = null;
+            for (var attempt = 0; attempt < 6 && statusSeen is not { DxCall: "K1ABC" }; attempt++)
+                statusSeen = WsjtxUdp.ParseStatus(listener.Receive(ref remote));
+            Check(statusSeen is { DxCall: "K1ABC" } && statusSeen.Value.DialHz == (ulong)radio.Frequency,
+                "con Log4OM acceso, chi si sta chiamando viene mandato come «Stato» di WSJT-X (frequenza e nominativo)");
+            tab.Halt();
+
+            // Il QSO finito si mette a log solo se l'operatore conferma.
+            var asked = new List<string>();
+            var answer = false;
+            tab.Confirm = (_, message) => { asked.Add(message); return answer; };
+            tab.AskAndLog(logged);
+            var refused = tab.Qsos.Count == 1 && tab.Status.Contains("non messo a log", StringComparison.Ordinal);
+            answer = true;
+            tab.AskAndLog(logged);
+            Check(asked.Count == 2 && asked[0].Contains("K1ABC", StringComparison.Ordinal) && refused && tab.Qsos.Count == 2,
+                "a QSO concluso (RRR, RR73 o 73) chiede sempre «Mettere a log il QSO?»: no non registra, sì registra");
+            tab.Confirm = (_, _) => true;
+
+            // I messaggi trasmessi compaiono nella «Frequenza di ricezione», in colore diverso e con «TX» al posto del rapporto.
+            tab.AddSentRow(DateTime.UtcNow, 1500, "K1ABC IU4QRW JN54");
+            var sentRow = tab.RxFrequency.LastOrDefault();
+            tab.Answer(sentRow);
+            Check(sentRow is { Kind: DecodeKind.Sent, Snr: "TX", Message: "K1ABC IU4QRW JN54" } &&
+                  !ReferenceEquals(sentRow.Brush, new DecodeRow(DateTime.UtcNow, sentRow.Decode, DecodeKind.Normal).Brush),
+                "il messaggio trasmesso si vede nella frequenza di ricezione, in un altro colore");
         }
         finally
         {
@@ -203,6 +369,9 @@ public static partial class SelfTest
             tab.Log4Om = false;
             try { File.Delete(adifFile); } catch (IOException) { }
         }
+
+        // Gli altri modi: elenco, frequenze di chiamata, solo ricezione e decodifica vera di segnali sintetici.
+        await TestOtherModes(tab, radio);
 
         // Trasmissione: il «Tune» manda un tono alla radio e la rimette in ricezione.
         var sentBefore = radio.ProgramAudioSent;

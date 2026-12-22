@@ -4,7 +4,7 @@ using DualRigControl.Localization;
 namespace DualRigControl.Storage;
 
 // Nelle impostazioni i tipi sono salvati come numeri: i nuovi si aggiungono solo in fondo.
-public enum DeviceKind { Ic9700, Ic7300Mk2, Ic7300, Ft991a, Ultrabeam, Rotator, Ic705, Ic7760, DigitalModes }
+public enum DeviceKind { Ic9700, Ic7300Mk2, Ic7300, Ft991a, Ultrabeam, Rotator, Ic705, Ic7760, DigitalModes, Log4OmFollow }
 
 /// <summary>Un dispositivo configurato: ha la sua scheda, il suo nome e le sue impostazioni.</summary>
 public sealed class DeviceSettings
@@ -20,6 +20,7 @@ public sealed class DeviceSettings
     public AntennaSettings? Antenna { get; set; }
     public RotorSettings? Rotor { get; set; }
     public Digital.DigitalModesSettings? DigitalModes { get; set; }
+    public FollowSettings? Follow { get; set; }
 }
 
 public sealed record DeviceKindInfo(DeviceKind Kind, string Title, string DefaultName, string DataKey, string Connections)
@@ -64,11 +65,13 @@ public static class DeviceCatalog
         new(DeviceKind.Ft991a, "Yaesu FT-991A", "FT-991A", "ft991a", L.T("porta COM")),
         new(DeviceKind.Ultrabeam, L.T("Antenna Ultrabeam (RCU-06)"), L.T("Antenna"), "ultrabeam", L.T("porta COM")),
         new(DeviceKind.Rotator, L.T("Rotore (Yaesu GS-232 o RemoteQTH)"), L.T("Rotore"), "rotore", L.T("porta COM o rete")),
-        new(DeviceKind.DigitalModes, L.T("Modi digitali (FT8 e FT4, come WSJT-X)"), L.T("Modi digitali"), "digitali", L.T("usa una radio già configurata")),
+        new(DeviceKind.DigitalModes, L.T("Modi digitali (FT8, FT4, JT65, MSK144…, come WSJT-X)"), L.T("Modi digitali"), "digitali", L.T("usa una radio già configurata")),
+        new(DeviceKind.Log4OmFollow, L.T("Log4OM segue la radio selezionata (porta CAT virtuale)"), "Log4OM", "log4om", L.T("frequenza e modo della radio della scheda aperta")),
     };
 
     /// <summary>I tipi che una stazione remota può condividere: gli apparati veri, non le schede del programma.</summary>
-    public static IReadOnlyList<DeviceKindInfo> SharableKinds { get; } = Kinds.Where(k => k.Kind != DeviceKind.DigitalModes).ToArray();
+    public static IReadOnlyList<DeviceKindInfo> SharableKinds { get; } =
+        Kinds.Where(k => k.Kind is not (DeviceKind.DigitalModes or DeviceKind.Log4OmFollow)).ToArray();
 
     public static DeviceKindInfo Info(DeviceKind kind) => Kinds.First(k => k.Kind == kind);
 
@@ -105,6 +108,7 @@ public static class DeviceCatalog
             case DeviceKind.Ultrabeam: device.Antenna ??= new AntennaSettings { Radio = "" }; break;
             case DeviceKind.Rotator: device.Rotor ??= new RotorSettings(); break;
             case DeviceKind.DigitalModes: device.DigitalModes ??= new Digital.DigitalModesSettings(); break;
+            case DeviceKind.Log4OmFollow: device.Follow ??= new FollowSettings(); break;
             default: device.Radio ??= new RadioSettings(); break;
         }
         if (device.Id.Length == 0) device.Id = Guid.NewGuid().ToString("N")[..12];

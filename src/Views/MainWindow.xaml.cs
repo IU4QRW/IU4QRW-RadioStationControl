@@ -168,6 +168,9 @@ public partial class MainWindow : Window
             case DigitalModesViewModel:
                 (view, header, colour) = (new DigitalModesView(), "DigitalHeader", Color.FromRgb(0xFB, 0xBF, 0x24));
                 break;
+            case Log4OmFollowViewModel:
+                (view, header, colour) = (new Log4OmFollowView(), "FollowHeader", Color.FromRgb(0x38, 0xBD, 0xF8));
+                break;
             default:
                 (view, header, colour) = (new AntennaView(), "AntennaHeader", Color.FromRgb(0x3D, 0xD6, 0x8C));
                 break;

@@ -23,12 +23,9 @@ public static class AdifLog
         var rf = dialHz + (long)Math.Round(qso.TxFrequencyHz);
         var text = new StringBuilder();
         text.Append(Field("CALL", qso.DxCall));
-        if (mode == DigitalMode.Ft4)
-        {
-            text.Append(Field("MODE", "MFSK"));
-            text.Append(Field("SUBMODE", "FT4"));
-        }
-        else text.Append(Field("MODE", "FT8"));
+        var info = DigitalModeCatalog.Of(mode);
+        text.Append(Field("MODE", info.AdifMode));
+        text.Append(Field("SUBMODE", info.AdifSubmode));
         if (DigitalBands.Of(rf) is { } band) text.Append(Field("BAND", band.Adif));
         text.Append(Field("FREQ", (rf / 1_000_000.0).ToString("0.000000", CultureInfo.InvariantCulture)));
         text.Append(Field("QSO_DATE", qso.StartUtc.ToString("yyyyMMdd", CultureInfo.InvariantCulture)));

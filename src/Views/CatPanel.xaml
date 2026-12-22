@@ -11,6 +11,7 @@
             <Button Content="＋" MinWidth="30" Command="{Binding AddCatPortCommand}" Margin="0,0,3,4" ToolTip="{l:T 'Aggiunge una riga (fino a 12)'}"/>
             <Button Content="－" MinWidth="30" Command="{Binding RemoveCatRowCommand}" Margin="0,0,12,4" ToolTip="{l:T 'Toglie l\'ultima riga aggiunta (le prime 6 restano)'}"/>
             <ToggleButton Content="{l:T 'PTT dai programmi'}" IsChecked="{Binding CatAllowPtt}" Margin="0,0,5,4"
+                          Visibility="{Binding ShowPtt, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
                           ToolTip="{l:T 'Acceso: i programmi collegati possono mandare la radio in trasmissione (necessario per i modi digitali)'}"/>
             <ToggleButton x:Name="CatHelp" Content="?" MinWidth="28" Padding="6,4" Margin="0,0,5,4" ToolTip="{l:T 'Come si usano le porte CAT'}"/>
             <Popup PlacementTarget="{Binding ElementName=CatHelp}" Placement="Top" StaysOpen="False" AllowsTransparency="True"

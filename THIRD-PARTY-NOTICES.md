@@ -39,6 +39,7 @@ L'installer è creato con **Inno Setup** © Jordan Russell, Martijn Laan (licenz
 | Dati / Data | Licenza / License |
 |---|---|
 | Natural Earth 1:50m, confini degli stati (`src/Assets/mondo-mappa.gz`, semplificati) — <https://www.naturalearthdata.com/> | Pubblico dominio / Public domain |
+| Prefissi DXCC dei nominativi, `cty.dat` (`src/Digital/cty.dat`) — Jim Reisert AD1C, <https://www.country-files.com/> | Libero uso / Free to use |
 
 ## Nel firmware della manopola CrowPanel / In the CrowPanel knob firmware
 
