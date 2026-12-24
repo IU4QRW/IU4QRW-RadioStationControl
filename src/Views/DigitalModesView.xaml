@@ -193,6 +193,9 @@
                             AutomationProperties.Name="{l:T 'Livello dell\'audio trasmesso'}"
                             ToolTip="{l:T 'Livello dell\'audio mandato alla radio: regolalo guardando l\'ALC e la potenza della radio'}"/>
                     <ToggleButton Content="{l:T 'Dopo il QSO richiama CQ'}" IsChecked="{Binding ContinueCq}" Padding="10,0" Margin="0,0,14,0"/>
+                    <ToggleButton Content="{l:T 'Tx sul corrispondente'}" IsChecked="{Binding MoveTx}" Padding="10,0" Margin="0,0,14,0"
+                                  Visibility="{Binding HasMoveTx, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
+                                  ToolTip="{l:T 'Acceso: con il doppio clic su un messaggio anche la frequenza di trasmissione va su quella del corrispondente. Spento: cambia solo la ricezione e trasmetti dove sei'}"/>
                     <ToggleButton Content="{l:T 'Trasmetti subito alla selezione'}" IsChecked="{Binding AutoTx}" Padding="10,0" Margin="0,0,14,0"
                                   ToolTip="{l:T 'Acceso: con il doppio clic su un messaggio si va subito in trasmissione. Spento: scegli il contatto e trasmetti solo quando premi «Abilita TX»'}"/>
                     <ToggleButton Content="{l:T 'Log4OM'}" IsChecked="{Binding Log4Om}" Padding="10,0" Margin="0,0,6,0"

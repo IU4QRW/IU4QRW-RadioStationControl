@@ -1,5 +1,2 @@
-• Digital modes: besides FT8 and FT4 now JT65, JT9, Q65, FST4 and MSK144 (transmitting too) and WSPR and FST4W (receive only), with the parameters F Tol, T/R, sub-mode and report and, in MSK144, Sh, SWL and WSJT-X's Fast Graph (2 m on 144.360).
-• A Country (DXCC) column next to callsigns, Rx and Tx frequencies in numbers from 0 to 3000 Hz, transmitted messages in amber, a period-change line in the waterfall, doubtful decodes ignored.
-• A confirmation before logging the QSO (only after RRR, RR73 or 73 received); the station you are calling is also sent to Log4OM, to find its locator.
-• Choosing a band (or typing the frequency) puts the radio in USB-D with the right bandwidth, 3000 Hz.
-• New "Log4OM follows the selected radio" tab (from Devices): Log4OM (with "CAT Engine" TCIProtocol, port 40100, no virtual cables; or with a virtual CAT port) reads frequency and mode of the radio in the open tab, voice included, and switches radio by itself when you change tab. To be tried with the real Log4OM and a real radio, into a dummy load or at minimum power.
+• Digital modes: in FT8 and FT4 a double-click on a message no longer moves the transmit frequency to the correspondent's (only receive changes); the "Tx on the correspondent" button turns it back on. Nothing changes in the other modes.
+• Since 1.31.0: more digital modes (JT65, JT9, Q65, FST4, MSK144, WSPR, FST4W) and the "Log4OM follows the selected radio" tab (TCI on port 40100). To be tried with a real radio and the real Log4OM.

@@ -44,6 +44,8 @@ public sealed class DigitalModesSettings
     public int Region { get; set; } = 1;
     /// <summary>Con il doppio clic su un messaggio si va subito in trasmissione; spento, si aspetta «Abilita TX».</summary>
     public bool AutoTx { get; set; } = true;
+    /// <summary>FT8 e FT4: con il doppio clic su un messaggio anche la frequenza di trasmissione va su quella del corrispondente. Spento (di base) cambia solo la ricezione.</summary>
+    public bool MoveTx { get; set; }
     /// <summary>Ogni QSO registrato va anche a Log4OM (o a un altro registro) con i messaggi UDP di WSJT-X.</summary>
     public bool Log4Om { get; set; }
     public string Log4OmHost { get; set; } = "127.0.0.1";

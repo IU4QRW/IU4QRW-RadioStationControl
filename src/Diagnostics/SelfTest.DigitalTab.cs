@@ -232,8 +232,15 @@ public static partial class SelfTest
 
         // Doppio clic sul CQ: risponde con il periodo opposto e trasmette il messaggio giusto.
         tab.Answer(cq);
-        Check(tab.TxEnabled && tab.DxCall == "K1ABC" && tab.TxHz == cq!.Hz && tab.RxHz == cq.Hz, "doppio clic: risponde alla stazione e porta Rx e Tx sulla sua frequenza");
+        Check(tab.TxEnabled && tab.DxCall == "K1ABC" && tab.RxHz == cq!.Hz && tab.TxHz == 1500 && tab.HasMoveTx && !tab.MoveTx,
+            "doppio clic in FT8: risponde alla stazione e porta la Rx sulla sua frequenza, ma la Tx resta dov'è");
         tab.Halt();
+        tab.MoveTx = true;
+        tab.Answer(cq);
+        Check(tab.TxEnabled && tab.TxHz == cq!.Hz && tab.RxHz == cq.Hz, "con «Tx sul corrispondente» acceso anche la Tx va sulla sua frequenza");
+        tab.Halt();
+        tab.MoveTx = false;
+        tab.SetFrequencies(1500, true, true);
         Check(!tab.TxEnabled && !tab.IsTransmitting, "STOP TX");
 
         // Con «Trasmetti subito» spento il contatto si sceglie ma si trasmette solo con «Abilita TX».

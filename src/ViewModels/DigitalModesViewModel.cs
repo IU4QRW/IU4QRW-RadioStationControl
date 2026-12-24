@@ -295,7 +295,7 @@ public sealed class DigitalModesViewModel : ObservableObject, IDeviceViewModel
                  {
                      nameof(HeaderText), nameof(PeriodText), nameof(PeriodSeconds), nameof(CanTransmit), nameof(FastGraph),
                      nameof(HasPeriods), nameof(PeriodChoices), nameof(PeriodChoice), nameof(HasSubModes), nameof(SubModeChoices),
-                     nameof(SubModeName), nameof(HasFTol), nameof(FTolText), nameof(IsMsk144),
+                     nameof(SubModeName), nameof(HasFTol), nameof(FTolText), nameof(IsMsk144), nameof(HasMoveTx),
                  })
             Raise(name);
     }
@@ -895,6 +895,19 @@ public sealed class DigitalModesViewModel : ObservableObject, IDeviceViewModel
         SendLog4OmStatus(DateTime.UtcNow);
     }
 
+    /// <summary>Il tasto «Tx sul corrispondente» c'è solo in FT8 e FT4.</summary>
+    public bool HasMoveTx => Mode is DigitalMode.Ft8 or DigitalMode.Ft4;
+
+    /// <summary>
+    /// Acceso: con il doppio clic su un messaggio (FT8, FT4) anche la frequenza di trasmissione va su quella del corrispondente.
+    /// Spento, di base: cambia solo la ricezione e si trasmette dove si è.
+    /// </summary>
+    public bool MoveTx
+    {
+        get => _s.MoveTx;
+        set { _s.MoveTx = value; Raise(); }
+    }
+
     public bool AutoTx
     {
         get => _s.AutoTx;
@@ -965,7 +978,8 @@ public sealed class DigitalModesViewModel : ObservableObject, IDeviceViewModel
     public void Answer(DecodeRow? row)
     {
         if (row == null || row.Kind == DecodeKind.Sent) return;
-        SetFrequencies(row.Hz, true, true);
+        // In FT8 e FT4 si trasmette dove si è, salvo «Tx sul corrispondente»; negli altri modi la Tx segue la Rx.
+        SetFrequencies(row.Hz, true, HasMoveTx ? _s.MoveTx : true);
         var parsed = Ft8ParsedMessage.Parse(row.Message);
         if (parsed.Kind == Ft8MessageKind.Other || parsed.From.Length == 0 || parsed.From == _s.MyCall) return;
         if (!PrepareTx()) return;
