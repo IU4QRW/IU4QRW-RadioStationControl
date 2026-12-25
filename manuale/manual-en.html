@@ -9,7 +9,7 @@
 <body>
 <main>
 <h1>IU4QRW Radio station Control</h1>
-<p>User manual — version 1.31.1 (beta) · <a href="manuale-it.html">Italiano</a></p>
+<p>User manual — version 1.32.0 · <a href="manuale-it.html">Italiano</a></p>
 
 <nav>
 <strong>Contents</strong>
@@ -256,6 +256,7 @@
 <tr><th>Problem</th><th>Check</th></tr>
 <tr><td>COM port busy</td><td>Close other programs using it.</td></tr>
 <tr><td>No Icom USB waterfall</td><td>115200 baud and “Unlink from [REMOTE]”.</td></tr>
+<tr><td>Listening to the remote station has short interruptions</td><td>It is the network (irregular delays or lost packets). Listening accumulates a <b>reserve</b> of 300 ms before playing, rebuilt after every interruption, and after a burst it discards only the excess above 1000 ms; set it in <b>ⓘ Program → Listening to the remote station → Audio reserve</b> (100–1000 ms: higher = fewer interruptions, more delay). It applies only to radios on a remote station, not to those on this PC or on the local network, nor to the audio of digital programs. The counters (gaps, audio discarded, queue) go to the log <em>audio-stazione.log</em>.</td></tr>
 <tr><td>FT-991A transmits without voice</td><td>USB audio menu (section 6), Modulation test, chosen microphone, Windows microphone privacy.</td></tr>
 <tr><td>Cannot reach the remote station</td><td>VPN, station started, same version on both PCs, password, firewall.</td></tr>
 <tr><td>No update found</td><td>Beta versions (new, not yet verified) arrive only with “Beta versions too” turned on.</td></tr>
@@ -264,6 +265,7 @@
 
 <h2 id="notes">16. Release notes</h2>
 <p><strong>1.28.1</strong> is the <strong>first stable version</strong>. Versions marked "beta" are new and not yet verified.</p>
+<h3>1.32.0 — stable version: listening to the remote station without interruptions</h3><ul><li><strong>Listening to the remote station</strong>: it accumulates a <strong>reserve</strong> (300 ms by default, adjustable in "Program") before playing, rebuilds it after an interruption and after a burst discards only the excess above 1000 ms, recovering the delay gradually. It applies only to radios on a remote station. The counters go to <em>audio-stazione.log</em>.</li><li>This stable version includes the news of the betas 1.29.0 – 1.31.1: the <strong>IC-7760</strong> radio, the <strong>Digital modes</strong> tab (FT8, FT4, JT65, JT9, Q65, FST4, MSK144, WSPR, FST4W) and the <strong>Log4OM</strong> tab that follows the selected radio. The new parts (digital modes, Log4OM, IC-7760) are still to be tried with real radios and programs.</li></ul>
 <h3>1.31.1 — Tx stays put in FT8 and FT4</h3><ul><li><strong>Digital modes</strong>: in FT8 and FT4 a double-click on a message no longer moves the <strong>transmit</strong> frequency to the correspondent's (only receive changes); the <strong>"Tx on the correspondent"</strong> button turns it back on. Nothing changes in the other modes.</li></ul>
 <h3>1.31.0 — more digital modes and Log4OM following the radio</h3><ul><li><strong>Digital modes</strong>: besides FT8 and FT4 now <strong>JT65, JT9, Q65, FST4 and MSK144</strong> (transmitting too) and <strong>WSPR and FST4W</strong> (receive only), with the parameters <strong>F Tol, T/R, sub-mode, report</strong> and, in MSK144, <strong>Sh and SWL</strong> and WSJT-X's <strong>Fast Graph</strong> (2 m on 144.360). A <strong>Country</strong> column (DXCC) next to callsigns, Rx and Tx frequencies in numbers from 0 to 3000 Hz, transmitted messages in amber, a period-change line in the waterfall, doubtful decodes ignored, a <strong>confirmation</strong> before logging the QSO (only after RRR, RR73 or 73 received) and the station being called also sent to Log4OM. Choosing a band also sets the radio to 3000 Hz bandwidth.</li><li><strong>New "Log4OM follows the selected radio" tab</strong> (from Devices): Log4OM reads frequency and mode of the radio in the open tab, voice included, with <strong>TCI</strong> (port 40100, no virtual cables) or with a virtual CAT port like a Yaesu FT-991. To be tried with the real Log4OM.</li></ul>
 <h3>1.30.0 — Digital modes tab (FT8 and FT4)</h3><ul><li><strong>New "Digital modes" tab</strong> (add it from Devices): decodes and transmits <strong>FT8 and FT4</strong> like WSJT-X, with waterfall, Band Activity, automatic QSO answers and an ADIF log. You choose <strong>which radio to use</strong> among the configured ones (Icom or FT-991A). Bands and limits by <strong>IARU region</strong>, waterfall with contrast and brightness, a choice between <strong>transmitting at once</strong> or waiting for "Enable TX", visible and editable <strong>Tx1…Tx6</strong> steps, QSOs also sent to <strong>Log4OM</strong>. It uses the Ft8Decoder library (from the WSJT-X 3.0.2 code). To be tried with a real radio, into a dummy load or at minimum power.</li></ul>

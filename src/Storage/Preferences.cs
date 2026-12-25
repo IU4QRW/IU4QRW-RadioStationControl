@@ -27,6 +27,8 @@ public sealed class Preferences
     /// <summary>La persona ha scelto da sé se ricevere le beta. Finché no, e finché su GitHub non c'è nessuna versione stabile, le beta vengono proposte lo stesso.</summary>
     public bool IncludeBetaChosen { get; set; }
     public string UpdateRepository { get; set; } = Update.UpdateService.DefaultRepository;
+    /// <summary>Scorta (ms) dell'ascolto di una stazione remota, da 100 a 1000: più è alta, meno interruzioni con la rete irregolare e più ritardo.</summary>
+    public int RemoteAudioReserveMs { get; set; } = 300;
     /// <summary>Quando il programma ha cercato l'ultima volta una versione nuova (ora universale), per far vedere che i controlli periodici avvengono.</summary>
     public DateTime? LastUpdateCheckUtc { get; set; }
 

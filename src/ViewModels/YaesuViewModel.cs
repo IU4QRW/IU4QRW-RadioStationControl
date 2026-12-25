@@ -832,7 +832,10 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
     private void CreateAudio()
     {
         if (AudioOutputs.Count == 0) RefreshAudioDevices();
-        var audio = new RadioAudio(MuLaw.SampleRate) { Volume = _yaesu.RxVolume / 100f, MicrophoneGain = _yaesu.MicGain / 100f };
+        // Solo l'ascolto di una stazione remota ha la scorta contro i ritardi irregolari della rete (vedi JitterQueue);
+        // con la radio su questo PC l'audio resta senza ritardo aggiunto.
+        var audio = new RadioAudio(MuLaw.SampleRate, reserve: IsStationLink)
+            { Volume = _yaesu.RxVolume / 100f, MicrophoneGain = _yaesu.MicGain / 100f, LogName = $"{TabName} ascolto stazione" };
         // Il microfono dell'operatore va alla radio solo mentre il PTT è stato premuto qui.
         audio.MicrophoneData += pcm =>
         {

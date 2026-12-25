@@ -91,6 +91,8 @@ public partial class App : Application
         if (screenshot != null)
             Store.FolderOverride = Path.Combine(Path.GetTempPath(), "iu4qrw-istantanee-" + Guid.NewGuid().ToString("N"));
         _preferences = screenshot == null ? Preferences.Load() : new Preferences { Language = Localization.L.Language };
+        // La scorta dell'ascolto di una stazione remota scelta nella finestra «Programma».
+        Audio.RadioAudio.RemoteReserveMs = _preferences.RemoteAudioReserveMs;
         // L'installer di un aggiornamento aspetta che questo segno sparisca prima di sostituire i file.
         if (screenshot == null) _runningMutex = new Mutex(false, Update.UpdateInstaller.RunningMutex);
 

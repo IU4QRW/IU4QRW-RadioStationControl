@@ -167,6 +167,8 @@ public static partial class SelfTest
 
             TestRadioAudioChoice(dispatcher);
 
+            TestAudioQueue();
+
             await TestRxRecorder(dispatcher);
 
             await TestDigitalModes(dispatcher);

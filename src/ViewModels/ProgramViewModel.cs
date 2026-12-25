@@ -78,6 +78,32 @@ public sealed class ProgramViewModel : ObservableObject, IDisposable
     /// <summary>La lingua scelta è diversa da quella in uso: serve riaprire il programma.</summary>
     public bool LanguageChanged => _preferences.Language != _startLanguage;
 
+    // ---------- Ascolto di una stazione remota ----------
+
+    /// <summary>La scorta dell'ascolto di una stazione remota esiste solo sulla base.</summary>
+    public bool ShowAudioReserve => !IsStation;
+
+    /// <summary>
+    /// Scorta (ms, da 100 a 1000, di base 300) che l'ascolto di una stazione remota accumula prima di riprodurre: con la
+    /// rete irregolare evita le interruzioni, al prezzo di un ritardo uguale alla scorta. Vale subito.
+    /// </summary>
+    public int AudioReserveMs
+    {
+        get => Math.Clamp(_preferences.RemoteAudioReserveMs, Audio.JitterQueue.MinReserveMs, Audio.JitterQueue.MaxReserveMs);
+        set
+        {
+            value = Math.Clamp(value, Audio.JitterQueue.MinReserveMs, Audio.JitterQueue.MaxReserveMs);
+            if (value == _preferences.RemoteAudioReserveMs) return;
+            _preferences.RemoteAudioReserveMs = value;
+            Audio.RadioAudio.RemoteReserveMs = value;
+            Save();
+            Raise();
+            Raise(nameof(AudioReserveText));
+        }
+    }
+
+    public string AudioReserveText => L.F($"{AudioReserveMs} ms");
+
     // ---------- Aggiornamenti ----------
 
     public bool CheckAtStartup

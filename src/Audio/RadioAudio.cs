@@ -18,11 +18,67 @@ public sealed class RadioAudio : IDisposable
     private const int MaximumDelayMs = 400;
     private readonly WaveFormat Format;
 
-    /// <summary>48 kHz per le radio Icom in rete; la stazione remota usa 16 kHz.</summary>
-    public RadioAudio(int sampleRate = IcomPackets.SampleRate) => Format = new WaveFormat(sampleRate, 16, 1);
+    /// <summary>
+    /// La scorta dell'ascolto di una stazione remota, in millisecondi (100–1000, di base 300): si sceglie nella finestra
+    /// «Programma». Vale per tutte le radio remote e si rilegge a ogni ricostruzione della scorta.
+    /// </summary>
+    public static int RemoteReserveMs
+    {
+        get => _remoteReserveMs;
+        set => _remoteReserveMs = Math.Clamp(value, JitterQueue.MinReserveMs, JitterQueue.MaxReserveMs);
+    }
+
+    private static volatile int _remoteReserveMs = JitterQueue.DefaultReserveMs;
+
+    /// <summary>
+    /// 48 kHz per le radio Icom in rete; la stazione remota usa 16 kHz. Con <paramref name="reserve"/> l'ascolto passa dalla coda
+    /// con scorta (<see cref="JitterQueue"/>): solo per l'ascolto di una stazione remota; di base spenta, e la riproduzione
+    /// (e <see cref="PlaybackBacklogMs"/>) resta com'era. L'audio che va alla radio (USB, stazione) non usa mai la scorta.
+    /// </summary>
+    public RadioAudio(int sampleRate = IcomPackets.SampleRate, bool reserve = false)
+    {
+        Format = new WaveFormat(sampleRate, 16, 1);
+        UsesReserve = reserve;
+    }
+
+    /// <summary>L'ascolto usa la coda con scorta (solo ascolto di una stazione remota).</summary>
+    public bool UsesReserve { get; }
 
     private WaveOutEvent? _output;
     private BufferedWaveProvider? _buffer;
+    private JitterQueue? _queue;
+    private AudioStatsReporter? _reporter;
+
+    /// <summary>I contatori della coda con scorta (null se non la usa o non sta riproducendo).</summary>
+    public JitterQueue? Queue => _queue;
+
+    /// <summary>Per le prove: usa questa coda senza aprire la scheda audio.</summary>
+    internal void UseQueueForTests(JitterQueue queue)
+    {
+        _queue = queue;
+        _reporter = new AudioStatsReporter(() => Environment.TickCount64, _ => { });
+    }
+
+    /// <summary>Dove vanno le righe di diagnostica (di base il registro «audio-stazione.log»); sostituibile nelle prove.</summary>
+    public Action<string> Log { get; set; } = line => Digital.SmallLog.Write("audio-stazione.log", line);
+
+    /// <summary>Il nome nelle righe di registro (la radio).</summary>
+    public string LogName { get; set; } = "ascolto";
+
+    /// <summary>Adatta la coda al lettore di NAudio.</summary>
+    private sealed class QueueProvider : IWaveProvider
+    {
+        private readonly JitterQueue _queue;
+
+        public QueueProvider(JitterQueue queue, WaveFormat format)
+        {
+            _queue = queue;
+            WaveFormat = format;
+        }
+
+        public WaveFormat WaveFormat { get; }
+        public int Read(byte[] buffer, int offset, int count) => _queue.Read(buffer, offset, count);
+    }
     private WaveInEvent? _input;
     private readonly object _gate = new();
 
@@ -88,11 +144,23 @@ public sealed class RadioAudio : IDisposable
         lock (_gate)
         {
             StopPlayback();
-            var buffer = new BufferedWaveProvider(Format) { BufferDuration = TimeSpan.FromSeconds(2), DiscardOnBufferOverflow = true };
             var output = new WaveOutEvent { DeviceNumber = device, DesiredLatency = OutputLatencyMs };
-            output.Init(buffer);
-            output.Play();
-            _buffer = buffer;
+            if (UsesReserve)
+            {
+                // Ascolto di una stazione remota: scorta prima di riprodurre, silenzio se la coda si esaurisce.
+                var queue = new JitterQueue(Format.SampleRate, () => RemoteReserveMs);
+                output.Init(new QueueProvider(queue, Format));
+                output.Play();
+                _reporter = new AudioStatsReporter(() => Environment.TickCount64, line => Log(line));
+                _queue = queue;
+            }
+            else
+            {
+                var buffer = new BufferedWaveProvider(Format) { BufferDuration = TimeSpan.FromSeconds(2), DiscardOnBufferOverflow = true };
+                output.Init(buffer);
+                output.Play();
+                _buffer = buffer;
+            }
             _output = output;
         }
     }
@@ -102,6 +170,8 @@ public sealed class RadioAudio : IDisposable
         _output?.Dispose();
         _output = null;
         _buffer = null;
+        _queue = null;
+        _reporter = null;
     }
 
     private const int OutputLatencyMs = 120;
@@ -109,6 +179,15 @@ public sealed class RadioAudio : IDisposable
 
     public void Play(byte[] pcm)
     {
+        if (_queue is { } queue)
+        {
+            // Ascolto di una stazione remota: la coda tiene la scorta e scarta solo l'eccesso (vedi JitterQueue).
+            var scaledPcm = Scale(pcm, Volume, out _);
+            queue.Write(scaledPcm);
+            _playedAt = Environment.TickCount64;
+            _reporter?.Note(LogName, queue);
+            return;
+        }
         var buffer = _buffer;
         if (buffer == null) return;
         // Se il ritardo cresce (orologi diversi, rete irregolare) si riparte da zero.
@@ -123,6 +202,12 @@ public sealed class RadioAudio : IDisposable
     {
         get
         {
+            // Con la scorta conta tutto l'audio in coda, anche quello accumulato che ancora non si riproduce.
+            if (_queue is { } jitter)
+            {
+                var held = (int)jitter.QueuedMs;
+                return held > 0 || Environment.TickCount64 - _playedAt < OutputLatencyMs ? held + OutputLatencyMs : 0;
+            }
             var buffer = _buffer;
             if (buffer == null) return 0;
             var queued = (int)buffer.BufferedDuration.TotalMilliseconds;

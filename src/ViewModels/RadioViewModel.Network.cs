@@ -28,6 +28,7 @@ public sealed partial class RadioViewModel
     private IRadioAudioTransport? _audioLink;
     private RadioAudio? _audio;
     private int _audioRate;
+    private bool _audioRemote;
     private bool _isConnecting;
     private bool _appPtt;
     private bool _appVox;
@@ -553,12 +554,15 @@ public sealed partial class RadioViewModel
         }
     }
 
-    private void CreateAudio(int sampleRate = IcomPackets.SampleRate)
+    private void CreateAudio(int sampleRate = IcomPackets.SampleRate, bool remoteStation = false)
     {
         if (AudioOutputs.Count == 0) RefreshAudioDevices();
         _audio?.Dispose();
         _audioRate = sampleRate;
-        _audio = new RadioAudio(sampleRate) { Volume = Settings.RxVolume / 100f, MicrophoneGain = Settings.MicGain / 100f };
+        _audioRemote = remoteStation;
+        // Solo l'ascolto di una stazione remota ha la scorta contro i ritardi irregolari della rete; LAN e USB restano come prima.
+        _audio = new RadioAudio(sampleRate, reserve: remoteStation)
+            { Volume = Settings.RxVolume / 100f, MicrophoneGain = Settings.MicGain / 100f, LogName = $"{TabName} ascolto stazione" };
         _audio.MicrophoneData += pcm =>
         {
             if (!_sendMicrophone) return;
@@ -572,7 +576,8 @@ public sealed partial class RadioViewModel
     {
         _audioLink = transport;
         if (!AudioEnabled) return;
-        if (_audio == null || _audioRate != transport.AudioSampleRate) CreateAudio(transport.AudioSampleRate);
+        var remote = transport is RemoteStationTransport;
+        if (_audio == null || _audioRate != transport.AudioSampleRate || _audioRemote != remote) CreateAudio(transport.AudioSampleRate, remote);
         var audio = _audio!;
         TryAudio(() => audio.StartPlayback(_audioOutput?.Number ?? -1), L.T("Altoparlante non disponibile"));
         var rate = transport.AudioSampleRate;
