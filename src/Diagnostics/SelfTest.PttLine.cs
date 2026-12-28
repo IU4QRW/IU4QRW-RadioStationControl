@@ -144,6 +144,33 @@ public static partial class SelfTest
                 "in trasmissione il menu non cambia; «Torna al microfono» rimette solo l'ingresso su MIC");
         }
 
+        // Alla chiusura della base il microfono della radio torna a funzionare, anche se era su REAR (USB) da una sessione prima.
+        foreach (var (numbering, expected) in new[] { (false, "EX1060;"), (true, "EX1080;") })
+        {
+            var radio = new SimulatedFt991 { OlderNumbering = numbering };
+            radio.SetSsbAudio(1, 1, 1);
+            using var share = new YaesuShare("p", "FT-991A", radio);
+            share.Start();
+            await Until(() => share.State.RadioAudioMenu.Length > 0, 5000);
+            var first = MenuWrites(radio).Count;
+            Command(share, "audio-mic", 0);
+            var done = await Until(() => share.State.RadioAudioMenu.StartsWith("SSB MIC SELECT = MIC", StringComparison.Ordinal), 4000);
+            await Task.Delay(400);
+            var writes = MenuWrites(radio).Skip(first).ToList();
+            // In trasmissione non si cambia nulla.
+            radio.SetSsbAudio(1, 1, 1);
+            Command(share, "ptt", 1);
+            await Until(() => radio.Transmitting, 3000);
+            var before = MenuWrites(radio).Count;
+            Command(share, "audio-mic", 0);
+            await Task.Delay(500);
+            var refused = MenuWrites(radio).Count == before;
+            Command(share, "ptt", 0);
+            await Until(() => !radio.Transmitting, 3000);
+            Check(done && writes.SequenceEqual(new[] { expected }) && refused,
+                $"chiudendo la base ({(numbering ? "firmware precedente" : "firmware recente")}) il microfono della radio torna a MIC: scrive solo {expected}, e non in trasmissione");
+        }
+
         var listenOnly = new SimulatedFt991();
         using (var share = new YaesuShare("p", "FT-991A", listenOnly, allowTransmit: false))
         {

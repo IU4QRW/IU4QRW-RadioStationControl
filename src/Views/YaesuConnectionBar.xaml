@@ -63,6 +63,8 @@
             <WrapPanel Margin="20,6,0,0">
                 <v:RecordBar Margin="0,0,24,0"/>
                 <v:DigitalBar/>
+                <ToggleButton Content="{l:T 'Mic radio alla chiusura'}" IsChecked="{Binding MicOnExit}" Margin="14,0,0,0" MinWidth="0" Padding="9,0" Height="30"
+                              ToolTip="{l:T 'Chiudendo il programma (o scollegandoti) il menu della FT-991A torna al microfono della radio in SSB, AM e FM («MIC SELECT» = MIC), qualunque cosa ci fosse prima. Non tocca i modi DATA. Con una stazione remota più vecchia non ha effetto. Di base acceso'}"/>
             </WrapPanel>
 
             <!-- Stazione remota: dove si trova la radio collegata via USB a un altro PC. -->

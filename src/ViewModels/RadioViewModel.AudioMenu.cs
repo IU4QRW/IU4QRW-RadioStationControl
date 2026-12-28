@@ -68,6 +68,31 @@ public sealed partial class RadioViewModel
         _ = CheckAudioMenuAsync();
     }
 
+    /// <summary>
+    /// Alla chiusura o scollegandosi (se «Mic radio alla chiusura» è acceso, di base sì): il menu della radio torna al
+    /// microfono della radio (MOD Input > DATA OFF MOD = MIC), anche se prima era su LAN o USB per una sessione precedente.
+    /// Va dopo il ripristino delle voci cambiate: vince l'ultimo valore. Nella stazione remota solo con il comando completo.
+    /// </summary>
+    private void RestoreRadioMicrophone()
+    {
+        var client = _client;
+        if (client == null || !Settings.MicOnExit || LinkState != LinkState.Online || !HasAudioMenu) return;
+        if (_remote is { CanChangeMenus: false }) return;
+        if (AudioMenu?.RestoreRadioMicrophone(client) == true) AudioMenuStatus = L.T("Microfono della radio rimesso nel menu.");
+    }
+
+    /// <summary>«Mic radio alla chiusura»: chiudendo il programma (o scollegandosi) il microfono della radio torna a funzionare.</summary>
+    public bool MicOnExit
+    {
+        get => Settings.MicOnExit;
+        set
+        {
+            if (Settings.MicOnExit == value) return;
+            Settings.MicOnExit = value;
+            Raise();
+        }
+    }
+
     /// <summary>Rimette le voci del menu com'erano prima del cambio automatico (se ce ne sono).</summary>
     private void RestoreAudioMenu()
     {

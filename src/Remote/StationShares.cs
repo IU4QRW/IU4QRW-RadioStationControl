@@ -443,6 +443,11 @@ public sealed class YaesuShare : StationShare
                 else if (HasStarted) Tell(L.T("Prima torna in ricezione: menu non cambiato."));
                 else _radio.SetUsbAudio(command.Value != 0);
                 break;
+            case "audio-mic":
+                // Alla chiusura della base: SSB, AM e FM tornano al microfono della radio (nient'altro, e mai in trasmissione).
+                if (HasStarted) Tell(L.T("Prima torna in ricezione: menu non cambiato."));
+                else _radio.RestoreMicrophones();
+                break;
             case "power":
                 // Prima di spegnere (o accendere) si ferma tutto ciò che la base ha avviato.
                 StopTransmitting();

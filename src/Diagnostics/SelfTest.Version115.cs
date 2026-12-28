@@ -425,6 +425,29 @@ public static partial class SelfTest
             Check(radioMic.AllGood && sim.MenuValue(voice)![0] == 0, "con il microfono della radio «DATA OFF MOD» non si tocca");
         }
 
+        // Alla chiusura il microfono della radio torna a funzionare, qualunque cosa ci fosse prima (anche LAN o USB lasciati).
+        var micEverywhere = true;
+        foreach (var profile in new[] { RadioProfile.Ic7300(), RadioProfile.Ic7300Original(), RadioProfile.Ic9700(), RadioProfile.Ic705(), RadioProfile.Ic7760() })
+        {
+            foreach (var menu in new[] { IcomAudioMenu.For(profile), IcomAudioMenu.ForNetwork(profile) })
+            {
+                if (menu == null) continue;
+                var voice = menu.Items.First(i => i.Name.EndsWith("DATA OFF MOD", StringComparison.Ordinal));
+                var data = menu.Items.First(i => i.Name.Contains("DATA", StringComparison.Ordinal) && !i.Name.EndsWith("DATA OFF MOD", StringComparison.Ordinal));
+                using var sim = new SimulatedRadio(profile);
+                using var client = new CivClient(sim, profile.DefaultAddress);
+                client.Start();
+                var leftover = (byte)(menu.IsNetwork ? voice.Wanted : 1);          // LAN (o WLAN) in rete, USB con il cavo
+                sim.SetMenuValue(voice.Code, leftover);
+                sim.SetMenuValue(data.Code, leftover);
+                micEverywhere &= voice.Values[IcomAudioMenu.MicrophoneValue] == "MIC" && menu.RestoreRadioMicrophone(client);
+                client.Flush(2000);
+                micEverywhere &= sim.MenuValue(voice.Code)![0] == IcomAudioMenu.MicrophoneValue && sim.MenuValue(data.Code)![0] == leftover;
+            }
+        }
+        Check(micEverywhere && IcomAudioMenu.MicrophoneValue == 0 && new RadioSettings().MicOnExit && new YaesuSettings().MicOnExit,
+            "alla chiusura «DATA OFF MOD» torna a MIC su tutti i modelli (cavo USB e rete), anche se era LAN o USB; «DATA MOD» non si tocca; di base acceso");
+
         // Nella finestra: con il cavo USB o in rete e un modello noto; la scelta si salva.
         var app = new AppSettings { Devices = new() };
         using var cable = new RadioViewModel(RadioProfile.Ic9700(), new RadioSettings { Port = "COM9" }, app, dispatcher) { AudioEnabled = false };

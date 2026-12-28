@@ -82,6 +82,8 @@ public sealed class RadioSettings : IStationAddress
     public bool PowerOffOnExit { get; set; }
     /// <summary>Con il cavo USB: imposta da solo nel menu della radio l'audio USB e alla fine rimette le voci com'erano (di base no).</summary>
     public bool AutoMenuAudio { get; set; }
+    /// <summary>Alla chiusura (o scollegandosi) il menu della radio torna al microfono della radio (MOD Input = MIC), qualunque cosa ci fosse prima. Di base acceso.</summary>
+    public bool MicOnExit { get; set; } = true;
     /// <summary>Le schede audio USB della radio (collegata con il cavo USB): da dove arriva l'audio ricevuto e dove va la voce.</summary>
     public string UsbAudioInput { get; set; } = "";
     public string UsbAudioOutput { get; set; } = "";
@@ -219,6 +221,8 @@ public sealed class YaesuSettings : ILinkSettings, IStationAddress
     public Digital.DigitalSettings Digital { get; set; } = new();
     /// <summary>Chiudendo il programma la radio viene spenta (di base no).</summary>
     public bool PowerOffOnExit { get; set; }
+    /// <summary>Alla chiusura (o scollegandosi) il menu della radio torna al microfono della radio (SSB, AM e FM), qualunque cosa ci fosse prima. Di base acceso.</summary>
+    public bool MicOnExit { get; set; } = true;
     /// <summary>Passo di sintonia in Hz.</summary>
     public int TuneStep { get; set; } = 100;
     /// <summary>Usato solo per leggere le impostazioni della versione 1.1 (il rotore ora è un dispositivo).</summary>

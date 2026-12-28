@@ -211,6 +211,22 @@ public sealed class IcomAudioMenu
         return new AudioMenuResult(answered, wrong.Where(w => !fixedNames.Contains(w.Name)).Select(w => w.Text).ToList(), changed, failed, zero);
     }
 
+    /// <summary>0 = MIC nella voce «DATA OFF MOD» di tutti i modelli (manuali CI-V Icom).</summary>
+    public const byte MicrophoneValue = 0;
+
+    /// <summary>
+    /// Alla chiusura: rimette «DATA OFF MOD» sul microfono della radio, qualunque valore avesse (anche LAN o USB lasciati da
+    /// una sessione precedente), così la voce con il microfono della radio esce. Solo la voce: i modi DATA non si toccano.
+    /// I comandi partono in coda: chi chiude aspetta con Flush. Falso se il menu non ha la voce.
+    /// </summary>
+    public bool RestoreRadioMicrophone(CivClient client)
+    {
+        var item = _items.FirstOrDefault(i => i.Name.EndsWith("DATA OFF MOD", StringComparison.Ordinal));
+        if (item == null) return false;
+        client.Post(item.Code.Append(MicrophoneValue).ToArray());
+        return true;
+    }
+
     /// <summary>Rimette com'erano le voci cambiate. I comandi partono in coda: chi chiude aspetta con Flush.</summary>
     public int Restore(CivClient client)
     {

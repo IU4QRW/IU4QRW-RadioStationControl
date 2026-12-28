@@ -88,7 +88,10 @@
                           AutomationProperties.Name="{l:T 'Audio verso la radio'}"
                           ToolTip="{l:T 'La scheda audio USB della radio: la voce del microfono del PC va alla radio da qui, solo mentre trasmetti (sulla radio: MOD Input = USB)'}"/>
                 <Slider Width="72" Maximum="100" Value="{Binding ToRadioLevel}" Margin="6,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Livello verso la radio'}" ToolTip="{l:T 'Livello verso la radio'}"/>
-                <ToggleButton Content="{l:T 'Menu audio auto'}" IsChecked="{Binding AutoMenuAudio}" Margin="14,0,0,0" MinWidth="0" Padding="9,0" Height="30"
+                <ToggleButton Content="{l:T 'Mic radio alla chiusura'}" IsChecked="{Binding MicOnExit}" Margin="14,0,0,0" MinWidth="0" Padding="9,0" Height="30"
+                              Visibility="{Binding HasAudioMenu, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
+                              ToolTip="{l:T 'Chiudendo il programma (o scollegandoti) il menu della radio torna al microfono della radio: «MOD Input > DATA OFF MOD» = MIC, qualunque cosa ci fosse prima. Non tocca i modi DATA. Di base acceso'}"/>
+                <ToggleButton Content="{l:T 'Menu audio auto'}" IsChecked="{Binding AutoMenuAudio}" Margin="8,0,0,0" MinWidth="0" Padding="9,0" Height="30"
                               Visibility="{Binding HasAudioMenu, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
                               ToolTip="{l:T 'Collegandoti il programma imposta da solo nel menu della radio l\'ingresso di modulazione USB e l\'uscita audio USB (AF), e scollegandoti o chiudendo rimette com\'erano le voci cambiate. Non cambia nulla mentre trasmetti. Spento: il programma controlla soltanto e ti avvisa se qualcosa non va'}"/>
                 <TextBlock Text="{Binding AudioStatus, Mode=OneWay}" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center"
@@ -101,6 +104,9 @@
             <v:StationPicker DataContext="{Binding Station}" Margin="20,6,0,0"
                              Visibility="{Binding DataContext.IsRemoteSelected, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"/>
             <WrapPanel Margin="20,6,0,0" Visibility="{Binding IsRemoteSelected, Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                <ToggleButton Content="{l:T 'Mic radio alla chiusura'}" IsChecked="{Binding MicOnExit}" MinWidth="0" Padding="9,0" Height="30" Margin="0,0,8,0"
+                              Visibility="{Binding HasAudioMenu, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
+                              ToolTip="{l:T 'Chiudendo il programma (o scollegandoti) il menu della radio torna al microfono della radio: «MOD Input > DATA OFF MOD» = MIC, qualunque cosa ci fosse prima. Non tocca i modi DATA. Di base acceso'}"/>
                 <ToggleButton Content="{l:T 'Menu audio auto'}" IsChecked="{Binding AutoMenuAudio}" MinWidth="0" Padding="9,0" Height="30"
                               Visibility="{Binding HasAudioMenu, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
                               ToolTip="{l:T 'Collegandoti il programma imposta da solo nel menu della radio l\'ingresso di modulazione USB e l\'uscita audio USB (AF), e scollegandoti o chiudendo rimette com\'erano le voci cambiate. Non cambia nulla mentre trasmetti. Spento: il programma controlla soltanto e ti avvisa se qualcosa non va'}"/>
@@ -128,7 +134,10 @@
                 </StackPanel>
                 <Button Content="{l:T 'Registro'}" Click="NetworkLogClicked" MinWidth="0" Height="30" Padding="9,0"
                         ToolTip="{l:T 'Mostra nel Blocco note i passaggi dell\'ultimo collegamento di rete (senza utente e password)'}"/>
-                <ToggleButton Content="{l:T 'Menu audio auto'}" IsChecked="{Binding AutoMenuAudio}" Margin="10,0,0,0" MinWidth="0" Padding="9,0" Height="30"
+                <ToggleButton Content="{l:T 'Mic radio alla chiusura'}" IsChecked="{Binding MicOnExit}" Margin="10,0,0,0" MinWidth="0" Padding="9,0" Height="30"
+                              Visibility="{Binding HasAudioMenu, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
+                              ToolTip="{l:T 'Chiudendo il programma (o scollegandoti) il menu della radio torna al microfono della radio: «MOD Input > DATA OFF MOD» = MIC, qualunque cosa ci fosse prima. Non tocca i modi DATA. Di base acceso'}"/>
+                <ToggleButton Content="{l:T 'Menu audio auto'}" IsChecked="{Binding AutoMenuAudio}" Margin="8,0,0,0" MinWidth="0" Padding="9,0" Height="30"
                               Visibility="{Binding HasAudioMenu, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"
                               ToolTip="{l:T 'Collegandoti il programma imposta da solo nel menu della radio l\'ingresso di modulazione dalla rete (LAN), e scollegandoti o chiudendo rimette com\'erano le voci cambiate. Non cambia nulla mentre trasmetti. Spento: il programma controlla soltanto e ti avvisa se qualcosa non va'}"/>
                 <TextBlock Text="{Binding AudioMenuStatus, Mode=OneWay}" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center"

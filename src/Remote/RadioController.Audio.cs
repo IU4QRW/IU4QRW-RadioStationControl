@@ -22,6 +22,48 @@ public sealed partial class RadioController
 {
     private int _audioChange;   // 1 = audio dalla USB, 2 = microfono della radio
 
+    /// <summary>
+    /// La base chiude: i menu SSB, AM e FM tornano al microfono della radio («MIC SELECT» = MIC), qualunque valore avessero.
+    /// Vale anche dopo il ripristino di fine collegamento, così vince il microfono. I modi DATA non si toccano.
+    /// </summary>
+    public void RestoreMicrophones()
+    {
+        _micAtEnd = true;
+        _autoSuspended = true;
+        Volatile.Write(ref _audioChange, 3);
+        _wake.Set();
+    }
+
+    private volatile bool _micAtEnd;
+
+    /// <summary>Scrive MIC nelle voci «MIC SELECT» di SSB, AM e FM (a radio in ricezione), da una lettura appena fatta.</summary>
+    private void ForceMicrophones()
+    {
+        if (Query("TX") is not "TX0") return;
+        if (_olderNumbering is not { } older) return;
+        var done = new List<string>();
+        foreach (var mode in new[] { '2', '5', '4' })
+        {
+            if (YaesuAudioGroup.For(mode, older) is not { } group) continue;
+            bool known;
+            int mic;
+            lock (_menuGate) known = _menu.TryGetValue(group.MicItem, out mic);
+            if (!known) continue;
+            if (mic != 0)
+            {
+                WriteMenu(group.MicItem, 0);
+                done.Add(group.Name);
+            }
+            // Non c'è più nulla da rimettere com'era in automatico per questo gruppo.
+            if (_saved.Remove(group.Name)) _savedCount = _saved.Count;
+        }
+        if (done.Count == 0) return;
+        // Il menu mostrato alla base riparte da una lettura nuova.
+        ForgetAudioMenus();
+        ReadAudioMenus();
+        Notice?.Invoke(L.F($"Microfono della radio rimesso nel menu ({string.Join(", ", done)})."));
+    }
+
     /// <summary>Imposta il menu audio del modo in uso per l'audio dalla USB, o lo rimette sul microfono.</summary>
     public void SetUsbAudio(bool usb)
     {
@@ -52,6 +94,7 @@ public sealed partial class RadioController
     {
         _autoSession = active;
         _autoSuspended = false;
+        if (active) _micAtEnd = false;
         _autoCheckedAt = 0;
         lock (_menuGate) _refused.Clear();
         _wake.Set();
@@ -67,6 +110,14 @@ public sealed partial class RadioController
         if (!_autoSession)
         {
             if (HasAudioToRestore) RestoreAudio();
+            if (_micAtEnd)
+            {
+                // La base ha chiesto il microfono della radio: dopo il ripristino di prima vince lui.
+                _micAtEnd = false;
+                ForgetAudioMenus();
+                ReadAudioMenus();
+                ForceMicrophones();
+            }
             return;
         }
         if (!AutoUsbAudio || _autoSuspended || Environment.TickCount64 - _autoCheckedAt < 400) return;
@@ -140,6 +191,11 @@ public sealed partial class RadioController
         // Si scrive solo partendo da una lettura appena fatta, che dice anche la numerazione del firmware.
         ForgetAudioMenus();
         ReadAudioMenus();
+        if (change == 3)
+        {
+            ForceMicrophones();
+            return;
+        }
         if (Current() is not { } now)
         {
             Notice?.Invoke(L.T("Non riesco a leggere il menu audio della radio per questo modo: non cambio nulla."));

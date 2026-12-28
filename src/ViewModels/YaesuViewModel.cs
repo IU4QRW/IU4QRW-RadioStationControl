@@ -249,7 +249,25 @@ public sealed partial class YaesuViewModel : LinkedDeviceViewModel, IAntennaRadi
         _codecProblem = "";
     }
 
-    protected override void OnDisconnecting() => SetTransmit(false);
+    protected override void OnDisconnecting()
+    {
+        SetTransmit(false);
+        // Chiudendo (o scollegandosi) il microfono della radio torna a funzionare in SSB, AM e FM, qualunque cosa ci fosse prima.
+        // Una stazione più vecchia non conosce il comando e lo ignora.
+        if (_yaesu.MicOnExit && IsOnline) Link?.Send("audio-mic");
+    }
+
+    /// <summary>«Mic radio alla chiusura»: chiudendo il programma il menu della radio torna al microfono della radio.</summary>
+    public bool MicOnExit
+    {
+        get => _yaesu.MicOnExit;
+        set
+        {
+            if (_yaesu.MicOnExit == value) return;
+            _yaesu.MicOnExit = value;
+            Raise();
+        }
+    }
 
     protected override void OnDisconnected()
     {
